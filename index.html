@@ -1657,7 +1657,7 @@
                     <table>
                         <thead>
                             <tr>
-                                <th class="group-header" colspan="5">Identitas Siswa</th>
+                                <th class="group-header" colspan="6">Identitas Siswa</th>
                                 <th class="group-header" colspan="3">Asrama & Pondok</th>
                                 <th class="group-header" colspan="4">Pendidikan</th>
                                 <th class="group-header"></th>
@@ -1669,6 +1669,7 @@
                                 <th class="sortable" id="th_nis" onclick="aturPengurutan('NIS')">NIS ⇅</th>
                                 <th class="sortable" id="th_nama" onclick="aturPengurutan('Nama Lengkap')">Nama Lengkap ⇅</th>
                                 <th class="hidden-col">Nama Ayah</th>
+                                <th class="hidden-col">Nama Ibu</th><th>Jenis Kelamin</th><th class="hidden-col">No. Telp</th>
                                 <th class="hidden-col">Desa</th><th class="hidden-col">Kecamatan</th>
                                 <th class="hidden-col">Kabupaten</th><th class="hidden-col">Provinsi</th>
                                 <th class="hidden-col">Tempat Lahir</th><th class="hidden-col">Tanggal Lahir</th>
@@ -4775,6 +4776,26 @@
                 <input type="text" id="ayah" class="uppercase-input" required placeholder="NAMA KANDUNG AYAH" oninput="convertToUpperCase(this)">
             </div>
 
+            <div class="form-group">
+                <label for="ibu">Nama Ibu</label>
+                <input type="text" id="ibu" class="uppercase-input" placeholder="NAMA KANDUNG IBU" oninput="convertToUpperCase(this)">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="jk_siswa">Jenis Kelamin</label>
+                    <select id="jk_siswa">
+                        <option value="">-- Pilih --</option>
+                        <option value="LAKI-LAKI">LAKI-LAKI</option>
+                        <option value="PEREMPUAN">PEREMPUAN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="telp_siswa">No. Telp</label>
+                    <input type="tel" id="telp_siswa" inputmode="tel" placeholder="Contoh: 081234567890" oninput="this.value=this.value.replace(/[^0-9+\-\s]/g,'')">
+                </div>
+            </div>
+
             <div class="form-row">
                 <div class="form-group">
                     <label for="desa">Desa / Kelurahan</label>
@@ -6215,6 +6236,9 @@
             "Nomor Induk": document.getElementById('nomor_induk').value.trim(),
             "NISN": document.getElementById('nisn').value.trim(),
             "Nama Ayah": document.getElementById('ayah').value.toUpperCase(),
+            "Nama Ibu": document.getElementById('ibu').value.toUpperCase(),
+            "Jenis Kelamin": document.getElementById('jk_siswa').value,
+            "No. Telp": document.getElementById('telp_siswa').value.trim(),
             "Desa": document.getElementById('desa').value.toUpperCase(),
             "Kecamatan": document.getElementById('kecamatan').value.toUpperCase(),
             "Kabupaten": document.getElementById('kabupaten').value.toUpperCase(),
@@ -6296,7 +6320,7 @@
         let ada = false; let no = 1;
         let htmlBaris = "";
         dataTampil.forEach(data => {
-            const cocok = data["Nama Lengkap"].toLowerCase().includes(keyword) || data["NIS"].toLowerCase().includes(keyword) || (data["Nama Ayah"]||"").toLowerCase().includes(keyword);
+            const cocok = data["Nama Lengkap"].toLowerCase().includes(keyword) || data["NIS"].toLowerCase().includes(keyword) || (data["Nama Ayah"]||"").toLowerCase().includes(keyword) || (data["Nama Ibu"]||"").toLowerCase().includes(keyword) || (data["No. Telp"]||"").includes(keyword);
             const pFilt = (fAsrama===""||data["Asrama"]===fAsrama) && (fPondok===""||data["Pondok"]===fPondok) && (fJilid===""||data["Jilid"]===fJilid) && (fKel===""||data["Kelompok"]===fKel);
             
             if(cocok && pFilt) {
@@ -6307,6 +6331,7 @@
                         <td><b>${no++}</b></td><td>${data["Waktu Daftar"]}</td>
                         <td>${data["NIS"]}</td><td><strong>${data["Nama Lengkap"]}</strong></td>
                         <td class="hidden-col">${data["Nama Ayah"]||"-"}</td>
+                        <td class="hidden-col">${data["Nama Ibu"]||"-"}</td><td>${data["Jenis Kelamin"]||"-"}</td><td class="hidden-col">${data["No. Telp"]||"-"}</td>
                         <td class="hidden-col">${data["Desa"]||"-"}</td><td class="hidden-col">${data["Kecamatan"]||"-"}</td>
                         <td class="hidden-col">${data["Kabupaten"]||"-"}</td><td class="hidden-col">${data["Provinsi"]||"-"}</td>
                         <td class="hidden-col">${data["Tempat Lahir"]||"-"}</td><td class="hidden-col">${data["Tanggal Lahir"]}</td>
@@ -6397,6 +6422,9 @@
         document.getElementById('nomor_induk').value = d["Nomor Induk"] || "";
         document.getElementById('nisn').value = d["NISN"] || "";
         document.getElementById('ayah').value = d["Nama Ayah"];
+        document.getElementById('ibu').value = (d["Nama Ibu"] && d["Nama Ibu"] !== "-") ? d["Nama Ibu"] : "";
+        document.getElementById('jk_siswa').value = d["Jenis Kelamin"] || "";
+        document.getElementById('telp_siswa').value = d["No. Telp"] || "";
         document.getElementById('desa').value = d["Desa"] || "";
         document.getElementById('kecamatan').value = d["Kecamatan"] || "";
         document.getElementById('kabupaten').value = d["Kabupaten"] || "";
@@ -6515,6 +6543,9 @@
                         "Nomor Induk": item["Nomor Induk"] ? String(item["Nomor Induk"]).trim() : "",
                         "NISN": item["NISN"] ? String(item["NISN"]).trim() : "",
                         "Nama Ayah": item["Nama Ayah"] ? String(item["Nama Ayah"]).toUpperCase() : "-",
+                        "Nama Ibu": item["Nama Ibu"] ? String(item["Nama Ibu"]).toUpperCase() : "-",
+                        "Jenis Kelamin": (() => { const j = String(item["Jenis Kelamin"] || item["JK"] || "").trim().toUpperCase(); return /^(L|LAKI)/.test(j) ? "LAKI-LAKI" : /^(P|PEREMPUAN)/.test(j) ? "PEREMPUAN" : ""; })(),
+                        "No. Telp": (item["No. Telp"] || item["No Telp"] || item["No. HP"]) ? String(item["No. Telp"] || item["No Telp"] || item["No. HP"]).trim() : "",
                         "Desa": item["Desa"] ? String(item["Desa"]).toUpperCase() : "-",
                         "Kecamatan": item["Kecamatan"] ? String(item["Kecamatan"]).toUpperCase() : "-",
                         "Kabupaten": item["Kabupaten"] ? String(item["Kabupaten"]).toUpperCase() : "-",
@@ -6562,6 +6593,9 @@
             "Nomor Induk": d["Nomor Induk"] || "",
             "NISN": d["NISN"] || "",
             "Nama Ayah": d["Nama Ayah"],
+            "Nama Ibu": d["Nama Ibu"] || "-",
+            "Jenis Kelamin": d["Jenis Kelamin"] || "-",
+            "No. Telp": d["No. Telp"] || "-",
             "Desa": d["Desa"],
             "Kecamatan": d["Kecamatan"],
             "Kabupaten": d["Kabupaten"],
@@ -12249,6 +12283,9 @@
                 { label: "NIS", isi: s["NIS"] || "-" },
                 { label: "Nama Lengkap", isi: s["Nama Lengkap"] || "-" },
                 { label: "Nama Ayah", isi: s["Nama Ayah"] || "-" },
+                { label: "Nama Ibu", isi: s["Nama Ibu"] || "-" },
+                { label: "Jenis Kelamin", isi: s["Jenis Kelamin"] || "-" },
+                { label: "No. Telp", isi: s["No. Telp"] || "-" },
                 { label: "Desa", isi: s["Desa"] || "-" },
                 { label: "Kecamatan", isi: s["Kecamatan"] || "-" },
                 { label: "Kabupaten", isi: s["Kabupaten"] || "-" },
