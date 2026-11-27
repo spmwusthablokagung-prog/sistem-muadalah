@@ -12691,7 +12691,12 @@
         if (u.status !== 'Aktif') return pesanLogin("Akun ini nonaktif. Hubungi Admin."), false;
         gagalLogin = 0; masukSebagai(u, ingat); return false;
     }
+    // Keluar selalu meminta persetujuan dulu (popup konfirmasi)
     function keluarLogin() {
+        const tertunda = window.SYNC && SYNC.cfg ? Object.keys(SYNC.pend).length : 0;
+        showConfirm("Yakin ingin keluar dari akun ini?" + (tertunda ? " Ada perubahan yang belum selesai disinkronkan ke Google Sheets; tunggu hingga status ☁ Tersinkron." : ""), keluarLoginLangsung, "var(--danger-color)");
+    }
+    function keluarLoginLangsung() {
         tutupProfileMenu();
         try { sessionStorage.removeItem(KUNCI_SESI); localStorage.removeItem(KUNCI_SESI); } catch (e) {}
         userLogin = null; sandiTampil.clear(); terapkanHakAkses(); document.getElementById('lg_username').value = "";
