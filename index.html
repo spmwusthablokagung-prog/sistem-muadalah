@@ -1806,6 +1806,7 @@
                             <tr>
                                 <th class="td-check"><input type="checkbox" id="selectAllGuru" onclick="togglePilihSemuaGuru(this)"></th>
                                 <th style="width: 50px;">No</th>
+                                <th>NIPY</th>
                                 <th>Nama</th>
                                 <th>Tanggal Lahir</th>
                                 <th>Jenis Kelamin</th>
@@ -4924,6 +4925,11 @@
             <input type="hidden" id="editIndexGuru" value="">
 
             <div class="form-group">
+                <label for="nipy_guru">NIPY</label>
+                <input type="text" id="nipy_guru" placeholder="Nomor Induk Pegawai Yayasan (opsional)">
+            </div>
+
+            <div class="form-group">
                 <label for="nama_guru">Nama</label>
                 <input type="text" id="nama_guru" class="uppercase-input" required placeholder="NAMA GURU" oninput="convertToUpperCase(this)">
             </div>
@@ -7756,7 +7762,7 @@
     }
 
     // ---- Data Asatidz: kolom baru (Nama, Tanggal Lahir, Jenis Kelamin, Desa/Pondok, Ijazah, Serdik, Serdik PNS, Kode & Ket Jabatan, Tahun Masuk, Pengabdian, SK, Alamat, Jarak, Jam) ----
-    const kolomGuruExcel = ["No", "Nama", "Tanggal Lahir", "Jenis Kelamin", "Desa/Pondok", "Ijazah Terakhir", "Serdik", "Serdik (PNS)", "Kode Jabatan", "Ket Jabatan", "Tahun Masuk", "Pengabdian", "SK", "Alamat", "Jarak Tempuh", "Jam Mengajar", "Jam Lain-lain", "Jam WKS", "Jml Jam"];
+    const kolomGuruExcel = ["No", "NIPY", "Nama", "Tanggal Lahir", "Jenis Kelamin", "Desa/Pondok", "Ijazah Terakhir", "Serdik", "Serdik (PNS)", "Kode Jabatan", "Ket Jabatan", "Tahun Masuk", "Pengabdian", "SK", "Alamat", "Jarak Tempuh", "Jam Mengajar", "Jam Lain-lain", "Jam WKS", "Jml Jam"];
     function pengabdianGuru(tm) {
         const t = parseInt(tm, 10); if (!t) return "-";
         const y = new Date().getFullYear() - t;
@@ -7788,6 +7794,7 @@
         const up = v => String(v === undefined || v === null ? "" : v).toUpperCase().trim();
         const jkRaw = up(ambil('jeniskelamin', 'jk', 'kelamin')), jam = ambil('jamlainlain', 'jamlain');
         return {
+            nipy: String(ambil('nipy')).trim(),
             nama: up(ambil('nama', 'namalengkap')),
             tglLahir: tglDariExcelGuru(ambil('tanggallahir', 'tgllahir')),
             jk: jkRaw.startsWith('L') ? "LAKI-LAKI" : jkRaw.startsWith('P') ? "PEREMPUAN" : "",
@@ -7844,14 +7851,14 @@
         if (kosong !== true && !databaseGuru.length) return tampilkanNotifikasi('Peringatan: Tidak ada data asatidz!', 'var(--warning-color)');
         const sumber = kosong === true ? [{}] : databaseGuru;
         const dataExport = sumber.map((d, i) => kosong === true ? Object.fromEntries(kolomGuruExcel.map(k => [k, ""])) : ({
-            "No": i + 1, "Nama": d.nama || "", "Tanggal Lahir": tglPendekGuru(d.tglLahir) === "-" ? "" : tglPendekGuru(d.tglLahir), "Jenis Kelamin": d.jk || "",
+            "No": i + 1, "NIPY": d.nipy || "", "Nama": d.nama || "", "Tanggal Lahir": tglPendekGuru(d.tglLahir) === "-" ? "" : tglPendekGuru(d.tglLahir), "Jenis Kelamin": d.jk || "",
             "Desa/Pondok": d.status || "", "Ijazah Terakhir": d.pendidikan || "", "Serdik": d.serdik || "", "Serdik (PNS)": d.serdikPns || "",
             "Kode Jabatan": d.kodeJab || "", "Ket Jabatan": d.ketJab || "", "Tahun Masuk": d.tahunMasuk || "", "Pengabdian": pengabdianGuru(d.tahunMasuk) === "-" ? "" : pengabdianGuru(d.tahunMasuk),
             "SK": d.sk || "", "Alamat": d.alamat || "", "Jarak Tempuh": d.jarak === undefined || d.jarak === "" ? "" : d.jarak,
             "Jam Mengajar": totalJamGuru(d.nama), "Jam Lain-lain": angkaGuru(d.jamLain), "Jam WKS": angkaGuru(d.jamWks), "Jml Jam": jmlJamGuru(d)
         }));
         const ws = XLSX.utils.json_to_sheet(dataExport, { header: kolomGuruExcel });
-        ws['!cols'] = [5, 28, 14, 14, 13, 14, 14, 18, 14, 18, 12, 14, 18, 34, 12, 13, 13, 10, 10].map(w => ({ wch: w }));
+        ws['!cols'] = [5, 14, 28, 14, 14, 13, 14, 14, 18, 14, 18, 12, 14, 18, 34, 12, 13, 13, 10, 10].map(w => ({ wch: w }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Data_Guru");
         XLSX.writeFile(wb, kosong === true ? "Template_Data_Asatidz.xlsx" : `Data_Guru_${tanggalISOLokal()}.xlsx`);
@@ -7890,7 +7897,7 @@
         e.preventDefault();
         const v = id => document.getElementById(id).value.trim();
         const data = {
-            nama: v('nama_guru').toUpperCase(), tglLahir: v('tgl_lahir_guru'), jk: v('jk_guru'), status: v('status_guru'), pendidikan: v('pendidikan_guru'),
+            nipy: v('nipy_guru'), nama: v('nama_guru').toUpperCase(), tglLahir: v('tgl_lahir_guru'), jk: v('jk_guru'), status: v('status_guru'), pendidikan: v('pendidikan_guru'),
             serdik: v('serdik_guru'), serdikPns: v('serdik_guru') === 'PNS' ? v('serdikpns_guru') : '-', kodeJab: cekAmbil('kodejab_guru'), ketJab: cekAmbil('ketjab_guru'),
             tahunMasuk: v('tahunmasuk_guru'), sk: v('sk_guru'), alamat: v('alamat_guru').toUpperCase(), jarak: v('jarak_guru'),
             jamLain: v('jamlain_guru'), jamWks: v('jamwks_guru')
@@ -12036,14 +12043,14 @@
         const counter = document.getElementById('guruCounter');
         if (counter) counter.innerText = `Total Guru: ${databaseGuru.length} Orang`;
         tb.innerHTML = "";
-        if (!databaseGuru.length) return tb.innerHTML = `<tr><td colspan="21" class="no-data">Data guru kosong.</td></tr>`;
+        if (!databaseGuru.length) return tb.innerHTML = `<tr><td colspan="22" class="no-data">Data guru kosong.</td></tr>`;
         const c = x => x ? escRp(x) : "-";
         let htmlBaris = "";
         databaseGuru.forEach((d, i) => {
             htmlBaris += `
                 <tr>
                     <td class="td-check"><input type="checkbox" class="row-checkbox-guru" value="${i}" onclick="hitungCentangGuru()"></td>
-                    <td><b>${i + 1}</b></td><td><strong>${c(d.nama)}</strong></td><td style="white-space:nowrap;">${tglPendekGuru(d.tglLahir)}</td><td>${c(d.jk)}</td>
+                    <td><b>${i + 1}</b></td><td style="white-space:nowrap;">${c(d.nipy)}</td><td><strong>${c(d.nama)}</strong></td><td style="white-space:nowrap;">${tglPendekGuru(d.tglLahir)}</td><td>${c(d.jk)}</td>
                     <td>${c(d.status)}</td><td>${c(d.pendidikan)}</td><td>${c(d.serdik)}</td><td>${c(d.serdik === 'PNS' ? d.serdikPns : '')}</td>
                     <td>${c(d.kodeJab)}</td><td>${c(d.ketJab)}</td><td style="text-align:center;">${c(d.tahunMasuk)}</td><td style="text-align:center; white-space:nowrap;">${pengabdianGuru(d.tahunMasuk)}</td>
                     <td>${c(d.sk)}</td><td>${c(d.alamat)}</td><td style="text-align:center; white-space:nowrap;">${jarakGuru(d)}</td>
@@ -12094,7 +12101,7 @@
     function aktifkanEditGuru(i) {
         const d = databaseGuru[i], set = (id, val) => { document.getElementById(id).value = val === undefined || val === null ? "" : val; };
         isiTahunMasukGuru();
-        set('nama_guru', d.nama); set('tgl_lahir_guru', d.tglLahir); set('jk_guru', d.jk); set('status_guru', d.status); set('pendidikan_guru', d.pendidikan);
+        set('nipy_guru', d.nipy); set('nama_guru', d.nama); set('tgl_lahir_guru', d.tglLahir); set('jk_guru', d.jk); set('status_guru', d.status); set('pendidikan_guru', d.pendidikan);
         set('serdik_guru', d.serdik); set('serdikpns_guru', d.serdikPns || '-'); cekSet('kodejab_guru', d.kodeJab); cekSet('ketjab_guru', d.ketJab);
         set('tahunmasuk_guru', d.tahunMasuk);
         const skSel = document.getElementById('sk_guru'); // nilai lama di luar pilihan tetap ditampilkan agar tidak hilang
