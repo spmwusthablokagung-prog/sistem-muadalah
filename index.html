@@ -1657,26 +1657,19 @@
                     <table>
                         <thead>
                             <tr>
-                                <th class="group-header" colspan="6">Identitas Siswa</th>
-                                <th class="group-header" colspan="3">Asrama & Pondok</th>
-                                <th class="group-header" colspan="4">Pendidikan</th>
-                                <th class="group-header"></th>
-                            </tr>
-                            <tr>
                                 <th class="td-check"><input type="checkbox" id="selectAll" onclick="togglePilihSemua(this)"></th>
                                 <th style="width: 50px;">No</th>
-                                <th>Waktu Daftar</th>
                                 <th class="sortable" id="th_nis" onclick="aturPengurutan('NIS')">NIS ⇅</th>
                                 <th class="sortable" id="th_nama" onclick="aturPengurutan('Nama Lengkap')">Nama Lengkap ⇅</th>
-                                <th class="hidden-col">Nama Ayah</th>
-                                <th class="hidden-col">Nama Ibu</th><th>Jenis Kelamin</th><th class="hidden-col">No. Telp</th>
-                                <th class="hidden-col">Desa</th><th class="hidden-col">Kecamatan</th>
-                                <th class="hidden-col">Kabupaten</th><th class="hidden-col">Provinsi</th>
-                                <th class="hidden-col">Tempat Lahir</th><th class="hidden-col">Tanggal Lahir</th>
-                                <th>Asrama</th><th>Kamar</th><th>Pondok</th>
+                                <th>Jenis Kelamin</th><th>Pondok</th><th>Asrama</th><th>Kode</th><th>Kamar</th>
                                 <th class="sortable" id="th_jilid" onclick="aturPengurutan('Jilid')">Kelas ⇅</th>
                                 <th class="sortable" id="th_kelompok" onclick="aturPengurutan('Kelompok')">Bagian ⇅</th>
-                                <th>Tingkat</th><th>Tahun Masuk</th>
+                                <th>Tingkat</th>
+                                <th class="hidden-col">Waktu Daftar</th><th class="hidden-col">Nomor Induk</th><th class="hidden-col">NISN</th>
+                                <th class="hidden-col">TTL</th>
+                                <th class="hidden-col">Desa</th><th class="hidden-col">Kecamatan</th><th class="hidden-col">Kabupaten</th><th class="hidden-col">Provinsi</th>
+                                <th class="hidden-col">NIK</th><th class="hidden-col">No. KK</th>
+                                <th class="hidden-col">Nama Ayah</th><th class="hidden-col">Nama Ibu</th><th class="hidden-col">No. Telp</th><th class="hidden-col">Tahun Masuk</th>
                                 <th style="width: 140px; text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -4750,9 +4743,14 @@
         <form id="registrationForm" novalidate>
             <input type="hidden" id="editIndex" value="">
 
-            <div class="form-group">
+                        <div class="form-group">
                 <label for="nis">NIS (Nomor Induk Siswa)</label>
                 <input type="number" id="nis" required placeholder="Masukkan Nomor Induk Siswa">
+            </div>
+
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" class="uppercase-input" required placeholder="NAMA LENGKAP SISWA" oninput="convertToUpperCase(this)">
             </div>
 
             <div class="form-row">
@@ -4762,26 +4760,36 @@
                 </div>
                 <div class="form-group">
                     <label for="nisn">NISN</label>
-                    <input type="text" id="nisn" inputmode="numeric" placeholder="NISN (opsional)">
+                    <input type="text" id="nisn" placeholder="NISN (opsional)" inputmode="numeric">
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="nama">Nama Lengkap</label>
-                <input type="text" id="nama" class="uppercase-input" required placeholder="NAMA LENGKAP SISWA" oninput="convertToUpperCase(this)">
-            </div>
-
-            <div class="form-group">
-                <label for="ayah">Nama Ayah</label>
-                <input type="text" id="ayah" class="uppercase-input" required placeholder="NAMA KANDUNG AYAH" oninput="convertToUpperCase(this)">
-            </div>
-
-            <div class="form-group">
-                <label for="ibu">Nama Ibu</label>
-                <input type="text" id="ibu" class="uppercase-input" placeholder="NAMA KANDUNG IBU" oninput="convertToUpperCase(this)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="jilid">Kelas</label>
+                    <select id="jilid" required>
+                        <option value="" disabled selected>Pilih Kelas...</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kelompok">Bagian</label>
+                    <input type="text" id="kelompok" list="listKelompok" class="uppercase-input" required placeholder="Pilih Bagian (A, B, C, D)..." oninput="convertToUpperCase(this)">
+                    <datalist id="listKelompok"></datalist>
+                </div>
             </div>
 
             <div class="form-row">
+                <div class="form-group">
+                    <label for="sekolah_kurikulum">Tingkat</label>
+                    <select id="sekolah_kurikulum">
+                        <option value="">Pilih Tingkat...</option>
+                        <option value="WUSTHA">WUSTHA</option>
+                        <option value="ULYA">ULYA</option>
+                    </select>
+                </div>
                 <div class="form-group">
                     <label for="jk_siswa">Jenis Kelamin</label>
                     <select id="jk_siswa">
@@ -4789,32 +4797,6 @@
                         <option value="LAKI-LAKI">LAKI-LAKI</option>
                         <option value="PEREMPUAN">PEREMPUAN</option>
                     </select>
-                </div>
-                <div class="form-group">
-                    <label for="telp_siswa">No. Telp</label>
-                    <input type="tel" id="telp_siswa" inputmode="tel" placeholder="Contoh: 081234567890" oninput="this.value=this.value.replace(/[^0-9+\-\s]/g,'')">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="desa">Desa / Kelurahan</label>
-                    <input type="text" id="desa" class="uppercase-input" required placeholder="NAMA DESA" oninput="convertToUpperCase(this)">
-                </div>
-                <div class="form-group">
-                    <label for="kecamatan">Kecamatan</label>
-                    <input type="text" id="kecamatan" class="uppercase-input" required placeholder="NAMA KECAMATAN" oninput="convertToUpperCase(this)">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="kabupaten">Kabupaten / Kota</label>
-                    <input type="text" id="kabupaten" class="uppercase-input" required placeholder="NAMA KABUPATEN" oninput="convertToUpperCase(this)">
-                </div>
-                <div class="form-group">
-                    <label for="provinsi">Provinsi</label>
-                    <input type="text" id="provinsi" class="uppercase-input" required placeholder="NAMA PROVINSI" oninput="convertToUpperCase(this)">
                 </div>
             </div>
 
@@ -4842,6 +4824,12 @@
 
             <div class="form-row">
                 <div class="form-group">
+                    <label for="pondok">Pondok</label>
+                    <select id="pondok" required>
+                        <option value="" disabled selected>Pilih Pondok...</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="asrama">Asrama</label>
                     <input type="text" id="asrama" list="listAsrama" required placeholder="Ketik/Pilih Asrama...">
                     <datalist id="listAsrama">
@@ -4851,6 +4839,13 @@
                         <option value="AL-GHOZALI"></option>
                     </datalist>
                 </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kode_siswa">Kode</label>
+                    <input type="text" id="kode_siswa" class="uppercase-input" placeholder="Kode (opsional)" oninput="convertToUpperCase(this)">
+                </div>
                 <div class="form-group">
                     <label for="kamar">Kamar</label>
                     <input type="text" id="kamar" class="uppercase-input" required placeholder="Cth: A-01" oninput="convertToUpperCase(this)">
@@ -4859,36 +4854,52 @@
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="pondok">Pondok</label>
-                    <select id="pondok" required>
-                        <option value="" disabled selected>Pilih Pondok...</option>
-                    </select>
+                    <label for="desa">Desa / Kelurahan</label>
+                    <input type="text" id="desa" class="uppercase-input" required placeholder="NAMA DESA" oninput="convertToUpperCase(this)">
                 </div>
                 <div class="form-group">
-                    <label for="jilid">Kelas</label>
-                    <select id="jilid" required>
-                        <option value="" disabled selected>Pilih Kelas...</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                    </select>
+                    <label for="kecamatan">Kecamatan</label>
+                    <input type="text" id="kecamatan" class="uppercase-input" required placeholder="NAMA KECAMATAN" oninput="convertToUpperCase(this)">
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="kelompok">Bagian</label>
-                <input type="text" id="kelompok" list="listKelompok" class="uppercase-input" required placeholder="Pilih Bagian (A, B, C, D)..." oninput="convertToUpperCase(this)">
-                <datalist id="listKelompok"></datalist>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="sekolah_kurikulum">Tingkat</label>
-                    <select id="sekolah_kurikulum">
-                        <option value="">Pilih Tingkat...</option>
-                        <option value="WUSTHA">WUSTHA</option>
-                        <option value="ULYA">ULYA</option>
-                    </select>
+                    <label for="kabupaten">Kabupaten / Kota</label>
+                    <input type="text" id="kabupaten" class="uppercase-input" required placeholder="NAMA KABUPATEN" oninput="convertToUpperCase(this)">
+                </div>
+                <div class="form-group">
+                    <label for="provinsi">Provinsi</label>
+                    <input type="text" id="provinsi" class="uppercase-input" required placeholder="NAMA PROVINSI" oninput="convertToUpperCase(this)">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nik_siswa">NIK</label>
+                    <input type="text" id="nik_siswa" placeholder="16 digit NIK (opsional)" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'')">
+                </div>
+                <div class="form-group">
+                    <label for="kk_siswa">No. KK</label>
+                    <input type="text" id="kk_siswa" placeholder="16 digit No. KK (opsional)" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'')">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ayah">Nama Ayah</label>
+                    <input type="text" id="ayah" class="uppercase-input" required placeholder="NAMA KANDUNG AYAH" oninput="convertToUpperCase(this)">
+                </div>
+                <div class="form-group">
+                    <label for="ibu">Nama Ibu</label>
+                    <input type="text" id="ibu" class="uppercase-input" placeholder="NAMA KANDUNG IBU" oninput="convertToUpperCase(this)">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telp_siswa">No. Telp</label>
+                    <input type="tel" id="telp_siswa" inputmode="tel" placeholder="Contoh: 081234567890" oninput="this.value=this.value.replace(/[^0-9+\-\s]/g,'')">
                 </div>
                 <div class="form-group">
                     <label for="tahun_masuk">Tahun Masuk</label>
@@ -4896,7 +4907,7 @@
                 </div>
             </div>
 
-            <div class="btn-group">
+<div class="btn-group">
                 <button type="submit" id="btnSubmit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan Data Talamidz</button>
                 <button type="button" id="idBtnCancel" class="btn-cancel" onclick="resetFormMode()">Batal Edit</button>
                 <button type="button" class="btn-cancel" style="display: block;" onclick="tutupModalSantri()">Batal</button>
@@ -6204,20 +6215,20 @@
         const validasi = [
             { id: 'nis', label: 'NIS' },
             { id: 'nama', label: 'Nama Lengkap' },
-            { id: 'ayah', label: 'Nama Ayah' },
-            { id: 'desa', label: 'Desa' },
-            { id: 'kecamatan', label: 'Kecamatan' },
-            { id: 'kabupaten', label: 'Kabupaten' },
-            { id: 'provinsi', label: 'Provinsi' },
+            { id: 'jilid', label: 'Kelas' },
+            { id: 'kelompok', label: 'Bagian' },
             { id: 'tempat_lahir', label: 'Tempat Lahir' },
             { id: 'dob_tanggal', label: 'Tanggal Lahir (Tanggal)' },
             { id: 'dob_bulan', label: 'Tanggal Lahir (Bulan)' },
             { id: 'dob_tahun', label: 'Tanggal Lahir (Tahun)' },
+            { id: 'pondok', label: 'Pondok' },
             { id: 'asrama', label: 'Asrama' },
             { id: 'kamar', label: 'Kamar' },
-            { id: 'pondok', label: 'Pondok' },
-            { id: 'jilid', label: 'Kelas' },
-            { id: 'kelompok', label: 'Bagian' }
+            { id: 'desa', label: 'Desa' },
+            { id: 'kecamatan', label: 'Kecamatan' },
+            { id: 'kabupaten', label: 'Kabupaten' },
+            { id: 'provinsi', label: 'Provinsi' },
+            { id: 'ayah', label: 'Nama Ayah' }
         ];
         for (const f of validasi) {
             const el = document.getElementById(f.id);
@@ -6235,22 +6246,25 @@
             "NIS": nis, "Nama Lengkap": nama,
             "Nomor Induk": document.getElementById('nomor_induk').value.trim(),
             "NISN": document.getElementById('nisn').value.trim(),
-            "Nama Ayah": document.getElementById('ayah').value.toUpperCase(),
-            "Nama Ibu": document.getElementById('ibu').value.toUpperCase(),
+            "Jilid": document.getElementById('jilid').value.toUpperCase(),
+            "Kelompok": document.getElementById('kelompok').value,
+            "Sekolah Kurikulum": document.getElementById('sekolah_kurikulum').value.toUpperCase(),
             "Jenis Kelamin": document.getElementById('jk_siswa').value,
-            "No. Telp": document.getElementById('telp_siswa').value.trim(),
+            "Tempat Lahir": document.getElementById('tempat_lahir').value.toUpperCase(),
+            "Tanggal Lahir": tanggalLahirGabung,
+            "Pondok": document.getElementById('pondok').value.toUpperCase(),
+            "Asrama": document.getElementById('asrama').value.toUpperCase(),
+            "Kode": document.getElementById('kode_siswa').value.trim().toUpperCase(),
+            "Kamar": document.getElementById('kamar').value.toUpperCase(),
             "Desa": document.getElementById('desa').value.toUpperCase(),
             "Kecamatan": document.getElementById('kecamatan').value.toUpperCase(),
             "Kabupaten": document.getElementById('kabupaten').value.toUpperCase(),
             "Provinsi": document.getElementById('provinsi').value.toUpperCase(),
-            "Tempat Lahir": document.getElementById('tempat_lahir').value.toUpperCase(),
-            "Tanggal Lahir": tanggalLahirGabung,
-            "Asrama": document.getElementById('asrama').value.toUpperCase(),
-            "Kamar": document.getElementById('kamar').value.toUpperCase(),
-            "Pondok": document.getElementById('pondok').value.toUpperCase(),
-            "Jilid": document.getElementById('jilid').value.toUpperCase(),
-            "Kelompok": document.getElementById('kelompok').value,
-            "Sekolah Kurikulum": document.getElementById('sekolah_kurikulum').value.toUpperCase(),
+            "NIK": document.getElementById('nik_siswa').value.trim(),
+            "No. KK": document.getElementById('kk_siswa').value.trim(),
+            "Nama Ayah": document.getElementById('ayah').value.toUpperCase(),
+            "Nama Ibu": document.getElementById('ibu').value.toUpperCase(),
+            "No. Telp": document.getElementById('telp_siswa').value.trim(),
             "Tahun Masuk": document.getElementById('tahun_masuk').value
         };
 
@@ -6328,16 +6342,16 @@
                 htmlBaris += `
                     <tr data-nis="${data["NIS"]}">
                         <td class="td-check"><input type="checkbox" class="row-checkbox" value="${data.originalIndex}" onclick="hitungCentang()"></td>
-                        <td><b>${no++}</b></td><td>${data["Waktu Daftar"]}</td>
+                        <td><b>${no++}</b></td>
                         <td>${data["NIS"]}</td><td><strong>${data["Nama Lengkap"]}</strong></td>
-                        <td class="hidden-col">${data["Nama Ayah"]||"-"}</td>
-                        <td class="hidden-col">${data["Nama Ibu"]||"-"}</td><td>${data["Jenis Kelamin"]||"-"}</td><td class="hidden-col">${data["No. Telp"]||"-"}</td>
-                        <td class="hidden-col">${data["Desa"]||"-"}</td><td class="hidden-col">${data["Kecamatan"]||"-"}</td>
-                        <td class="hidden-col">${data["Kabupaten"]||"-"}</td><td class="hidden-col">${data["Provinsi"]||"-"}</td>
-                        <td class="hidden-col">${data["Tempat Lahir"]||"-"}</td><td class="hidden-col">${data["Tanggal Lahir"]}</td>
-                        <td>${data["Asrama"]||"-"}</td><td>${data["Kamar"]||"-"}</td>
-                        <td>${data["Pondok"]}</td><td>${data["Jilid"]}</td><td>Bagian ${data["Kelompok"]}</td>
-                        <td>${data["Sekolah Kurikulum"]||"-"}</td><td>${data["Tahun Masuk"]||"-"}</td>
+                        <td>${data["Jenis Kelamin"]||"-"}</td><td>${data["Pondok"]||"-"}</td><td>${data["Asrama"]||"-"}</td>
+                        <td>${data["Kode"]||"-"}</td><td>${data["Kamar"]||"-"}</td>
+                        <td>${data["Jilid"]||"-"}</td><td>Bagian ${data["Kelompok"]}</td><td>${data["Sekolah Kurikulum"]||"-"}</td>
+                        <td class="hidden-col">${data["Waktu Daftar"]||"-"}</td><td class="hidden-col">${data["Nomor Induk"]||"-"}</td><td class="hidden-col">${data["NISN"]||"-"}</td>
+                        <td class="hidden-col">${data["Tempat Lahir"]||"-"}, ${data["Tanggal Lahir"]||"-"}</td>
+                        <td class="hidden-col">${data["Desa"]||"-"}</td><td class="hidden-col">${data["Kecamatan"]||"-"}</td><td class="hidden-col">${data["Kabupaten"]||"-"}</td><td class="hidden-col">${data["Provinsi"]||"-"}</td>
+                        <td class="hidden-col">${data["NIK"]||"-"}</td><td class="hidden-col">${data["No. KK"]||"-"}</td>
+                        <td class="hidden-col">${data["Nama Ayah"]||"-"}</td><td class="hidden-col">${data["Nama Ibu"]||"-"}</td><td class="hidden-col">${data["No. Telp"]||"-"}</td><td class="hidden-col">${data["Tahun Masuk"]||"-"}</td>
                         <td style="text-align:center;">
                             <button class="btn-action btn-edit" onclick="aktifkanModeEdit(${data.originalIndex})" title="Edit"><i class="fa-solid fa-pen"></i></button>
                             <button class="btn-action btn-delete" onclick="hapusDataSatu(${data.originalIndex})" title="Mutasi"><i class="fa-solid fa-arrow-right"></i></button>
@@ -6425,6 +6439,9 @@
         document.getElementById('ibu').value = (d["Nama Ibu"] && d["Nama Ibu"] !== "-") ? d["Nama Ibu"] : "";
         document.getElementById('jk_siswa').value = d["Jenis Kelamin"] || "";
         document.getElementById('telp_siswa').value = d["No. Telp"] || "";
+        document.getElementById('kode_siswa').value = d["Kode"] || "";
+        document.getElementById('nik_siswa').value = d["NIK"] || "";
+        document.getElementById('kk_siswa').value = d["No. KK"] || "";
         document.getElementById('desa').value = d["Desa"] || "";
         document.getElementById('kecamatan').value = d["Kecamatan"] || "";
         document.getElementById('kabupaten').value = d["Kabupaten"] || "";
@@ -6543,6 +6560,9 @@
                         "Nomor Induk": item["Nomor Induk"] ? String(item["Nomor Induk"]).trim() : "",
                         "NISN": item["NISN"] ? String(item["NISN"]).trim() : "",
                         "Nama Ayah": item["Nama Ayah"] ? String(item["Nama Ayah"]).toUpperCase() : "-",
+                        "Kode": item["Kode"] ? String(item["Kode"]).trim().toUpperCase() : "",
+                        "NIK": item["NIK"] ? String(item["NIK"]).trim() : "",
+                        "No. KK": (item["No. KK"] || item["No KK"]) ? String(item["No. KK"] || item["No KK"]).trim() : "",
                         "Nama Ibu": item["Nama Ibu"] ? String(item["Nama Ibu"]).toUpperCase() : "-",
                         "Jenis Kelamin": (() => { const j = String(item["Jenis Kelamin"] || item["JK"] || "").trim().toUpperCase(); return /^(L|LAKI)/.test(j) ? "LAKI-LAKI" : /^(P|PEREMPUAN)/.test(j) ? "PEREMPUAN" : ""; })(),
                         "No. Telp": (item["No. Telp"] || item["No Telp"] || item["No. HP"]) ? String(item["No. Telp"] || item["No Telp"] || item["No. HP"]).trim() : "",
@@ -6592,21 +6612,24 @@
             "Nama Lengkap": d["Nama Lengkap"],
             "Nomor Induk": d["Nomor Induk"] || "",
             "NISN": d["NISN"] || "",
-            "Nama Ayah": d["Nama Ayah"],
-            "Nama Ibu": d["Nama Ibu"] || "-",
+            "Kelas": d["Jilid"],
+            "Bagian": d["Kelompok"],
+            "Tingkat": d["Sekolah Kurikulum"] || "-",
             "Jenis Kelamin": d["Jenis Kelamin"] || "-",
-            "No. Telp": d["No. Telp"] || "-",
+            "TTL": `${d["Tempat Lahir"] || "-"}, ${d["Tanggal Lahir"] || "-"}`,
+            "Pondok": d["Pondok"],
+            "Asrama": d["Asrama"],
+            "Kode": d["Kode"] || "",
+            "Kamar": d["Kamar"],
             "Desa": d["Desa"],
             "Kecamatan": d["Kecamatan"],
             "Kabupaten": d["Kabupaten"],
             "Provinsi": d["Provinsi"],
-            "TTL": `${d["Tempat Lahir"] || "-"}, ${d["Tanggal Lahir"] || "-"}`,
-            "Asrama": d["Asrama"],
-            "Kamar": d["Kamar"],
-            "Pondok": d["Pondok"],
-            "Kelas": d["Jilid"],
-            "Bagian": d["Kelompok"],
-            "Tingkat": d["Sekolah Kurikulum"] || "-",
+            "NIK": d["NIK"] || "",
+            "No. KK": d["No. KK"] || "",
+            "Nama Ayah": d["Nama Ayah"],
+            "Nama Ibu": d["Nama Ibu"] || "-",
+            "No. Telp": d["No. Telp"] || "-",
             "Tahun Masuk": d["Tahun Masuk"] || tahunMasukDari(d["Sekolah Diniyyah"]) || "-"
         }));
 
@@ -12282,20 +12305,27 @@
                 { label: "Waktu Daftar", isi: s["Waktu Daftar"] || "-" },
                 { label: "NIS", isi: s["NIS"] || "-" },
                 { label: "Nama Lengkap", isi: s["Nama Lengkap"] || "-" },
-                { label: "Nama Ayah", isi: s["Nama Ayah"] || "-" },
-                { label: "Nama Ibu", isi: s["Nama Ibu"] || "-" },
+                { label: "Nomor Induk", isi: s["Nomor Induk"] || "-" },
+                { label: "NISN", isi: s["NISN"] || "-" },
+                { label: "Kelas", isi: s["Jilid"] || "-" },
+                { label: "Bagian", isi: s["Kelompok"] || "-" },
+                { label: "Tingkat", isi: s["Sekolah Kurikulum"] || "-" },
                 { label: "Jenis Kelamin", isi: s["Jenis Kelamin"] || "-" },
-                { label: "No. Telp", isi: s["No. Telp"] || "-" },
+                { label: "TTL", isi: ttl },
+                { label: "Pondok", isi: s["Pondok"] || "-" },
+                { label: "Asrama", isi: s["Asrama"] || "-" },
+                { label: "Kode", isi: s["Kode"] || "-" },
+                { label: "Kamar", isi: s["Kamar"] || "-" },
                 { label: "Desa", isi: s["Desa"] || "-" },
                 { label: "Kecamatan", isi: s["Kecamatan"] || "-" },
                 { label: "Kabupaten", isi: s["Kabupaten"] || "-" },
                 { label: "Provinsi", isi: s["Provinsi"] || "-" },
-                { label: "TTL", isi: ttl },
-                { label: "Asrama", isi: s["Asrama"] || "-" },
-                { label: "Kamar", isi: s["Kamar"] || "-" },
-                { label: "Pondok", isi: s["Pondok"] || "-" },
-                { label: "Kelas", isi: s["Jilid"] || "-" },
-                { label: "Bagian", isi: s["Kelompok"] || "-" }
+                { label: "NIK", isi: s["NIK"] || "-" },
+                { label: "No. KK", isi: s["No. KK"] || "-" },
+                { label: "Nama Ayah", isi: s["Nama Ayah"] || "-" },
+                { label: "Nama Ibu", isi: s["Nama Ibu"] || "-" },
+                { label: "No. Telp", isi: s["No. Telp"] || "-" },
+                { label: "Tahun Masuk", isi: s["Tahun Masuk"] || "-" }
             ];
 
             let barisField = "";
