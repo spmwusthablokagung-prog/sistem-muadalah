@@ -1321,6 +1321,10 @@
         @media (pointer: coarse) { tbody[data-urut] > tr { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
     .cek-dd { position:relative; }
     .cek-dd-btn { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font:inherit; text-align:left; cursor:pointer; }
+    .filter-group .cek-dd { width:140px; }
+    .filter-group .cek-dd-btn { padding:12px 15px; font-size:14px; border-radius:6px; }
+    .filter-group .cek-dd-list { min-width:170px; font-size:14px; }
+    .filter-group .cek-dd-list label { font-size:14px; }
     .cek-dd-teks { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .cek-dd-list { display:none; position:absolute; left:0; right:0; top:100%; margin-top:2px; z-index:50; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.15); max-height:220px; overflow:auto; padding:4px; }
     .cek-dd.buka .cek-dd-list { display:block; }
@@ -3057,6 +3061,7 @@
                 <div class="rekap-tab-group hide-on-print">
                     <button type="button" id="tabAgAbsen" class="rekap-tab-btn active" onclick="pindahTabAbsenGuru('absen')"><i class="fa-solid fa-user-check"></i> Absen Talamidz</button>
                     <button type="button" id="tabAgRiwayat" class="rekap-tab-btn" onclick="pindahTabAbsenGuru('riwayat')"><i class="fa-solid fa-list-check"></i> Riwayat Pengumpulan</button>
+                    <button type="button" id="tabAgRekap" class="rekap-tab-btn" onclick="pindahTabAbsenGuru('rekap')"><i class="fa-solid fa-calendar-days"></i> Rekap Presensi</button>
                 </div>
 
                 <!-- ==== TAB: ABSEN GURU ==== -->
@@ -3156,6 +3161,33 @@
                     </table>
                 </div>
                 </div>
+
+                <!-- ==== TAB: REKAP PRESENSI (BERDASARKAN JADWAL MENGAJAR) ==== -->
+                <div id="sectionAgRekap" style="display:none;">
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekap kehadiran talamidz berdasarkan <b>Jadwal Mengajar</b>. Hanya absen yang sudah <b>dikumpulkan</b> yang dihitung. Pertemuan terjadwal dihitung sampai hari ini.</p>
+                <div class="table-controls hide-on-print">
+                    <div class="filter-group">
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"><option value="jadwal">Per Jadwal Mengajar</option><option value="siswa">Per Siswa</option></select></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Dari Tanggal</label><input type="date" id="rekapAgMulai" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Sampai Tanggal</label><input type="date" id="rekapAgSelesai" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Kelas</label><select id="rekapAgKelas" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bagian</label><select id="rekapAgBagian" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Guru</label><select id="rekapAgGuru" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"></select></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Mata Pelajaran</label><select id="rekapAgMapel" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"></select></div>
+                    </div>
+                    <div class="action-group">
+                        <button type="button" class="btn-download" onclick="downloadExcelRekapAg()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table style="min-width: 1000px;">
+                        <thead id="theadRekapAg"></thead>
+                        <tbody id="tbodyRekapAg"></tbody>
+                    </table>
+                </div>
+                <div class="counter" id="counterRekapAg"></div>
+                </div>
+
             </div>
         </div>
 
@@ -3458,29 +3490,15 @@
                             </div>
                             <div>
                                 <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Keterangan</label>
-                                <select id="filterKetHarian" class="filter-select" onchange="tampilkanRekapHarian()">
-                                    <option value="">Semua Keterangan</option>
-                                    <option value="Hadir">✅ Hadir</option>
-                                    <option value="Telat">⏰ Telat</option>
-                                    <option value="Izin">📄 Izin</option>
-                                    <option value="Sakit">🤒 Sakit</option>
-                                    <option value="Bolos">🏃 Bolos</option>
-                                    <option value="Alfa">🚫 Alfa</option>
-                                    <option value="Belum Absen">❔ Belum Absen</option>
-                                </select>
+                                <div class="cek-dd" id="filterKetHarian" data-opsi="Hadir|Telat|Izin|Sakit|Bolos|Alfa|Belum Absen" data-semua="Semua Keterangan" data-saat-ubah="tampilkanRekapHarian"><button type="button" class="cek-dd-btn" onclick="cekBuka('filterKetHarian')"><span class="cek-dd-teks">Semua Keterangan</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                             </div>
                             <div>
                                 <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Kelas</label>
-                                <select id="filterJilidHarian" class="filter-select" onchange="tampilkanRekapHarian()">
-                                    <option value="">Semua Kelas</option>
-                                    <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-                                </select>
+                                <div class="cek-dd" id="filterJilidHarian" data-opsi="7|8|9" data-semua="Semua Kelas" data-saat-ubah="tampilkanRekapHarian"><button type="button" class="cek-dd-btn" onclick="cekBuka('filterJilidHarian')"><span class="cek-dd-teks">Semua Kelas</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                             </div>
                             <div>
                                 <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bagian</label>
-                                <select id="filterKelompokHarian" class="filter-select" onchange="tampilkanRekapHarian()">
-                                    <option value="">Semua Bagian</option>
-                                </select>
+                                <div class="cek-dd" id="filterKelompokHarian" data-opsi="A|B|C|D" data-semua="Semua Bagian" data-saat-ubah="tampilkanRekapHarian"><button type="button" class="cek-dd-btn" onclick="cekBuka('filterKelompokHarian')"><span class="cek-dd-teks">Semua Bagian</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                             </div>
                         </div>
 
@@ -5130,7 +5148,7 @@
     // ---- SAMBUNG OTOMATIS: isi sekali, perangkat lain tidak perlu mengetik URL & token.
     // Cara 1 (permanen): isi SYNC_DEFAULT di bawah ini lalu simpan file (mis. di GitHub).
     // Cara 2 (tautan): buka tautan "...#sync=XXXX" yang disalin dari panel sinkronisasi (tombol "Salin tautan sambung otomatis").
-    var SYNC_DEFAULT = { url: 'https://script.google.com/macros/s/AKfycbzmev0GvT662sBPk25FIkNP4D03nS4yUo1Eu1RhoflEghUYjcxrFII2sFR60YTXWEGV/exec', token: 'SPMW2019' };
+    var SYNC_DEFAULT = { url: '', token: '' };
     (function () {
         var usul = null;
         try {
@@ -5477,7 +5495,6 @@
     const filterKelompok = document.getElementById('filterKelompok');
     const filterKelompokRekap = document.getElementById('filterKelompokRekap');
     const filterKelompokCustom = document.getElementById('filterKelompokCustom');
-    const filterKelompokHarian = document.getElementById('filterKelompokHarian');
     const filterKelompokAbsenKelompok = document.getElementById('filterKelompokAbsenKelompok');
     const kelompokMulaiBlangko = document.getElementById('kelompokMulaiBlangko');
     const kelompokSelesaiBlangko = document.getElementById('kelompokSelesaiBlangko');
@@ -5491,7 +5508,6 @@
         let opt7 = document.createElement('option'); opt7.value = i; opt7.innerHTML = i; if(kelompokSelesaiBlangko) kelompokSelesaiBlangko.appendChild(opt7);
         let opt8 = document.createElement('option'); opt8.value = i; opt8.innerHTML = i; if(kelompokMulaiDataSiswa) kelompokMulaiDataSiswa.appendChild(opt8);
         let opt9 = document.createElement('option'); opt9.value = i; opt9.innerHTML = i; if(kelompokSelesaiDataSiswa) kelompokSelesaiDataSiswa.appendChild(opt9);
-        let opt10 = document.createElement('option'); opt10.value = i; opt10.innerHTML = i; if(filterKelompokHarian) filterKelompokHarian.appendChild(opt10);
         let opt11 = document.createElement('option'); opt11.value = i; opt11.innerHTML = i; if(filterKelompokAbsenKelompok) filterKelompokAbsenKelompok.appendChild(opt11);
     }
     ['A','B','C','D'].forEach(b => {
@@ -7397,10 +7413,10 @@
     function tampilkanRekapHarian() {
         const keyword = (document.getElementById('searchRekapHarian').value || "").toUpperCase().trim();
         const tanggalISO = document.getElementById('tanggalRekapHarian').value;
-        const ketFilter = document.getElementById('filterKetHarian').value;
+        const ketFilter = cekDaftar('filterKetHarian');
         const pondokFilter = "";
-        const jilidFilter = document.getElementById('filterJilidHarian').value;
-        const kelompokFilter = document.getElementById('filterKelompokHarian').value;
+        const jilidFilter = cekDaftar('filterJilidHarian');
+        const kelompokFilter = cekDaftar('filterKelompokHarian');
         const tb = document.getElementById('tableBodyRekapHarian');
         const counter = document.getElementById('rekapHarianCounter');
 
@@ -7421,8 +7437,8 @@
         let dataHarian = databasePendaftar
             .filter(s => {
                 if (pondokFilter && (s["Pondok"] || "").trim() !== pondokFilter) return false;
-                if (jilidFilter && (s["Jilid"] || "").trim() !== jilidFilter) return false;
-                if (kelompokFilter && String(s["Kelompok"]) !== String(kelompokFilter)) return false;
+                if (jilidFilter.length && !jilidFilter.includes((s["Jilid"] || "").trim())) return false;
+                if (kelompokFilter.length && !kelompokFilter.includes(String(s["Kelompok"]))) return false;
                 if (keyword && !String(s["NIS"]||"").toUpperCase().includes(keyword) && !(s["Nama Lengkap"]||"").toUpperCase().includes(keyword)) return false;
                 return true;
             })
@@ -7435,7 +7451,7 @@
                 Status: petaRiwayat[s["NIS"]] || "Belum Absen"
             }));
 
-        if (ketFilter) dataHarian = dataHarian.filter(d => d.Status === ketFilter);
+        if (ketFilter.length) dataHarian = dataHarian.filter(d => ketFilter.includes(d.Status));
         dataHarian.sort((a, b) => (a["Nama Lengkap"]||"").localeCompare(b["Nama Lengkap"]||""));
 
         tb.innerHTML = "";
@@ -7469,10 +7485,10 @@
 
     function shareWaRekapHarian() {
         const tanggalISO = document.getElementById('tanggalRekapHarian').value;
-        const ketFilter = document.getElementById('filterKetHarian').value;
+        const ketFilter = cekDaftar('filterKetHarian');
         const pondokFilter = "";
-        const jilidFilter = document.getElementById('filterJilidHarian').value;
-        const kelompokFilter = document.getElementById('filterKelompokHarian').value;
+        const jilidFilter = cekDaftar('filterJilidHarian');
+        const kelompokFilter = cekDaftar('filterKelompokHarian');
 
         if (!tanggalISO) return tampilkanNotifikasi("⚠️ Pilih tanggal terlebih dahulu!", "var(--warning-color)");
 
@@ -7484,8 +7500,8 @@
         let dataHarian = databasePendaftar
             .filter(s => {
                 if (pondokFilter && (s["Pondok"] || "").trim() !== pondokFilter) return false;
-                if (jilidFilter && (s["Jilid"] || "").trim() !== jilidFilter) return false;
-                if (kelompokFilter && String(s["Kelompok"]) !== String(kelompokFilter)) return false;
+                if (jilidFilter.length && !jilidFilter.includes((s["Jilid"] || "").trim())) return false;
+                if (kelompokFilter.length && !kelompokFilter.includes(String(s["Kelompok"]))) return false;
                 return true;
             })
             .map(s => ({
@@ -7497,35 +7513,28 @@
                 Status: petaRiwayat[s["NIS"]] || "Belum Absen"
             }));
 
-        if (ketFilter) dataHarian = dataHarian.filter(d => d.Status === ketFilter);
+        if (ketFilter.length) dataHarian = dataHarian.filter(d => ketFilter.includes(d.Status));
 
         if (!dataHarian.length) return tampilkanNotifikasi("Tidak ada data yang sesuai dengan filter ini.", "var(--warning-color)");
 
-        // Kelompokkan per Kelas + Pondok (mis. "1 (IKHTISHOR NAHWIYYAH)" & pondok "INDUK" -> "JILID 1 (INDUK)")
-        const perJilid = {};
+        // Format: judul, hari/tanggal hari ini, lalu per Kelas + Bagian ("7 A"); keterangan memakai ikon saja
+        const ikonStatus = { "Hadir": "✅", "Telat": "⏰", "Izin": "🅸", "Sakit": "🤒", "Bolos": "🅱️", "Alfa": "❌", "Belum Absen": "❔" };
+        const perKelas = {};
         dataHarian.forEach(d => {
-            const jilidRaw = (d.Jilid || "-").trim();
-            const angka = jilidRaw.match(/^\d+/);
-            const namaJilid = angka ? `KELAS ${angka[0]}` : jilidRaw.toUpperCase();
-            const pondok = (d.Pondok || "-").trim().toUpperCase();
-            const labelJilid = `${namaJilid} (${pondok})`;
-            if (!perJilid[labelJilid]) perJilid[labelJilid] = { urutJilid: angka ? parseInt(angka[0]) : 999, pondok, santri: [] };
-            perJilid[labelJilid].santri.push(d);
+            const kelas = String(d.Jilid || "-").trim(), bagian = String(d.Kelompok || "").trim();
+            const label = `${kelas} ${bagian}`.trim();
+            (perKelas[label] = perKelas[label] || { kelas, bagian, santri: [] }).santri.push(d);
         });
-
-        const daftarLabelJilid = Object.keys(perJilid).sort((a, b) => {
-            return perJilid[a].urutJilid - perJilid[b].urutJilid || perJilid[a].pondok.localeCompare(perJilid[b].pondok);
-        });
-
-        let teks = `*REKAP HARIAN - ${formatTanggalIndo(tanggalISO).toUpperCase()}*\n\n`;
-        daftarLabelJilid.forEach(labelJilid => {
-            teks += `${labelJilid}\n`;
-            const santriUrut = [...perJilid[labelJilid].santri].sort((a, b) => (a["Nama Lengkap"]||"").localeCompare(b["Nama Lengkap"]||""));
-            santriUrut.forEach(d => {
-                teks += `${d["Nama Lengkap"]} - ${d.Kelompok || "-"} (${d.Status})\n`;
-            });
+        const urutLabel = Object.keys(perKelas).sort((x, y) => perKelas[x].kelas.localeCompare(perKelas[y].kelas, undefined, { numeric: true }) || perKelas[x].bagian.localeCompare(perKelas[y].bagian));
+        const hariIniWa = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        let teks = `*REKAP PRESENSI MUADALAH WUSTHA*\n${hariIniWa.toUpperCase()}\n\n`;
+        urutLabel.forEach(label => {
+            teks += `*${label}*\n`;
+            [...perKelas[label].santri].sort((x, y) => (x["Nama Lengkap"] || "").localeCompare(y["Nama Lengkap"] || ""))
+                .forEach(d => { teks += `${d["Nama Lengkap"]} ${ikonStatus[d.Status] || "❔"}\n`; });
             teks += `\n`;
         });
+        teks += `*Keterangan:*\n` + Object.keys(ikonStatus).map(k => `${ikonStatus[k]} = ${k}`).join("\n");
 
         const urlWa = `https://wa.me/?text=${encodeURIComponent(teks.trim())}`;
         window.open(urlWa, '_blank');
@@ -11874,12 +11883,111 @@
     }
 
     function pindahTabAbsenGuru(tab) {
-        const riwayat = tab === 'riwayat';
-        document.getElementById('sectionAgAbsen').style.display = riwayat ? 'none' : '';
-        document.getElementById('sectionAgRiwayat').style.display = riwayat ? '' : 'none';
-        document.getElementById('tabAgAbsen').classList.toggle('active', !riwayat);
-        document.getElementById('tabAgRiwayat').classList.toggle('active', riwayat);
-        if (riwayat) renderRiwayatAbsenGuru(); else tampilkanAbsenGuru();
+        document.getElementById('sectionAgAbsen').style.display = tab === 'absen' ? '' : 'none';
+        document.getElementById('sectionAgRiwayat').style.display = tab === 'riwayat' ? '' : 'none';
+        document.getElementById('sectionAgRekap').style.display = tab === 'rekap' ? '' : 'none';
+        document.getElementById('tabAgAbsen').classList.toggle('active', tab === 'absen');
+        document.getElementById('tabAgRiwayat').classList.toggle('active', tab === 'riwayat');
+        document.getElementById('tabAgRekap').classList.toggle('active', tab === 'rekap');
+        if (tab === 'riwayat') renderRiwayatAbsenGuru(); else if (tab === 'rekap') bukaRekapAg(); else tampilkanAbsenGuru();
+    }
+
+    // ==== REKAP PRESENSI TALAMIDZ BERDASARKAN JADWAL MENGAJAR ====
+    function bukaRekapAg() {
+        const m = document.getElementById('rekapAgMulai'), e = document.getElementById('rekapAgSelesai');
+        const hariIni = tanggalISOLokal();
+        if (!m.value) m.value = hariIni.slice(0, 8) + '01';
+        if (!e.value) e.value = hariIni;
+        const isi = (id, semua, nilai) => {
+            const el = document.getElementById(id), lama = el.value;
+            el.innerHTML = `<option value="">${semua}</option>` + nilai.map(v => `<option value="${escRp(v)}">${escRp(v)}</option>`).join("");
+            if (lama && nilai.includes(lama)) el.value = lama;
+        };
+        const uniq = (arr, urut) => [...new Set(arr.filter(Boolean))].sort(urut);
+        isi('rekapAgKelas', 'Semua Kelas', uniq(['7', '8', '9'].concat(databaseJadwal.map(j => j.kelas)), (a, b) => a.localeCompare(b, undefined, { numeric: true })));
+        isi('rekapAgBagian', 'Semua Bagian', uniq(['A', 'B', 'C', 'D'].concat(databaseJadwal.map(j => j.bagian)), (a, b) => a.localeCompare(b)));
+        isi('rekapAgGuru', 'Semua Guru', uniq(databaseJadwal.map(j => j.guru), (a, b) => a.localeCompare(b)));
+        isi('rekapAgMapel', 'Semua Mapel', uniq(databaseJadwal.map(j => j.mapel), (a, b) => a.localeCompare(b)));
+        tampilkanRekapAg();
+    }
+    // kumpulkan jadwal yang lolos filter beserta tanggal terjadwal & absen terkumpulnya
+    function hitungRekapAg() {
+        const v = id => document.getElementById(id).value;
+        const mulai = v('rekapAgMulai'), selesaiInput = v('rekapAgSelesai'), hariIni = tanggalISOLokal();
+        const selesai = selesaiInput && selesaiInput < hariIni ? selesaiInput : hariIni;
+        const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fg = v('rekapAgGuru'), fm = v('rekapAgMapel');
+        const tanggal = [];
+        if (mulai && selesai && mulai <= selesai) {
+            for (let d = new Date(mulai + 'T12:00:00'), batas = new Date(selesai + 'T12:00:00'); d <= batas; d.setDate(d.getDate() + 1)) tanggal.push({ iso: tanggalISOLokal(d), hari: daftarHariJadwal[(d.getDay() + 6) % 7] });
+        }
+        const mulaiJam = n => { const j = databaseJam.find(x => x.nama === n); return j ? j.mulai : "99:99"; };
+        const hasil = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fg || j.guru === fg) && (!fm || j.mapel === fm))
+            .map(j => {
+                const terjadwal = tanggal.filter(t => t.hari === j.hari).map(t => t.iso), recs = [];
+                terjadwal.forEach(t => {
+                    const rec = absenGuruData[t] && absenGuruData[t][`${j.jam}|${j.kelas}|${j.bagian}`];
+                    if (rec && rec.final && (!rec.mapel || !j.mapel || rec.mapel === j.mapel)) recs.push({ tgl: t, rec });
+                });
+                return { j, terjadwal, recs };
+            })
+            .sort((a, b) => daftarHariJadwal.indexOf(a.j.hari) - daftarHariJadwal.indexOf(b.j.hari) || mulaiJam(a.j.jam).localeCompare(mulaiJam(b.j.jam)) || String(a.j.kelas).localeCompare(String(b.j.kelas)) || String(a.j.bagian).localeCompare(String(b.j.bagian)));
+        return { mulai, selesai, daftar: hasil };
+    }
+    const hitungStatusRekapAg = recs => {
+        const h = { H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 };
+        recs.forEach(r => Object.values(r.rec.siswa || {}).forEach(x => { if (h[x.s] !== undefined) h[x.s]++; }));
+        return h;
+    };
+    const persenRekapAg = (hadir, total) => total ? (Math.round(hadir / total * 1000) / 10) + '%' : '-';
+    let dataExportRekapAg = [];
+    function tampilkanRekapAg() {
+        const mode = document.getElementById('rekapAgMode').value;
+        const th = document.getElementById('theadRekapAg'), tb = document.getElementById('tbodyRekapAg'), ct = document.getElementById('counterRekapAg');
+        const c = 'style="text-align:center;"';
+        const r = hitungRekapAg();
+        dataExportRekapAg = [];
+        const adaJadwal = r.daftar.length;
+        if (!r.mulai || r.mulai > r.selesai) {
+            th.innerHTML = ''; tb.innerHTML = `<tr><td class="no-data" colspan="10">Periode tidak valid. Pastikan tanggal awal tidak melebihi tanggal akhir (maksimal hari ini).</td></tr>`; ct.innerText = ''; return;
+        }
+        if (mode === 'jadwal') {
+            th.innerHTML = `<tr><th style="width:50px;">No</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th>Guru</th><th ${c}>Terjadwal</th><th ${c}>Terabsen</th><th ${c}>Belum Diabsen</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
+            if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="16">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
+            const tot = { tj: 0, ta: 0, H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 };
+            tb.innerHTML = r.daftar.map(({ j, terjadwal, recs }, i) => {
+                const h = hitungStatusRekapAg(recs), belum = terjadwal.length - recs.length, jml = h.H + h.I + h.S + h.B + h.T + h.A;
+                tot.tj += terjadwal.length; tot.ta += recs.length; ['H', 'I', 'S', 'B', 'T', 'A'].forEach(k => tot[k] += h[k]);
+                dataExportRekapAg.push({ "No": i + 1, "Hari": j.hari, "Jam": j.jam, "Kelas": j.kelas + j.bagian, "Mata Pelajaran": j.mapel, "Guru": j.guru || "", "Terjadwal": terjadwal.length, "Terabsen": recs.length, "Belum Diabsen": belum, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, jml) });
+                return `<tr><td><b>${i + 1}</b></td><td>${escRp(j.hari)}</td><td>${escRp(j.jam)}</td><td>${escRp(j.kelas)}${escRp(j.bagian)}</td><td>${escRp(j.mapel)}</td><td>${escRp(j.guru) || '-'}</td>
+                    <td ${c}>${terjadwal.length}</td><td ${c}><b>${recs.length}</b></td><td ${c} ${belum > 0 ? 'class="badge-telat"' : ''}>${belum}</td>
+                    <td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, jml)}</b></td></tr>`;
+            }).join("") + `<tr style="background:#f1f5f9; font-weight:700;"><td colspan="6" style="text-align:right;">TOTAL</td><td ${c}>${tot.tj}</td><td ${c}>${tot.ta}</td><td ${c}>${tot.tj - tot.ta}</td><td ${c}>${tot.H}</td><td ${c}>${tot.I}</td><td ${c}>${tot.S}</td><td ${c}>${tot.B}</td><td ${c}>${tot.T}</td><td ${c}>${tot.A}</td><td ${c}>${persenRekapAg(tot.H + tot.T, tot.H + tot.I + tot.S + tot.B + tot.T + tot.A)}</td></tr>`;
+            ct.innerText = `${adaJadwal} jadwal | ${tot.tj} pertemuan terjadwal | ${tot.ta} sudah diabsen | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
+        } else {
+            th.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th ${c}>Pertemuan</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
+            const kelas = document.getElementById('rekapAgKelas').value, bagian = document.getElementById('rekapAgBagian').value;
+            if (!kelas || !bagian) { tb.innerHTML = `<tr><td class="no-data" colspan="12">Pilih Kelas dan Bagian terlebih dahulu untuk tampilan Per Siswa.</td></tr>`; ct.innerText = ''; return; }
+            const siswa = databasePendaftar.filter(x => (x["Jilid"] || "").trim() === kelas && String(x["Kelompok"]) === String(bagian) && x.NIS)
+                .sort((a, b) => (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+            const semuaRec = r.daftar.flatMap(x => x.recs);
+            if (!siswa.length) { tb.innerHTML = `<tr><td class="no-data" colspan="12">Tidak ada siswa di Kelas ${escRp(kelas)}${escRp(bagian)}.</td></tr>`; ct.innerText = ''; return; }
+            tb.innerHTML = siswa.map((s, i) => {
+                const h = { H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 };
+                let hitung = 0;
+                semuaRec.forEach(x => { const st = x.rec.siswa && x.rec.siswa[s.NIS]; if (st && h[st.s] !== undefined) { h[st.s]++; hitung++; } });
+                dataExportRekapAg.push({ "No": i + 1, "NIS": s.NIS, "Nama Siswa": s["Nama Lengkap"], "Kelas": kelas + bagian, "Pertemuan": semuaRec.length, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, hitung) });
+                return `<tr><td><b>${i + 1}</b></td><td>${escRp(s.NIS)}</td><td><strong>${escRp(s["Nama Lengkap"])}</strong></td><td>${escRp(kelas)}${escRp(bagian)}</td><td ${c}>${semuaRec.length}</td><td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, hitung)}</b></td></tr>`;
+            }).join("");
+            ct.innerText = `${siswa.length} siswa | ${semuaRec.length} pertemuan terkumpul pada jadwal terpilih | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
+        }
+    }
+    function downloadExcelRekapAg() {
+        tampilkanRekapAg();
+        if (!dataExportRekapAg.length) return tampilkanNotifikasi('Peringatan: Tidak ada data rekap untuk diexport!', 'var(--warning-color)');
+        const ws = XLSX.utils.json_to_sheet(dataExportRekapAg), wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Rekap_Presensi");
+        XLSX.writeFile(wb, `Rekap_Presensi_Talamidz_${tanggalISOLokal()}.xlsx`);
+        tampilkanNotifikasi('✓ Rekap presensi berhasil diexport.');
     }
 
     function hapusRiwayatAbsenGuru(kEnc) {
@@ -12234,14 +12342,16 @@
             `<label><input type="checkbox" value="${o.replace(/"/g, '&quot;')}" ${dipilih.includes(o) ? 'checked' : ''} onchange="cekRingkas('${id}'); cekUbah('${id}')"> ${o}</label>`).join('');
         cekRingkas(id);
     }
+    const cekDaftar = id => cekAmbil(id) ? cekAmbil(id).split(', ') : [];
     function cekUbah(id) { // Ket Jabatan dicentang -> Jam Lain-lain terisi jumlah jam jabatan (tetap bisa diubah manual)
+        const cb = document.getElementById(id).dataset.saatUbah; if (cb && typeof window[cb] === 'function') window[cb]();
         if (id !== 'ketjab_guru') return;
         document.getElementById('jamlain_guru').value = pecahJab(cekAmbil(id)).reduce((a, nm) => a + (jamJabatan[nm] || 0), 0);
         hitungFormGuru();
     }
     function cekRingkas(id) {
         const t = cekAmbil(id);
-        document.querySelector('#' + id + ' .cek-dd-teks').textContent = t || 'Pilih...';
+        document.querySelector('#' + id + ' .cek-dd-teks').textContent = t || document.getElementById(id).dataset.semua || 'Pilih...';
     }
     function cekBuka(id) {
         const el = document.getElementById(id), buka = !el.classList.contains('buka');
@@ -12251,7 +12361,7 @@
     document.addEventListener('click', e => {
         if (!e.target.closest('.cek-dd')) document.querySelectorAll('.cek-dd.buka').forEach(x => x.classList.remove('buka'));
     });
-    document.addEventListener('DOMContentLoaded', () => { cekSet('kodejab_guru', ''); cekSet('ketjab_guru', ''); cekSet('us_jabatan', ''); });
+    document.addEventListener('DOMContentLoaded', () => { cekSet('kodejab_guru', ''); cekSet('ketjab_guru', ''); cekSet('us_jabatan', ''); ['filterKetHarian','filterJilidHarian','filterKelompokHarian'].forEach(i => cekSet(i, '')); });
 
     function resetFormGuru() {
         document.getElementById('editIndexGuru').value = "";
