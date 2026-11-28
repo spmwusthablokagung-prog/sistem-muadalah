@@ -5127,6 +5127,28 @@
     var simpanPend = function () { rawSet(K_PEND, JSON.stringify(Object.keys(S.pend))); };
     var aktif = function () { return !!(S.cfg && S.cfg.url && S.cfg.token); };
 
+    // ---- SAMBUNG OTOMATIS: isi sekali, perangkat lain tidak perlu mengetik URL & token.
+    // Cara 1 (permanen): isi SYNC_DEFAULT di bawah ini lalu simpan file (mis. di GitHub).
+    // Cara 2 (tautan): buka tautan "...#sync=XXXX" yang disalin dari panel sinkronisasi (tombol "Salin tautan sambung otomatis").
+    var SYNC_DEFAULT = { url: '', token: '' };
+    (function () {
+        var usul = null;
+        try {
+            var m = /[#&]sync=([A-Za-z0-9_\-]+)/.exec(location.hash || '');
+            if (m) {
+                var b64 = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b64.length % 4) b64 += '=';
+                var o = JSON.parse(decodeURIComponent(escape(atob(b64))));
+                if (o && o.url && o.token) usul = { url: String(o.url), token: String(o.token) };
+                try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} // token tidak tertinggal di bilah alamat
+            }
+        } catch (e) {}
+        if (!usul && SYNC_DEFAULT.url && SYNC_DEFAULT.token) usul = { url: SYNC_DEFAULT.url, token: SYNC_DEFAULT.token };
+        if (!usul || (S.cfg && S.cfg.url === usul.url && S.cfg.token === usul.token)) return;
+        var adaData = ['pendaftar_local', 'guru_local', 'user_local'].some(function (k) { try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) && a.length > 0; } catch (e) { return false; } });
+        if (!S.cfg && !adaData) { S.cfg = usul; rawSet(K_CFG, JSON.stringify(usul)); }   // perangkat baru/kosong: langsung tersambung & menarik data server
+        else if (!S.cfg || S.cfg.url !== usul.url || S.cfg.token !== usul.token) S.usulan = usul; // perangkat sudah berisi data: diisikan ke panel, pilih sumber data secara manual
+    })();
+
     // ---- komunikasi (POST teks biasa -> tidak memicu preflight CORS pada Apps Script)
     function panggilSync(body, cfg) {
         cfg = cfg || S.cfg;
@@ -5331,14 +5353,14 @@
     function tutupPanel() { panel.style.display = 'none'; }
     var pesan = '', opsi = null, cfgSementara = null;
     function gambarPanel() {
-        var c = S.cfg || {}, h = '<div class="kotak"><h3>☁ Sinkronisasi Google Sheets</h3><div style="color:#64748b">Data disimpan di Google Sheets sehingga bisa dipakai bersama dari banyak perangkat.</div>';
+        var c = S.cfg || S.usulan || {}, h = '<div class="kotak"><h3>☁ Sinkronisasi Google Sheets</h3><div style="color:#64748b">Data disimpan di Google Sheets sehingga bisa dipakai bersama dari banyak perangkat.</div>';
         if (aktif()) {
             h += '<div class="info"><b>Status:</b> ' + esc({ ok: 'Tersinkron', menyimpan: 'Menyimpan…', offline: 'Offline', gagal: 'Gagal', mati: '-' }[S.status]) + (S.galat ? '<br><span style="color:#dc2626">' + esc(S.galat) + '</span>' : '') +
                 (S.terakhir ? '<br>Terakhir: ' + esc(new Date(S.terakhir).toLocaleString('id-ID')) : '') + '<br>Menunggu kirim: ' + Object.keys(S.pend).length + ' data<br><span style="word-break:break-all">Server: ' + esc(c.url) + '</span></div>' +
-                '<button class="tb hijau" id="syBtnSinkron">Sinkronkan sekarang</button><button class="tb merah" id="syBtnPutus">Putuskan</button><button class="tb abu" id="syBtnTutup">Tutup</button>';
+                '<button class="tb hijau" id="syBtnSinkron">Sinkronkan sekarang</button><button class="tb" id="syBtnTautan">Salin tautan sambung otomatis</button><button class="tb merah" id="syBtnPutus">Putuskan</button><button class="tb abu" id="syBtnTutup">Tutup</button>';
         } else {
             h += '<label>URL Web App (Apps Script)</label><input id="syUrl" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(c.url) + '">' +
-                '<label>Token</label><input id="syToken" type="password" placeholder="Token rahasia yang Anda isi di Script Properties">' +
+                '<label>Token</label><input id="syToken" type="password" placeholder="Token rahasia yang Anda isi di Script Properties" value="' + esc(c.token) + '">' +
                 '<button class="tb" id="syBtnUji">Hubungkan &amp; uji</button><button class="tb abu" id="syBtnTutup">Tutup</button>';
             if (pesan) h += '<div class="info">' + pesan + '</div>';
             if (opsi) h += opsi;
@@ -5347,6 +5369,13 @@
         var $ = function (id) { return document.getElementById(id); };
         if ($('syBtnTutup')) $('syBtnTutup').onclick = tutupPanel;
         if ($('syBtnSinkron')) $('syBtnSinkron').onclick = function () { S.galat = ''; kirim().then(periksa).then(gambarPanel); setTimeout(gambarPanel, 800); };
+        if ($('syBtnTautan')) $('syBtnTautan').onclick = function () {
+            var b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ url: S.cfg.url, token: S.cfg.token })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            var tautan = location.origin + location.pathname + '#sync=' + b64;
+            var info = function () { if (window.tampilkanNotifikasi) tampilkanNotifikasi('✓ Tautan disalin. Buka di perangkat lain untuk tersambung otomatis. Jangan dibagikan ke sembarang orang (berisi token).', 'var(--success-color)'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tautan).then(info, function () { prompt('Salin tautan ini:', tautan); });
+            else prompt('Salin tautan ini:', tautan);
+        };
         if ($('syBtnPutus')) $('syBtnPutus').onclick = function () { if (confirm('Putuskan sinkronisasi? Data di perangkat ini tetap ada, tetapi tidak lagi dikirim ke Google Sheets.')) { localStorage.removeItem(K_CFG); localStorage.removeItem(K_VER); localStorage.removeItem(K_PEND); location.reload(); } };
         if ($('syBtnUji')) $('syBtnUji').onclick = uji;
         if ($('syBtnAmbil')) $('syBtnAmbil').onclick = function () { hubungkan('ambil'); };
