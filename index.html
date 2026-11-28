@@ -3173,15 +3173,15 @@
 
                 <!-- ==== TAB: REKAP PRESENSI (BERDASARKAN JADWAL MENGAJAR) ==== -->
                 <div id="sectionAgRekap" style="display:none;">
-                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekap kehadiran talamidz berdasarkan <b>Jadwal Mengajar</b>. Hanya absen yang sudah <b>dikumpulkan</b> yang dihitung. Pertemuan terjadwal dihitung sampai hari ini.</p>
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekap kehadiran <b>talamidz (siswa)</b> berdasarkan <b>Jadwal Mengajar</b>: setiap pertemuan pada jadwal dihitung sebagai satu kali absen. Hanya absen yang sudah <b>dikumpulkan</b> yang dihitung. Pertemuan terjadwal dihitung sampai hari ini.</p>
                 <div class="table-controls hide-on-print">
                     <div class="filter-group">
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"><option value="jadwal">Per Jadwal Mengajar</option><option value="siswa">Per Siswa</option></select></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"><option value="siswa">Per Siswa</option><option value="jadwal">Per Mata Pelajaran</option></select></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Dari Tanggal</label><input type="date" id="rekapAgMulai" class="filter-select" onchange="tampilkanRekapAg()"></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Sampai Tanggal</label><input type="date" id="rekapAgSelesai" class="filter-select" onchange="tampilkanRekapAg()"></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Kelas</label><select id="rekapAgKelas" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bagian</label><select id="rekapAgBagian" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Guru</label><select id="rekapAgGuru" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"></select></div>
+                            
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Mata Pelajaran</label><select id="rekapAgMapel" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"></select></div>
                     </div>
                     <div class="action-group">
@@ -3381,7 +3381,8 @@
                     <div id="reader"></div>
                 </div>
 
-                <div class="table-controls" style="justify-content: flex-end; margin-bottom: 5px;">
+                <div class="table-controls" style="justify-content: space-between; margin-bottom: 5px;">
+                    <div id="ringkasAbsensiHarian" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; flex:1 1 auto;"></div>
                     <div class="action-group">
                         <button type="button" class="btn-download" onclick="downloadExcelAbsensiHarian()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
                         <div class="file-input-wrapper">
@@ -6990,6 +6991,13 @@
         const tb = document.getElementById('tableBodyAbsensi');
         const totalHadir = databaseAbsensi.filter(d => ["Hadir","Telat"].includes(d.Status || 'Hadir')).length;
         document.getElementById('absensiCounter').innerText = `Total Hadir: ${totalHadir} Siswa | Total Tercatat: ${databaseAbsensi.length} Siswa`;
+        const ringkas = document.getElementById('ringkasAbsensiHarian');
+        if (ringkas) {
+            const ikon = { Hadir: "✅", Telat: "⏰", Izin: "📄", Sakit: "🤒", Bolos: "🏃", Alfa: "🚫", "Belum Absen": "❔" };
+            const tercatat = new Set(databaseAbsensi.map(d => String(d.NIS))).size;
+            const hit = k => k === "Belum Absen" ? Math.max(0, databasePendaftar.length - tercatat) : databaseAbsensi.filter(d => (d.Status || 'Hadir') === k).length;
+            ringkas.innerHTML = Object.keys(ikon).map(k => `<span class="badge-status ${classStatus(k)}" style="padding:5px 9px; font-size:12px; white-space:nowrap;" title="${k}">${ikon[k]} ${k}: <b>${hit(k)}</b></span>`).join("");
+        }
         tb.innerHTML = "";
         if(!databaseAbsensi.length) return tb.innerHTML = `<tr><td colspan="11" class="no-data">Belum ada siswa yang absen/hadir.</td></tr>`;
 
@@ -11916,7 +11924,6 @@
         const uniq = (arr, urut) => [...new Set(arr.filter(Boolean))].sort(urut);
         isi('rekapAgKelas', 'Semua Kelas', uniq(['7', '8', '9'].concat(databaseJadwal.map(j => j.kelas)), (a, b) => a.localeCompare(b, undefined, { numeric: true })));
         isi('rekapAgBagian', 'Semua Bagian', uniq(['A', 'B', 'C', 'D'].concat(databaseJadwal.map(j => j.bagian)), (a, b) => a.localeCompare(b)));
-        isi('rekapAgGuru', 'Semua Guru', uniq(databaseJadwal.map(j => j.guru), (a, b) => a.localeCompare(b)));
         isi('rekapAgMapel', 'Semua Mapel', uniq(databaseJadwal.map(j => j.mapel), (a, b) => a.localeCompare(b)));
         tampilkanRekapAg();
     }
@@ -11925,13 +11932,13 @@
         const v = id => document.getElementById(id).value;
         const mulai = v('rekapAgMulai'), selesaiInput = v('rekapAgSelesai'), hariIni = tanggalISOLokal();
         const selesai = selesaiInput && selesaiInput < hariIni ? selesaiInput : hariIni;
-        const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fg = v('rekapAgGuru'), fm = v('rekapAgMapel');
+        const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fm = v('rekapAgMapel');
         const tanggal = [];
         if (mulai && selesai && mulai <= selesai) {
             for (let d = new Date(mulai + 'T12:00:00'), batas = new Date(selesai + 'T12:00:00'); d <= batas; d.setDate(d.getDate() + 1)) tanggal.push({ iso: tanggalISOLokal(d), hari: daftarHariJadwal[(d.getDay() + 6) % 7] });
         }
         const mulaiJam = n => { const j = databaseJam.find(x => x.nama === n); return j ? j.mulai : "99:99"; };
-        const hasil = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fg || j.guru === fg) && (!fm || j.mapel === fm))
+        const hasil = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fm || j.mapel === fm))
             .map(j => {
                 const terjadwal = tanggal.filter(t => t.hari === j.hari).map(t => t.iso), recs = [];
                 terjadwal.forEach(t => {
@@ -11961,34 +11968,38 @@
             th.innerHTML = ''; tb.innerHTML = `<tr><td class="no-data" colspan="10">Periode tidak valid. Pastikan tanggal awal tidak melebihi tanggal akhir (maksimal hari ini).</td></tr>`; ct.innerText = ''; return;
         }
         if (mode === 'jadwal') {
-            th.innerHTML = `<tr><th style="width:50px;">No</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th>Guru</th><th ${c}>Terjadwal</th><th ${c}>Terabsen</th><th ${c}>Belum Diabsen</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
-            if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="16">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
+            th.innerHTML = `<tr><th style="width:50px;">No</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th ${c}>Terjadwal</th><th ${c}>Terabsen</th><th ${c}>Belum Diabsen</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
+            if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="15">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
             const tot = { tj: 0, ta: 0, H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 };
             tb.innerHTML = r.daftar.map(({ j, terjadwal, recs }, i) => {
                 const h = hitungStatusRekapAg(recs), belum = terjadwal.length - recs.length, jml = h.H + h.I + h.S + h.B + h.T + h.A;
                 tot.tj += terjadwal.length; tot.ta += recs.length; ['H', 'I', 'S', 'B', 'T', 'A'].forEach(k => tot[k] += h[k]);
-                dataExportRekapAg.push({ "No": i + 1, "Hari": j.hari, "Jam": j.jam, "Kelas": j.kelas + j.bagian, "Mata Pelajaran": j.mapel, "Guru": j.guru || "", "Terjadwal": terjadwal.length, "Terabsen": recs.length, "Belum Diabsen": belum, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, jml) });
-                return `<tr><td><b>${i + 1}</b></td><td>${escRp(j.hari)}</td><td>${escRp(j.jam)}</td><td>${escRp(j.kelas)}${escRp(j.bagian)}</td><td>${escRp(j.mapel)}</td><td>${escRp(j.guru) || '-'}</td>
+                dataExportRekapAg.push({ "No": i + 1, "Hari": j.hari, "Jam": j.jam, "Kelas": j.kelas + j.bagian, "Mata Pelajaran": j.mapel, "Terjadwal": terjadwal.length, "Terabsen": recs.length, "Belum Diabsen": belum, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, jml) });
+                return `<tr><td><b>${i + 1}</b></td><td>${escRp(j.hari)}</td><td>${escRp(j.jam)}</td><td>${escRp(j.kelas)}${escRp(j.bagian)}</td><td>${escRp(j.mapel)}</td>
                     <td ${c}>${terjadwal.length}</td><td ${c}><b>${recs.length}</b></td><td ${c} ${belum > 0 ? 'class="badge-telat"' : ''}>${belum}</td>
                     <td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, jml)}</b></td></tr>`;
-            }).join("") + `<tr style="background:#f1f5f9; font-weight:700;"><td colspan="6" style="text-align:right;">TOTAL</td><td ${c}>${tot.tj}</td><td ${c}>${tot.ta}</td><td ${c}>${tot.tj - tot.ta}</td><td ${c}>${tot.H}</td><td ${c}>${tot.I}</td><td ${c}>${tot.S}</td><td ${c}>${tot.B}</td><td ${c}>${tot.T}</td><td ${c}>${tot.A}</td><td ${c}>${persenRekapAg(tot.H + tot.T, tot.H + tot.I + tot.S + tot.B + tot.T + tot.A)}</td></tr>`;
+            }).join("") + `<tr style="background:#f1f5f9; font-weight:700;"><td colspan="5" style="text-align:right;">TOTAL</td><td ${c}>${tot.tj}</td><td ${c}>${tot.ta}</td><td ${c}>${tot.tj - tot.ta}</td><td ${c}>${tot.H}</td><td ${c}>${tot.I}</td><td ${c}>${tot.S}</td><td ${c}>${tot.B}</td><td ${c}>${tot.T}</td><td ${c}>${tot.A}</td><td ${c}>${persenRekapAg(tot.H + tot.T, tot.H + tot.I + tot.S + tot.B + tot.T + tot.A)}</td></tr>`;
             ct.innerText = `${adaJadwal} jadwal | ${tot.tj} pertemuan terjadwal | ${tot.ta} sudah diabsen | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
         } else {
             th.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th ${c}>Pertemuan</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
-            const kelas = document.getElementById('rekapAgKelas').value, bagian = document.getElementById('rekapAgBagian').value;
-            if (!kelas || !bagian) { tb.innerHTML = `<tr><td class="no-data" colspan="12">Pilih Kelas dan Bagian terlebih dahulu untuk tampilan Per Siswa.</td></tr>`; ct.innerText = ''; return; }
-            const siswa = databasePendaftar.filter(x => (x["Jilid"] || "").trim() === kelas && String(x["Kelompok"]) === String(bagian) && x.NIS)
-                .sort((a, b) => (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
-            const semuaRec = r.daftar.flatMap(x => x.recs);
-            if (!siswa.length) { tb.innerHTML = `<tr><td class="no-data" colspan="12">Tidak ada siswa di Kelas ${escRp(kelas)}${escRp(bagian)}.</td></tr>`; ct.innerText = ''; return; }
+            if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="12">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
+            // absen terkumpul dikelompokkan per kelas+bagian (dari jadwal yang lolos filter)
+            const perKelas = {};
+            r.daftar.forEach(x => { const k = x.j.kelas + '|' + x.j.bagian; (perKelas[k] = perKelas[k] || []).push(...x.recs); });
+            const siswa = databasePendaftar.filter(x => x.NIS && perKelas[(x["Jilid"] || "").trim() + '|' + String(x["Kelompok"])])
+                .sort((a, b) => String(a["Jilid"]).localeCompare(String(b["Jilid"]), undefined, { numeric: true }) || String(a["Kelompok"]).localeCompare(String(b["Kelompok"])) || (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+            if (!siswa.length) { tb.innerHTML = `<tr><td class="no-data" colspan="12">Tidak ada siswa pada kelas/bagian yang terjadwal.</td></tr>`; ct.innerText = ''; return; }
+            let totalPertemuan = 0;
             tb.innerHTML = siswa.map((s, i) => {
+                const kelas = (s["Jilid"] || "").trim(), bagian = String(s["Kelompok"]), recs = perKelas[kelas + '|' + bagian];
                 const h = { H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 };
                 let hitung = 0;
-                semuaRec.forEach(x => { const st = x.rec.siswa && x.rec.siswa[s.NIS]; if (st && h[st.s] !== undefined) { h[st.s]++; hitung++; } });
-                dataExportRekapAg.push({ "No": i + 1, "NIS": s.NIS, "Nama Siswa": s["Nama Lengkap"], "Kelas": kelas + bagian, "Pertemuan": semuaRec.length, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, hitung) });
-                return `<tr><td><b>${i + 1}</b></td><td>${escRp(s.NIS)}</td><td><strong>${escRp(s["Nama Lengkap"])}</strong></td><td>${escRp(kelas)}${escRp(bagian)}</td><td ${c}>${semuaRec.length}</td><td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, hitung)}</b></td></tr>`;
+                recs.forEach(x => { const st = x.rec.siswa && x.rec.siswa[s.NIS]; if (st && h[st.s] !== undefined) { h[st.s]++; hitung++; } });
+                totalPertemuan += recs.length;
+                dataExportRekapAg.push({ "No": i + 1, "NIS": s.NIS, "Nama Siswa": s["Nama Lengkap"], "Kelas": kelas + bagian, "Pertemuan": recs.length, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, hitung) });
+                return `<tr><td><b>${i + 1}</b></td><td>${escRp(s.NIS)}</td><td><strong>${escRp(s["Nama Lengkap"])}</strong></td><td>${escRp(kelas)}${escRp(bagian)}</td><td ${c}>${recs.length}</td><td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, hitung)}</b></td></tr>`;
             }).join("");
-            ct.innerText = `${siswa.length} siswa | ${semuaRec.length} pertemuan terkumpul pada jadwal terpilih | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
+            ct.innerText = `${siswa.length} siswa | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
         }
     }
     function downloadExcelRekapAg() {
