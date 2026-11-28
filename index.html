@@ -1319,6 +1319,15 @@
         tbody[data-urut] > tr.baris-diseret td { background: #eff6ff !important; }
         body.sedang-menyeret, body.sedang-menyeret * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
         @media (pointer: coarse) { tbody[data-urut] > tr { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
+    /* ==== FOKUS ABSEN ==== */
+    body.fokus-absen .sidebar, body.fokus-absen .topbar { opacity:.35; filter:grayscale(.6); transition:opacity .2s; }
+    body.fokus-absen #absensiPage .data-card { box-shadow:0 0 0 3px #f59e0b, 0 10px 30px rgba(245,158,11,.25); }
+    #fokusAbsenBar { display:none; position:fixed; top:0; left:0; right:0; z-index:2147482000; background:#b45309; color:#fff; padding:10px 16px; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; font:600 14px Poppins,sans-serif; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+    body.fokus-absen #fokusAbsenBar { display:flex; }
+    body.fokus-absen .main-content { padding-top:52px; }
+    #fokusAbsenKeluar { position:relative; overflow:hidden; border:0; border-radius:8px; padding:8px 16px; background:#fff; color:#92400e; font:700 13px Poppins,sans-serif; cursor:pointer; user-select:none; -webkit-user-select:none; }
+    #fokusAbsenKeluar .isi { position:absolute; left:0; top:0; bottom:0; width:0; background:#fcd34d; z-index:0; }
+    #fokusAbsenKeluar span.t { position:relative; z-index:1; }
     .cek-dd { position:relative; }
     .cek-dd-btn { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font:inherit; text-align:left; cursor:pointer; }
     .filter-group .cek-dd { width:140px; }
@@ -3325,6 +3334,7 @@
                 <div class="rekap-tab-group hide-on-print">
                     <button type="button" id="tabAbsenModeRFID" class="rekap-tab-btn active" onclick="pindahTabAbsensi('rfid')"><i class="fa-solid fa-id-card"></i> Absen RFID</button>
                     <button type="button" id="tabAbsenModeKelompok" class="rekap-tab-btn" onclick="pindahTabAbsensi('kelompok')"><i class="fa-solid fa-users"></i> Absen Per Kelas</button>
+                    <button type="button" id="btnFokusAbsen" class="rekap-tab-btn" style="margin-left:auto;" onclick="mulaiFokusAbsen()" title="Kunci halaman agar klik di luar area absen diabaikan"><i class="fa-solid fa-lock"></i> Fokus Absen</button>
                 </div>
 
                 <!-- ==== TAB: ABSEN RFID ==== -->
@@ -13001,5 +13011,82 @@
     })();
 </script>
 
+<script id="fokusAbsenJs">
+// FOKUS ABSEN (menu Absensi Harian): selama aktif, klik/tekan di luar area absen diabaikan,
+// sehingga orang lain yang tidak sengaja menggerakkan mouse tidak mengubah apa pun.
+// Keluar dari mode ini: TAHAN tombol "Tahan untuk Keluar" selama 2 detik.
+(function () {
+    'use strict';
+    var aktif = false, bar, tahan = null, mulaiTahan = 0;
+    var AMAN = ['#sectionAbsenRFID .absen-input-group', '#scannerContainer', '#sectionAbsenKelompok', '#customConfirm', '#fokusAbsenBar', '.modal-overlay', '#notifikasi', '.notifikasi', '.toast'];
+    var RFID_NIS = function () { return document.getElementById('manualNisAbsen'); };
+    var halamanAbsen = function () { var p = document.getElementById('absensiPage'); return p && p.classList.contains('active'); };
+    function aman(el) {
+        if (!el || !el.closest) return false;
+        for (var i = 0; i < AMAN.length; i++) if (el.closest(AMAN[i])) return true;
+        return false;
+    }
+    function fokusKeNis() {
+        var rfid = document.getElementById('sectionAbsenRFID');
+        var n = RFID_NIS();
+        if (n && rfid && rfid.style.display !== 'none') { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }
+    }
+    function blokir(e) {
+        if (!aktif) return;
+        if (aman(e.target)) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        if (e.type === 'click' || e.type === 'mousedown' || e.type === 'touchstart') fokusKeNis();
+    }
+    ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'touchstart', 'contextmenu', 'auxclick', 'dragstart'].forEach(function (t) { document.addEventListener(t, blokir, { capture: true, passive: false }); });
+    document.addEventListener('keydown', function (e) {
+        if (!aktif) return;
+        if (aman(document.activeElement) && aman(e.target)) return;
+        // pemindai RFID bekerja seperti keyboard: arahkan ketikan ke kolom NIS
+        if (e.ctrlKey || e.metaKey || e.altKey) { if (/^(r|w|l|t|n|f4)$/i.test(e.key)) e.preventDefault(); return; }
+        if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.key.length === 1) { if (!aman(e.target)) fokusKeNis(); }
+    }, true);
+    document.addEventListener('focusout', function () { if (aktif) setTimeout(function () { if (!aman(document.activeElement)) fokusKeNis(); }, 0); }, true);
+    window.addEventListener('beforeunload', function (e) { if (aktif) { e.preventDefault(); e.returnValue = ''; return ''; } });
+
+    function buatBar() {
+        bar = document.createElement('div'); bar.id = 'fokusAbsenBar';
+        bar.innerHTML = '<span><i class="fa-solid fa-lock"></i> MODE FOKUS ABSEN AKTIF &mdash; klik di luar area absen diabaikan</span>' +
+            '<button type="button" id="fokusAbsenKeluar"><span class="isi"></span><span class="t"><i class="fa-solid fa-lock-open"></i> Tahan 2 detik untuk keluar</span></button>';
+        document.body.appendChild(bar);
+        var b = document.getElementById('fokusAbsenKeluar'), isi = b.querySelector('.isi');
+        var reset = function () { if (tahan) { cancelAnimationFrame(tahan); tahan = null; } isi.style.width = '0'; };
+        var mulai = function (ev) {
+            ev.preventDefault(); reset(); mulaiTahan = Date.now();
+            var tik = function () {
+                var p = (Date.now() - mulaiTahan) / 2000;
+                isi.style.width = Math.min(100, p * 100) + '%';
+                if (p >= 1) { reset(); akhiri(); } else tahan = requestAnimationFrame(tik);
+            };
+            tahan = requestAnimationFrame(tik);
+        };
+        b.addEventListener('mousedown', mulai); b.addEventListener('touchstart', mulai, { passive: false });
+        ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(function (t) { b.addEventListener(t, reset); });
+        b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); });
+    }
+    function mulai() {
+        if (!halamanAbsen()) return;
+        if (aktif) return;
+        if (!bar) buatBar();
+        aktif = true; document.body.classList.add('fokus-absen');
+        var t = document.getElementById('btnFokusAbsen'); if (t) t.style.display = 'none';
+        if (document.fullscreenEnabled && !document.fullscreenElement) { try { document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} }
+        fokusKeNis();
+        if (window.tampilkanNotifikasi) tampilkanNotifikasi('🔒 Mode Fokus Absen aktif.', 'var(--success-color)');
+    }
+    function akhiri() {
+        if (!aktif) return;
+        aktif = false; document.body.classList.remove('fokus-absen');
+        var t = document.getElementById('btnFokusAbsen'); if (t) t.style.display = '';
+        if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+        if (window.tampilkanNotifikasi) tampilkanNotifikasi('🔓 Mode Fokus Absen dimatikan.', 'var(--success-color)');
+    }
+    window.mulaiFokusAbsen = mulai; window.akhiriFokusAbsen = akhiri; window.fokusAbsenAktif = function () { return aktif; };
+})();
+</script>
 </body>
 </html>
