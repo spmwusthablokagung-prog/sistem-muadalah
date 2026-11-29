@@ -1295,6 +1295,43 @@
             .raport-lembar table { font-size:11.5px; }
             .raport-lembar th, .raport-lembar td { padding:4px 5px; }
         }
+        .lembar-eval { background:#fff; color:#000; border:1px solid #cbd5e1; border-radius:8px; padding:22px 26px; margin:0 auto 18px; max-width:820px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+        #modalOverlayKompEval .ke-info { display:flex; gap:10px; align-items:flex-start; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.5; margin:0 0 16px; }
+        #modalOverlayKompEval .ke-baris { display:flex; gap:10px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:8px 10px; transition:border-color .15s, box-shadow .15s; }
+        #modalOverlayKompEval .ke-baris:focus-within { border-color:var(--primary-color); box-shadow:0 0 0 3px rgba(59,130,246,.15); background:#fff; }
+        #modalOverlayKompEval .ke-no { flex:0 0 28px; height:28px; border-radius:50%; background:var(--primary-color); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+        #modalOverlayKompEval .ke-input { flex:1; min-width:0; border:none !important; background:transparent !important; outline:none; box-shadow:none !important; font:inherit; font-size:14.5px; font-weight:600; color:#1e293b; padding:6px 4px !important; }
+        #modalOverlayKompEval .ke-hapus { flex:0 0 34px; height:34px; border:none; border-radius:8px; background:#fee2e2; color:#dc2626; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+        #modalOverlayKompEval .ke-hapus:hover { background:#fecaca; }
+        #modalOverlayKompEval .ke-hapus:disabled { opacity:.35; cursor:not-allowed; }
+        #modalOverlayKompEval .ke-tambah { width:100%; margin-top:12px; padding:11px; border:2px dashed #93c5fd; background:#f0f9ff; color:#1d4ed8; border-radius:12px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+        #modalOverlayKompEval .ke-tambah:hover { background:#e0f2fe; border-color:#3b82f6; }
+        #modalOverlayKompEval .ke-tambah:disabled { opacity:.5; cursor:not-allowed; }
+        #modalOverlayKompEval .ke-jumlah { text-align:right; font-size:12px; color:var(--text-muted); margin-top:8px; }
+        #headPosisiKelas th, #bodyPosisiKelas td { text-align:center !important; vertical-align:middle; }
+        .seg-ag { display:inline-flex; background:#e2e8f0; border-radius:10px; padding:3px; gap:2px; }
+        .seg-ag button { border:none; background:transparent; padding:8px 16px; border-radius:8px; font:inherit; font-size:13px; font-weight:600; color:#475569; cursor:pointer; white-space:nowrap; transition:background .15s, color .15s; }
+        .seg-ag button.aktif { background:#fff; color:var(--primary-color); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+        .lembar-eval .le-kop { display:block; width:100%; max-height:4.2cm; object-fit:contain; margin:0 0 8px; padding-bottom:6px; border-bottom:3px double #000; }
+        .lembar-eval h2 { text-align:center; margin:0 0 4px; font-size:20px; letter-spacing:1px; }
+        .lembar-eval .le-sub { text-align:center; font-size:12px; margin-bottom:12px; }
+        .lembar-eval .le-info { border-collapse:collapse; margin-bottom:12px; font-size:14px; width:auto !important; min-width:0 !important; }
+        .lembar-eval .le-info td { padding:2px 8px 2px 0; border:none; }
+        .lembar-eval .le-tabel { width:100%; border-collapse:collapse; font-size:13px; }
+        .lembar-eval .le-tabel th, .lembar-eval .le-tabel td { border:1.5px solid #000; padding:6px 7px; color:#000; }
+        .lembar-eval .le-tabel th { background:#e2e8f0; text-align:center; }
+        .lembar-eval .le-tabel tbody td { height:28px; }
+        @media print {
+            #nilaiEvalPage.cetak-le > .data-card { border:none !important; box-shadow:none !important; padding:0 !important; background:none !important; }
+            #nilaiEvalPage.cetak-le > .data-card > h3 { display:none !important; }
+            #nilaiEvalPage.cetak-le .lembar-eval { border:none !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; margin:0 !important; max-width:none !important; page-break-after:always; break-after:page; }
+            #nilaiEvalPage.cetak-le .lembar-eval:last-child { page-break-after:auto; break-after:auto; }
+            #nilaiEvalPage.cetak-le .lembar-eval .le-tabel th { background:#e2e8f0 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+            #nilaiEvalPage.cetak-le .lembar-eval .le-tabel tr { break-inside:avoid; }
+            #nilaiEvalPage.cetak-le .lembar-eval .le-tabel { border:2px solid #000 !important; }
+            #nilaiEvalPage.cetak-le .lembar-eval .le-tabel th, #nilaiEvalPage.cetak-le .lembar-eval .le-tabel td { border:1.5px solid #000 !important; }
+            #nilaiEvalPage.page { animation:none !important; opacity:1 !important; }
+        }
         @media print {
             #areaRekapHafalan h4 { margin:10px 0 4px !important; font-size:13px !important; break-after:avoid; }
             #areaRekapHafalan table { font-size:10.5px !important; min-width:0 !important; }
@@ -1342,6 +1379,8 @@
     body.fokus-absen #absensiPage .data-card { box-shadow:0 0 0 3px #f59e0b, 0 10px 30px rgba(245,158,11,.25); }
     #fokusAbsenBar { display:none; position:fixed; top:0; left:0; right:0; z-index:2147482000; background:#b45309; color:#fff; padding:10px 16px; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; font:600 14px Poppins,sans-serif; box-shadow:0 2px 10px rgba(0,0,0,.25); }
     body.fokus-absen #fokusAbsenBar { display:flex; }
+    body.fokus-absen .toast-notification { top:82px; z-index:2147483000; }
+    @media (max-width:700px) { body.fokus-absen .toast-notification { top:110px; left:12px; right:12px; } }
     body.fokus-absen .main-content { padding-top:52px; }
     #fokusAbsenKeluar { position:relative; overflow:hidden; border:0; border-radius:8px; padding:8px 16px; background:#fff; color:#92400e; font:700 13px Poppins,sans-serif; cursor:pointer; user-select:none; -webkit-user-select:none; }
     #fokusAbsenKeluar .isi { position:absolute; left:0; top:0; bottom:0; width:0; background:#fcd34d; z-index:0; }
@@ -2689,6 +2728,14 @@
                                 <option value="">Semua Tahun Lulus</option>
                             </select>
                         </div>
+                        <div class="action-group">
+                            <button type="button" class="btn-download" onclick="downloadTemplateLulusan()" title="Unduh template Excel untuk import"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-text"> Template</span></button>
+                            <button type="button" class="btn-download" onclick="downloadExcelLulusan()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
+                            <div class="file-input-wrapper">
+                                <span class="btn-label"><i class="fa-solid fa-file-import"></i><span class="btn-text"> Import Excel</span></span>
+                                <input type="file" id="excelUploadLulusan" accept=".xlsx, .xls" onchange="prosesUploadExcelLulusan(this)" />
+                            </div>
+                        </div>
                     </div>
                     <div class="table-wrapper">
                         <table>
@@ -2799,7 +2846,7 @@
                     </div>
                     <div class="table-wrapper">
                         <table>
-                            <thead><tr><th style="width:50px;">No</th><th>Tahun Ajaran</th><th>Terakhir Diambil</th><th>Jumlah Siswa</th><th>Kelas 7</th><th>Kelas 8</th><th>Kelas 9</th><th style="width:100px;">Aksi</th></tr></thead>
+                            <thead id="headPosisiKelas"><tr><th style="width:50px;">No</th><th>Tahun Ajaran</th><th>Terakhir Diambil</th><th>Jumlah Siswa</th><th>Kelas 7</th><th>Kelas 8</th><th>Kelas 9</th><th style="width:100px;">Aksi</th></tr></thead>
                             <tbody id="bodyPosisiKelas"></tbody>
                         </table>
                     </div>
@@ -2849,6 +2896,7 @@
                     <button type="button" id="tabEvalInput" class="rekap-tab-btn active" onclick="pindahTabEval('input')"><i class="fa-solid fa-clipboard-check"></i> Input Nilai Evaluasi</button>
                     <button type="button" id="tabEvalRombel" class="rekap-tab-btn" onclick="pindahTabEval('rombel')"><i class="fa-solid fa-people-group"></i> Kelola Rombel Evaluasi</button>
                     <button type="button" id="tabEvalPenguji" class="rekap-tab-btn" onclick="pindahTabEval('penguji')"><i class="fa-solid fa-user-check"></i> Data Penguji</button>
+                    <button type="button" id="tabEvalLembar" class="rekap-tab-btn" onclick="pindahTabEval('lembar')"><i class="fa-solid fa-print"></i> Lembar Evaluasi</button>
                 </div>
 
                 <div id="sectionNilaiEval">
@@ -2890,6 +2938,34 @@
                 </div>
 
                 <!-- ==== TAB: KELOLA ROMBEL EVALUASI ==== -->
+                <div id="sectionLembarEval" style="display:none;">
+                <div class="hide-on-print">
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 16px;">Cetak <b>lembar evaluasi kosong</b> untuk penilaian manual. Setiap lembar berisi satu penguji beserta siswa yang diujinya (dari <b>Kelola Rombel Evaluasi</b>); kolom nilai dibiarkan kosong.</p>
+                <div class="form-row" style="margin-bottom: 12px; flex-wrap: wrap;">
+                    <div class="form-group"><label for="leTahun">Tahun Ajaran</label><select id="leTahun" onchange="tampilkanLembarEval()"></select></div>
+                    <div class="form-group"><label for="leKe">Evaluasi Ke-</label><select id="leKe" onchange="tampilkanLembarEval()"></select></div>
+                    <div class="form-group"><label for="leMode">Cetak Penguji</label>
+                        <select id="leMode" onchange="tampilkanLembarEval()"><option value="semua">Semua penguji</option><option value="rentang">Rentang kode (dari - sampai)</option><option value="pilih">Pilih satu per satu</option></select></div>
+                    <div class="form-group"><label for="leKertas">Kertas</label>
+                        <select id="leKertas"><option value="a4-portrait">A4 Portrait</option><option value="">A4 Landscape</option></select></div>
+                </div>
+                <div id="leRentang" class="form-row" style="display:none; margin-bottom:12px;">
+                    <div class="form-group"><label for="leDari">Dari Kode</label><input type="number" id="leDari" min="0" step="1" inputmode="numeric" placeholder="Cth: 1" oninput="tampilkanLembarEval()"></div>
+                    <div class="form-group"><label for="leSampai">Sampai Kode</label><input type="number" id="leSampai" min="0" step="1" inputmode="numeric" placeholder="Cth: 5" oninput="tampilkanLembarEval()"></div>
+                </div>
+                <div id="lePilih" style="display:none; margin-bottom:12px;"></div>
+                <div class="action-group" style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn-save" onclick="tampilkanLembarEval(true)"><i class="fa-solid fa-eye"></i> Preview</button>
+                    <button type="button" class="btn-save" onclick="cetakLembarEval()"><i class="fa-solid fa-print"></i> Cetak</button>
+                    <button type="button" class="btn-cancel" style="display:inline-block;" onclick="document.getElementById('leKopFile').click()"><i class="fa-solid fa-image"></i> Unggah Kop</button>
+                    <button type="button" id="leKopHapus" class="btn-cancel" style="display:none;" onclick="hapusKopLembarEval()"><i class="fa-solid fa-trash"></i> Hapus Kop</button>
+                    <input type="file" id="leKopFile" accept="image/*" style="display:none;" onchange="unggahKopLembarEval(this)">
+                    <span class="counter" id="counterLembarEval" style="margin:0;"></span>
+                </div>
+                </div>
+                <div id="areaLembarEval"></div>
+                </div>
+
                 <div id="sectionPengujiEval" style="display:none;">
                 <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Kelola <b>data penguji</b> evaluasi. Nama penguji akan muncul sebagai pilihan di tab <b>Kelola Rombel Evaluasi</b>. <b>Kode Penguji</b> berupa angka dan tidak boleh sama.</p>
                 <div class="table-controls hide-on-print">
@@ -2906,7 +2982,7 @@
                             <tr>
                                 <th style="width: 50px;">No</th>
                                 <th>Nama Penguji</th>
-                                <th style="width: 160px;">Kode Penguji</th>
+                                <th style="width: 160px; text-align:center;">Kode Penguji</th>
                                 <th style="width: 130px;">Aksi</th>
                             </tr>
                         </thead>
@@ -2923,9 +2999,9 @@
                     <div class="form-group"><label for="reKe">Evaluasi Ke-</label>
                         <select id="reKe" onchange="tampilkanRombelEval()"><option value="1">Evaluasi 1</option><option value="2">Evaluasi 2</option><option value="3">Evaluasi 3</option><option value="4">Evaluasi 4</option><option value="5">Evaluasi 5</option><option value="6">Evaluasi 6</option><option value="7">Evaluasi 7</option><option value="8">Evaluasi 8</option><option value="9">Evaluasi 9</option><option value="10">Evaluasi 10</option></select></div>
                     <div class="form-group"><label for="reKelas">Kelas</label>
-                        <select id="reKelas" onchange="tampilkanRombelEval()"><option value="" disabled selected>Pilih Kelas...</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
+                        <select id="reKelas" onchange="tampilkanRombelEval()"><option value="" disabled selected>Pilih Kelas...</option><option value="*">Semua</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
                     <div class="form-group"><label for="reBagian">Bagian</label>
-                        <select id="reBagian" onchange="tampilkanRombelEval()"><option value="" disabled selected>Pilih Bagian...</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+                        <select id="reBagian" onchange="tampilkanRombelEval()"><option value="" disabled selected>Pilih Bagian...</option><option value="*">Semua</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
                 </div>
                 <div class="table-controls">
                     <div class="filter-group">
@@ -2952,7 +3028,7 @@
                             <tr>
                                 <th style="width:44px; text-align:center;"><input type="checkbox" id="reCekSemua" onchange="cekSemuaRombelEval(this.checked)" title="Pilih semua"></th>
                                 <th style="width: 50px;">No</th><th>NIS</th><th>Nama Siswa</th>
-                                <th style="width:150px;">Kode Penguji</th><th style="min-width:200px;">Nama Penguji</th>
+                                <th style="width:150px; text-align:center;">Kode Penguji</th><th style="min-width:200px;">Nama Penguji</th>
                             </tr>
                         </thead>
                         <tbody id="bodyRombelEval"></tbody>
@@ -3245,14 +3321,17 @@
                 <div class="table-controls hide-on-print">
                     <div class="filter-group">
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"><option value="siswa">Per Siswa</option><option value="jadwal">Per Mata Pelajaran</option></select></div>
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Dari Tanggal</label><input type="date" id="rekapAgMulai" class="filter-select" onchange="tampilkanRekapAg()"></div>
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Sampai Tanggal</label><input type="date" id="rekapAgSelesai" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Periode</label><input type="hidden" id="rekapAgPeriode" value="hari"><div class="seg-ag"><button type="button" id="segAgHari" class="aktif" onclick="setPeriodeRekapAg('hari')">Per Hari</button><button type="button" id="segAgCustom" onclick="setPeriodeRekapAg('custom')">Custom</button></div></div>
+                            <div id="wrapAgHari"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tanggal</label><input type="date" id="rekapAgHari" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div class="wrapAgCustom" style="display:none;"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Dari Tanggal</label><input type="date" id="rekapAgMulai" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div class="wrapAgCustom" style="display:none;"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Sampai Tanggal</label><input type="date" id="rekapAgSelesai" class="filter-select" onchange="tampilkanRekapAg()"></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Kelas</label><select id="rekapAgKelas" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bagian</label><select id="rekapAgBagian" class="filter-select" onchange="tampilkanRekapAg()"></select></div>
-                            
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Jam</label><div class="cek-dd" id="rekapAgJam" data-opsi="" data-semua="Semua Jam" data-saat-ubah="tampilkanRekapAg" style="min-width:150px;"><button type="button" class="cek-dd-btn" onclick="cekBuka('rekapAgJam')"><span class="cek-dd-teks">Semua Jam</span><span>▾</span></button><div class="cek-dd-list"></div></div></div>
                             <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Mata Pelajaran</label><select id="rekapAgMapel" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"></select></div>
                     </div>
                     <div class="action-group">
+                        <button type="button" style="background-color:#25D366; color:#fff;" onclick="shareWaRekapAg()"><i class="fa-brands fa-whatsapp"></i><span class="btn-text"> Share WA</span></button>
                         <button type="button" class="btn-download" onclick="downloadExcelRekapAg()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
                     </div>
                 </div>
@@ -4266,12 +4345,13 @@
 </div>
 
 <div id="modalOverlayKompEval" class="modal-overlay">
-    <div class="modal-box" style="max-width: 480px; text-align: left;">
-        <h3 id="judulModalKompEval" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 12px; font-size: 20px; font-weight: 700;"></h3>
-        <p style="font-size:13px; color:var(--text-muted); margin:0 0 14px;">Tentukan komponen nilai (poin) untuk evaluasi ini. Pengaturan berlaku untuk <b>semua kelas</b> pada tahun ajaran &amp; evaluasi yang dipilih, dan diwariskan ke tahun berikutnya selama belum diatur ulang.</p>
-        <div id="listKompEval" style="display:flex; flex-direction:column; gap:8px;"></div>
-        <button type="button" class="btn-cancel" style="display:block; margin-top:12px;" onclick="tambahBarisKompEval()"><i class="fa-solid fa-plus"></i> Tambah Komponen</button>
-        <div class="btn-group" style="margin-top: 22px;">
+    <div class="modal-box" style="max-width: 540px; text-align: left;">
+        <h3 id="judulModalKompEval" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 14px; font-size: 20px; font-weight: 700;"></h3>
+        <div class="ke-info"><i class="fa-solid fa-circle-info" style="margin-top:2px;"></i><div>Tentukan poin penilaian untuk evaluasi ini. Berlaku untuk <b>semua kelas</b> pada tahun ajaran &amp; evaluasi yang dipilih, dan diwariskan ke tahun berikutnya selama belum diatur ulang.</div></div>
+        <div id="listKompEval" style="display:flex; flex-direction:column; gap:10px; max-height:45vh; overflow-y:auto; padding:2px;"></div>
+        <button type="button" id="btnTambahKomp" class="ke-tambah" onclick="tambahBarisKompEval()"><i class="fa-solid fa-plus"></i> Tambah Komponen</button>
+        <div class="ke-jumlah" id="jumlahKompEval"></div>
+        <div class="btn-group" style="margin-top: 18px;">
             <button type="button" class="btn-submit" onclick="simpanKompEval()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
             <button type="button" class="btn-cancel" style="display: block;" onclick="tutupModalKompEval()">Batal</button>
         </div>
@@ -5104,7 +5184,7 @@
                 </div>
                 <div class="form-group">
                     <label for="ketjab_guru">Ket Jabatan</label>
-                    <div class="cek-dd" id="ketjab_guru" data-opsi="KEPALA SEKOLAH|KURIKULUM|BENDAHARA|KESISWAAN|BP|SARPRAS|HUMAS|PEMBINA OSIS|GTY|KOSONG"><button type="button" class="cek-dd-btn" onclick="cekBuka('ketjab_guru')"><span class="cek-dd-teks">Pilih...</span><span>▾</span></button><div class="cek-dd-list"></div></div>
+                    <div class="cek-dd" id="ketjab_guru" data-saat-ubah="hitungFormGuru" data-opsi="KEPALA SEKOLAH|KURIKULUM|BENDAHARA|KESISWAAN|BP|SARPRAS|HUMAS|PEMBINA OSIS|GTY|KOSONG"><button type="button" class="cek-dd-btn" onclick="cekBuka('ketjab_guru')"><span class="cek-dd-teks">Pilih...</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                 </div>
             </div>
 
@@ -5148,14 +5228,14 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="jamwks_guru">Jam WKS</label>
-                    <input type="number" id="jamwks_guru" min="0" step="1" inputmode="numeric" placeholder="0" oninput="hitungFormGuru()">
+                    <input type="number" id="jamwks_guru" readonly tabindex="-1" placeholder="Otomatis dari Data Jabatan" style="background:#f1f5f9;" title="Otomatis dari jam pada Data Jabatan">
                 </div>
                 <div class="form-group">
                     <label for="jml_guru">Jml Jam</label>
                     <input type="text" id="jml_guru" readonly style="background-color:#f1f5f9; cursor:not-allowed;" placeholder="Otomatis">
                 </div>
             </div>
-            <small style="color:var(--text-muted); font-size:12px;">Jam Mengajar dihitung otomatis dari mata pelajaran yang diampu. Jml Jam = Jam Mengajar + Jam Lain-lain + Jam WKS.</small>
+            <small style="color:var(--text-muted); font-size:12px;">Jam Mengajar dihitung otomatis dari mata pelajaran yang diampu. Jam WKS diisi otomatis dari jam pada Data Jabatan sesuai Ket Jabatan. Jml Jam = Jam Mengajar + Jam Lain-lain + Jam WKS.</small>
 
             <div class="btn-group" style="margin-top: 25px;">
                 <button type="submit" id="btnSubmitGuru" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan Asatidz</button>
@@ -7926,7 +8006,10 @@
         return y < 0 ? "-" : y === 0 ? "< 1 TAHUN" : `${y} TAHUN`;
     }
     const angkaGuru = v => { const n = parseFloat(String(v === undefined || v === null ? "" : v).replace(',', '.')); return isNaN(n) ? 0 : n; };
-    const jmlJamGuru = d => totalJamGuru(d.nama) + angkaGuru(d.jamLain) + angkaGuru(d.jamWks);
+    // Jam WKS otomatis = jumlah jam dari Data Jabatan untuk setiap Ket Jabatan yang diemban guru
+    const jamWksDari = ket => String(ket || '').split(',').map(x => x.trim()).filter(Boolean).reduce((n, j) => n + angkaGuru(jamJabatan[j]), 0);
+    const jamWksGuru = d => jamWksDari(d.ketJab);
+    const jmlJamGuru = d => totalJamGuru(d.nama) + angkaGuru(d.jamLain) + jamWksGuru(d);
     const tglPendekGuru = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso.split('-').reverse().join('-') : "-";
     const jarakGuru = d => (d.jarak === undefined || d.jarak === "" || d.jarak === null) ? "-" : `${d.jarak} KM`;
     // normalisasi nilai tanggal dari Excel (angka seri, dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd) -> yyyy-mm-dd
@@ -8012,7 +8095,7 @@
             "Desa/Pondok": d.status || "", "Ijazah Terakhir": d.pendidikan || "", "Serdik": d.serdik || "", "Serdik (PNS)": d.serdikPns || "",
             "Kode Jabatan": d.kodeJab || "", "Ket Jabatan": d.ketJab || "", "Tahun Masuk": d.tahunMasuk || "", "Pengabdian": pengabdianGuru(d.tahunMasuk) === "-" ? "" : pengabdianGuru(d.tahunMasuk),
             "SK": d.sk || "", "Alamat": d.alamat || "", "Jarak Tempuh": d.jarak === undefined || d.jarak === "" ? "" : d.jarak,
-            "Jam Mengajar": totalJamGuru(d.nama), "Jam Lain-lain": angkaGuru(d.jamLain), "Jam WKS": angkaGuru(d.jamWks), "Jml Jam": jmlJamGuru(d)
+            "Jam Mengajar": totalJamGuru(d.nama), "Jam Lain-lain": angkaGuru(d.jamLain), "Jam WKS": jamWksGuru(d), "Jml Jam": jmlJamGuru(d)
         }));
         const ws = XLSX.utils.json_to_sheet(dataExport, { header: kolomGuruExcel });
         ws['!cols'] = [5, 14, 28, 14, 14, 13, 14, 14, 18, 14, 18, 12, 14, 18, 34, 12, 13, 13, 10, 10].map(w => ({ wch: w }));
@@ -8030,10 +8113,11 @@
     }
     function hitungFormGuru() {
         const v = id => document.getElementById(id).value;
+        document.getElementById('jamwks_guru').value = jamWksDari(cekAmbil('ketjab_guru'));
         document.getElementById('pengabdian_guru').value = v('tahunmasuk_guru') ? pengabdianGuru(v('tahunmasuk_guru')) : "";
         const pns = v('serdik_guru') === 'PNS', sp = document.getElementById('serdikpns_guru');
         sp.disabled = !pns; if (!pns) sp.value = '-';
-        document.getElementById('jml_guru').value = (parseInt(v('jam_guru'), 10) || 0) + angkaGuru(v('jamlain_guru')) + angkaGuru(v('jamwks_guru'));
+        document.getElementById('jml_guru').value = (parseInt(v('jam_guru'), 10) || 0) + angkaGuru(v('jamlain_guru')) + jamWksDari(cekAmbil('ketjab_guru'));
     }
     function bukaModalGuru() {
         resetFormGuru();
@@ -8057,7 +8141,7 @@
             nipy: v('nipy_guru'), nama: v('nama_guru').toUpperCase(), tglLahir: v('tgl_lahir_guru'), jk: v('jk_guru'), status: v('status_guru'), pendidikan: v('pendidikan_guru'),
             serdik: v('serdik_guru'), serdikPns: v('serdik_guru') === 'PNS' ? v('serdikpns_guru') : '-', kodeJab: cekAmbil('kodejab_guru'), ketJab: cekAmbil('ketjab_guru'),
             tahunMasuk: v('tahunmasuk_guru'), sk: v('sk_guru'), alamat: v('alamat_guru').toUpperCase(), jarak: v('jarak_guru'),
-            jamLain: v('jamlain_guru'), jamWks: v('jamwks_guru')
+            jamLain: v('jamlain_guru'), jamWks: String(jamWksDari(cekAmbil('ketjab_guru')))
         };
         if (!data.nama) return tampilkanNotifikasi("⚠️ Nama wajib diisi!", "var(--warning-color)");
         const idx = document.getElementById('editIndexGuru').value;
@@ -10481,6 +10565,77 @@
         </tr>`).join("");
     }
 
+    // ---- Export / Template / Import Excel Data Lulusan ----
+    const kolomLulusan = ["No", "NIS", "Nama Lengkap", "Jenis Kelamin", "Kelas Terakhir", "Bagian", "Tingkat", "Tahun Lulus", "Tanggal Lulus", "Nomor Induk", "NISN", "Tempat Lahir", "Tanggal Lahir", "Nama Ayah", "Nama Ibu", "No. Telp", "Pondok", "Desa", "Kabupaten", "Provinsi"];
+    function downloadExcelLulusan() {
+        const ft = document.getElementById('filterLulusanTahun').value, kw = document.getElementById('searchLulusan').value.trim().toUpperCase();
+        const daftar = databaseSampah.filter(adalahLulusan).filter(x => (!ft || x["Tahun Lulus"] === ft) && (!kw || String(x.NIS).toUpperCase().includes(kw) || (x["Nama Lengkap"] || "").toUpperCase().includes(kw)))
+            .sort((a, b) => (b["Tahun Lulus"] || "").localeCompare(a["Tahun Lulus"] || "") || (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+        if (!daftar.length) return tampilkanNotifikasi("Peringatan: Tidak ada data lulusan untuk diexport!", "var(--warning-color)");
+        const data = daftar.map((x, i) => ({
+            "No": i + 1, "NIS": x.NIS, "Nama Lengkap": x["Nama Lengkap"], "Jenis Kelamin": x["Jenis Kelamin"] || "", "Kelas Terakhir": x["Jilid"] || "", "Bagian": x["Kelompok"] || "",
+            "Tingkat": x["Sekolah Kurikulum"] || "", "Tahun Lulus": x["Tahun Lulus"] || "", "Tanggal Lulus": x["Tanggal Mutasi"] || "", "Nomor Induk": x["Nomor Induk"] || "", "NISN": x["NISN"] || "",
+            "Tempat Lahir": x["Tempat Lahir"] || "", "Tanggal Lahir": x["Tanggal Lahir"] || "", "Nama Ayah": x["Nama Ayah"] || "", "Nama Ibu": x["Nama Ibu"] || "", "No. Telp": x["No. Telp"] || "",
+            "Pondok": x["Pondok"] || "", "Desa": x["Desa"] || "", "Kabupaten": x["Kabupaten"] || "", "Provinsi": x["Provinsi"] || ""
+        }));
+        const ws = XLSX.utils.json_to_sheet(data, { header: kolomLulusan }); ws['!cols'] = kolomLulusan.map((k, i) => ({ wch: i === 2 ? 30 : i === 0 ? 5 : 14 }));
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data_Lulusan");
+        XLSX.writeFile(wb, `Data_Lulusan_${tanggalISOLokal()}.xlsx`);
+        tampilkanNotifikasi('✓ Data lulusan berhasil diexport.');
+    }
+    function downloadTemplateLulusan() {
+        const kolom = kolomLulusan.slice(1);
+        const contoh = { "NIS": "12345", "Nama Lengkap": "CONTOH NAMA", "Jenis Kelamin": "L", "Kelas Terakhir": "9", "Bagian": "A", "Tingkat": "WUSTHA", "Tahun Lulus": "2025/2026", "Tanggal Lulus": "2026-06-20" };
+        const ws = XLSX.utils.json_to_sheet([contoh], { header: kolom }); ws['!cols'] = kolom.map((k, i) => ({ wch: i === 1 ? 30 : 14 }));
+        const cat = XLSX.utils.aoa_to_sheet([["Petunjuk"], ["Kolom wajib: NIS, Nama Lengkap, Tahun Lulus (cth 2025/2026), Tanggal Lulus (YYYY-MM-DD atau DD/MM/YYYY)."], ["Kolom lain opsional. NIS yang sudah ada di Data Talamidz aktif akan dilewati."], ["Hapus baris contoh sebelum mengisi."]]);
+        cat['!cols'] = [{ wch: 100 }];
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Template"); XLSX.utils.book_append_sheet(wb, cat, "Petunjuk");
+        XLSX.writeFile(wb, "Template_Import_Data_Lulusan.xlsx");
+    }
+    function tanggalExcelKeISO(v) {
+        if (v === '' || v === null || v === undefined) return '';
+        if (typeof v === 'number') { const d = new Date(Math.round((v - 25569) * 86400000)); return isNaN(d) ? '' : d.toISOString().slice(0, 10); }
+        const t = String(v).trim(); let m;
+        if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return '';
+    }
+    function prosesUploadExcelLulusan(input) {
+        const file = input.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+                const baris = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+                const ambil = (r, ...nama) => { for (const k of Object.keys(r)) { if (nama.includes(k.trim().toLowerCase())) return r[k]; } return ""; };
+                const teks = (r, ...n) => String(ambil(r, ...n)).trim();
+                let baru = 0, ubah = 0, lewat = 0, aktif = 0;
+                baris.forEach(r => {
+                    const nis = teks(r, 'nis'), nama = teks(r, 'nama lengkap', 'nama').toUpperCase(), tahun = teks(r, 'tahun lulus'), tgl = tanggalExcelKeISO(ambil(r, 'tanggal lulus', 'tanggal mutasi'));
+                    if (!nis || !nama || !tahun || !tgl) { lewat++; return; }
+                    if (databasePendaftar.some(x => String(x.NIS) === nis)) { aktif++; return; }
+                    const jk = teks(r, 'jenis kelamin').toUpperCase();
+                    const rec = {
+                        "NIS": nis, "Nama Lengkap": nama, "Jenis Kelamin": /^P/.test(jk) ? "P" : /^L/.test(jk) ? "L" : jk,
+                        "Jilid": teks(r, 'kelas terakhir', 'kelas', 'jilid').toUpperCase().replace(/^KELAS\s*/, ''), "Kelompok": teks(r, 'bagian', 'kelompok').toUpperCase(),
+                        "Sekolah Kurikulum": teks(r, 'tingkat').toUpperCase(), "Nomor Induk": teks(r, 'nomor induk'), "NISN": teks(r, 'nisn'),
+                        "Tempat Lahir": teks(r, 'tempat lahir').toUpperCase(), "Tanggal Lahir": teks(r, 'tanggal lahir'), "Nama Ayah": teks(r, 'nama ayah').toUpperCase(), "Nama Ibu": teks(r, 'nama ibu').toUpperCase(),
+                        "No. Telp": teks(r, 'no. telp', 'no telp'), "Pondok": teks(r, 'pondok').toUpperCase(), "Desa": teks(r, 'desa').toUpperCase(), "Kabupaten": teks(r, 'kabupaten').toUpperCase(), "Provinsi": teks(r, 'provinsi').toUpperCase(),
+                        "Tanggal Mutasi": tgl, "Nama Sekolah Mutasi": "LULUS", "Tahun Lulus": tahun
+                    };
+                    const i = databaseSampah.findIndex(x => String(x.NIS) === nis && adalahLulusan(x));
+                    if (i === -1) { databaseSampah.push({ "Waktu Daftar": new Date().toLocaleString('id-ID'), ...rec }); baru++; }
+                    else { Object.keys(rec).forEach(k => { if (rec[k] !== "") databaseSampah[i][k] = rec[k]; }); ubah++; }
+                });
+                if (!baru && !ubah) { tampilkanNotifikasi(`⚠️ Tidak ada data valid (${lewat} dilewati, ${aktif} masih siswa aktif). Kolom wajib: NIS, Nama Lengkap, Tahun Lulus, Tanggal Lulus.`, "var(--warning-color)"); input.value = ""; return; }
+                simpanKeLokal(); tampilkanDataLulusan();
+                tampilkanNotifikasi(`✓ Import lulusan selesai: ${baru} baru, ${ubah} diperbarui` + (lewat ? `, ${lewat} dilewati (data wajib kosong)` : "") + (aktif ? `, ${aktif} dilewati (masih siswa aktif)` : "") + ".");
+            } catch (err) { tampilkanNotifikasi("⚠️ File Excel tidak dapat dibaca.", "var(--warning-color)"); }
+            input.value = "";
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
     function batalkanKelulusan(nisEnc) {
         const nis = decodeURIComponent(nisEnc);
         const i = databaseSampah.findIndex(x => x.NIS === nis && adalahLulusan(x));
@@ -11362,10 +11517,13 @@
         document.getElementById('modalOverlayKompEval').style.display = 'flex';
     }
     function gambarBarisKompEval() {
-        document.getElementById('listKompEval').innerHTML = kompEdit.map((k, i) => `<div style="display:flex; gap:8px; align-items:center;">
-            <span style="width:22px; font-weight:700; color:var(--text-muted);">${i + 1}.</span>
-            <input type="text" value="${escRp(k.nama)}" maxlength="40" placeholder="Nama komponen, cth: Tajwid" oninput="kompEdit[${i}].nama = this.value" style="flex:1;">
-            <button type="button" class="btn-action btn-delete" onclick="hapusBarisKompEval(${i})" title="Hapus komponen"><i class="fa-solid fa-trash"></i></button></div>`).join("");
+        const sampah = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+        document.getElementById('listKompEval').innerHTML = kompEdit.map((k, i) => `<div class="ke-baris">
+            <span class="ke-no">${i + 1}</span>
+            <input type="text" class="ke-input" value="${escRp(k.nama)}" maxlength="40" placeholder="Nama komponen, cth: Tajwid" oninput="kompEdit[${i}].nama = this.value" onkeydown="if(event.key==='Enter'){event.preventDefault(); tambahBarisKompEval();}">
+            <button type="button" class="ke-hapus" ${kompEdit.length <= 1 ? 'disabled' : ''} onclick="hapusBarisKompEval(${i})" title="Hapus komponen">${sampah}</button></div>`).join("");
+        document.getElementById('jumlahKompEval').innerText = `${kompEdit.length} dari maks. 8 komponen`;
+        document.getElementById('btnTambahKomp').disabled = kompEdit.length >= 8;
     }
     function tambahBarisKompEval() {
         if (kompEdit.length >= 8) return tampilkanNotifikasi("⚠️ Maksimal 8 komponen.", "var(--warning-color)");
@@ -11436,14 +11594,106 @@
     const simpanRombelEvalLokal = () => localStorage.setItem('rombel_evaluasi_local', JSON.stringify(rombelEvaluasi));
     let tabEvalAktif = 'input';
     function pindahTabEval(tab) {
-        tabEvalAktif = tab === 'rombel' ? 'rombel' : tab === 'penguji' ? 'penguji' : 'input';
+        tabEvalAktif = tab === 'rombel' ? 'rombel' : tab === 'penguji' ? 'penguji' : tab === 'lembar' ? 'lembar' : 'input';
+        document.getElementById('sectionLembarEval').style.display = tabEvalAktif === 'lembar' ? '' : 'none';
+        document.getElementById('tabEvalLembar').classList.toggle('active', tabEvalAktif === 'lembar');
         document.getElementById('sectionNilaiEval').style.display = tabEvalAktif === 'input' ? '' : 'none';
         document.getElementById('sectionRombelEval').style.display = tabEvalAktif === 'rombel' ? '' : 'none';
         document.getElementById('sectionPengujiEval').style.display = tabEvalAktif === 'penguji' ? '' : 'none';
         document.getElementById('tabEvalInput').classList.toggle('active', tabEvalAktif === 'input');
         document.getElementById('tabEvalRombel').classList.toggle('active', tabEvalAktif === 'rombel');
         document.getElementById('tabEvalPenguji').classList.toggle('active', tabEvalAktif === 'penguji');
-        if (tabEvalAktif === 'rombel') bukaRombelEval(); else if (tabEvalAktif === 'penguji') tampilkanPengujiEval(); else bukaNilaiEval();
+        if (tabEvalAktif === 'rombel') bukaRombelEval(); else if (tabEvalAktif === 'lembar') bukaLembarEval(); else if (tabEvalAktif === 'penguji') tampilkanPengujiEval(); else bukaNilaiEval();
+    }
+
+    // ---- Lembar Evaluasi (kosong, untuk penilaian manual), dikelompokkan per penguji + kelas/bagian ----
+    let lePilihSet = null; // Set id penguji yang dicentang (mode "Pilih satu per satu")
+    function bukaLembarEval() {
+        const sel = document.getElementById('leTahun'), lama = sel.value;
+        const tahun = [...new Set([tahunAjaran, ...daftarTahunAjaran.map(t => t.tahun)])].filter(Boolean).sort();
+        sel.innerHTML = tahun.map(t => `<option value="${t}">${t}</option>`).join("");
+        sel.value = (lama && tahun.includes(lama)) ? lama : (document.getElementById('evTahun').value || tahunAjaran);
+        const ke = document.getElementById('leKe'), keLama = ke.value;
+        if (!ke.options.length) ke.innerHTML = document.getElementById('reKe').innerHTML;
+        ke.value = keLama || document.getElementById('evKe').value || '1';
+        tampilkanLembarEval();
+    }
+    function kumpulLembarEval() {
+        const tahun = document.getElementById('leTahun').value, ke = document.getElementById('leKe').value, peta = {};
+        Object.keys(rombelEvaluasi).forEach(key => {
+            const [t, k, kls, bag] = key.split('|'); if (t !== tahun || k !== ke) return;
+            const rb = rombelEvaluasi[key], siswa = new Map(siswaTahunKelas(t, kls, bag).map(x => [String(x.NIS), x]));
+            Object.keys(rb).forEach(nis => {
+                const r = pengujiRef(rb[nis]), sw = siswa.get(String(nis)); if (!r || !sw) return;
+                const id = r.kode ? 'K' + r.kode : 'N' + r.nama, g = kls + ' ' + bag;
+                const p = peta[id] || (peta[id] = { id, kode: r.kode, nama: r.nama, grup: {} });
+                (p.grup[g] || (p.grup[g] = [])).push(sw);
+            });
+        });
+        return Object.values(peta).sort((a, b) => (a.kode === '' ? 1e9 : +a.kode) - (b.kode === '' ? 1e9 : +b.kode) || a.nama.localeCompare(b.nama));
+    }
+    let kopLembarEval = '';
+    try { kopLembarEval = localStorage.getItem('kop_lembar_eval_local') || ''; } catch (e) {}
+    function unggahKopLembarEval(inp) {
+        const f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (!/^image\//.test(f.type)) return tampilkanNotifikasi("⚠️ File harus berupa gambar (PNG/JPG).", "var(--warning-color)");
+        const rd = new FileReader();
+        rd.onload = () => {
+            const img = new Image();
+            img.onload = () => { // perkecil agar ringan disimpan & disinkronkan
+                const sk = Math.min(1, 1400 / img.width), c = document.createElement('canvas');
+                c.width = Math.round(img.width * sk); c.height = Math.round(img.height * sk);
+                const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+                kopLembarEval = c.toDataURL('image/jpeg', 0.9);
+                try { localStorage.setItem('kop_lembar_eval_local', kopLembarEval); } catch (e) { tampilkanNotifikasi("⚠️ Kop gagal disimpan (penyimpanan penuh), hanya berlaku sampai halaman ditutup.", "var(--warning-color)"); }
+                tampilkanLembarEval(); tampilkanNotifikasi("✓ Kop dipasang.");
+            };
+            img.onerror = () => tampilkanNotifikasi("⚠️ Gambar tidak bisa dibaca.", "var(--warning-color)");
+            img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+    }
+    function hapusKopLembarEval() {
+        kopLembarEval = ''; try { localStorage.removeItem('kop_lembar_eval_local'); } catch (e) {}
+        tampilkanLembarEval(); tampilkanNotifikasi("✓ Kop dihapus.", "var(--warning-color)");
+    }
+    function tampilkanLembarEval(gulir) {
+        document.getElementById('leKopHapus').style.display = kopLembarEval ? 'inline-block' : 'none';
+        const v = id => document.getElementById(id).value, mode = v('leMode');
+        document.getElementById('leRentang').style.display = mode === 'rentang' ? '' : 'none';
+        const semua = kumpulLembarEval(), ke = v('leKe'), tahun = v('leTahun');
+        const boxP = document.getElementById('lePilih');
+        if (mode === 'pilih') {
+            if (!lePilihSet) lePilihSet = new Set(semua.map(p => p.id));
+            boxP.style.display = '';
+            boxP.innerHTML = semua.length ? `<div style="display:flex; flex-wrap:wrap; gap:6px 16px; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px;">` + semua.map(p => `<label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;"><input type="checkbox" ${lePilihSet.has(p.id) ? 'checked' : ''} onchange="lePilihUbah('${escRp(p.id)}', this.checked)"> ${p.kode ? escRp(p.kode) + ' - ' : ''}${escRp(p.nama)}</label>`).join('') + `<button type="button" class="btn-cancel" style="padding:2px 10px;" onclick="lePilihSemua(true)">Pilih semua</button><button type="button" class="btn-cancel" style="padding:2px 10px;" onclick="lePilihSemua(false)">Kosongkan</button></div>` : '';
+        } else boxP.style.display = 'none';
+        const dari = v('leDari') === '' ? -Infinity : +v('leDari'), sampai = v('leSampai') === '' ? Infinity : +v('leSampai');
+        const dipakai = semua.filter(p => mode === 'semua' ? true : mode === 'rentang' ? (p.kode !== '' && +p.kode >= dari && +p.kode <= sampai) : (lePilihSet && lePilihSet.has(p.id)));
+        const komp = komponenEval(tahun, ke);
+        let lembar = 0;
+        const html = dipakai.map(p => Object.keys(p.grup).sort().map(g => {
+            lembar++;
+            const sw = p.grup[g].slice().sort((a, b) => (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+            return `<div class="lembar-eval">${kopLembarEval ? `<img class="le-kop" src="${kopLembarEval}" alt="Kop">` : ''}<h2>LEMBAR EVALUASI ${escRp(ke)}</h2><div class="le-sub">Tahun Ajaran ${escRp(tahun)}</div>
+                <table class="le-info"><tr><td>Nama Penguji</td><td>: <b>${escRp(p.nama)}</b></td></tr><tr><td>Kode Penguji</td><td>: <b>${escRp(p.kode || '-')}</b></td></tr><tr><td>Kelas / Bagian</td><td>: <b>${escRp(g)}</b></td></tr></table>
+                <table class="le-tabel"><thead><tr><th style="width:36px;">No</th><th style="width:90px;">NIS</th><th>Nama</th>${komp.map(k => `<th>${escRp(k.nama)}</th>`).join('')}<th style="width:80px;">Jumlah</th></tr></thead>
+                <tbody>${sw.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;">${escRp(x.NIS)}</td><td>${escRp(x["Nama Lengkap"])}</td>${komp.map(() => '<td></td>').join('')}<td></td></tr>`).join('')}</tbody></table></div>`;
+        }).join('')).join('');
+        document.getElementById('areaLembarEval').innerHTML = html || '<div class="no-data" style="padding:24px; text-align:center; color:#94a3b8;">Belum ada lembar. Pastikan penguji sudah diisi di Kelola Rombel Evaluasi untuk evaluasi ini' + (mode !== 'semua' ? ' dan sesuai pilihan penguji di atas' : '') + '.</div>';
+        document.getElementById('counterLembarEval').innerText = lembar ? `${lembar} lembar siap dicetak` : '';
+        if (gulir) document.getElementById('areaLembarEval').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function lePilihUbah(id, cek) { if (!lePilihSet) lePilihSet = new Set(); cek ? lePilihSet.add(id) : lePilihSet.delete(id); tampilkanLembarEval(); }
+    function lePilihSemua(cek) { lePilihSet = new Set(cek ? kumpulLembarEval().map(p => p.id) : []); tampilkanLembarEval(); }
+    function cetakLembarEval() {
+        tampilkanLembarEval();
+        if (!document.querySelector('#areaLembarEval .lembar-eval')) return tampilkanNotifikasi("⚠️ Tidak ada lembar untuk dicetak.", "var(--warning-color)");
+        const pg = document.getElementById('nilaiEvalPage'); pg.classList.add('cetak-le');
+        setUkuranCetak(document.getElementById('leKertas').value);
+        window.print();
+        setUkuranCetak(''); pg.classList.remove('cetak-le');
     }
 
     // ---- Data Penguji evaluasi: [{ nama, kode }] ----
@@ -11452,14 +11702,22 @@
     const simpanPengujiMaster = () => localStorage.setItem('penguji_eval_local', JSON.stringify(daftarPengujiEval));
     // Rombel Evaluasi menyimpan KODE penguji. Nilai lama berupa nama tetap terbaca (tampil sebagai nama lama).
     const pengujiByKode = v => daftarPengujiEval.find(x => String(x.kode) === String(v));
-    const pengujiNama = v => { if (!v && v !== 0) return ''; const m = pengujiByKode(v); return m ? m.nama : String(v); };
+    // RIWAYAT: setiap penugasan penguji menyimpan SNAPSHOT { k: kode, n: nama } saat ditetapkan,
+    // sehingga mengubah/menghapus Data Penguji tidak mengubah evaluasi yang sudah lalu.
+    function pengujiRef(v) {
+        if (!v && v !== 0) return null;
+        if (typeof v === 'object') return v.n || v.k ? { kode: String(v.k || ''), nama: String(v.n || '') } : null;
+        const m = pengujiByKode(v); // format lama: kode saja / nama saja
+        return m ? { kode: String(m.kode), nama: m.nama } : { kode: '', nama: String(v) };
+    }
+    const pengujiNama = v => { const r = pengujiRef(v); return r ? r.nama : ''; };
     const pengujiKodeValid = v => !!pengujiByKode(v);
-    (function migrasiKodePenguji() { // nama lama di rombel evaluasi -> kode (jika namanya ada di Data Penguji)
+    (function migrasiSnapshotPenguji() { // format lama (kode / nama) -> snapshot { k, n }
         let ubah = false;
         Object.values(rombelEvaluasi).forEach(m => Object.keys(m).forEach(nis => {
-            const val = m[nis]; if (!val || pengujiByKode(val)) return;
-            const mm = daftarPengujiEval.find(x => x.nama === String(val).toUpperCase());
-            if (mm) { m[nis] = String(mm.kode); ubah = true; }
+            const val = m[nis]; if (!val || typeof val === 'object') return;
+            let mm = pengujiByKode(val) || daftarPengujiEval.find(x => x.nama === String(val).toUpperCase());
+            m[nis] = mm ? { k: String(mm.kode), n: mm.nama } : { k: '', n: String(val) }; ubah = true;
         }));
         if (ubah) simpanRombelEvalLokal();
     })();
@@ -11471,7 +11729,7 @@
         tb.innerHTML = baris.map((r, n) => `<tr>
             <td><b>${n + 1}</b></td>
             <td><strong>${escRp(r.x.nama)}</strong></td>
-            <td>${escRp(r.x.kode)}</td>
+            <td style="text-align:center;">${escRp(r.x.kode)}</td>
             <td>
                 <button class="btn-action btn-edit" onclick="editPengujiEval(${r.i})" title="Edit"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn-action btn-delete" onclick="hapusPengujiEval(${r.i})" title="Hapus"><i class="fa-solid fa-trash"></i></button>
@@ -11507,22 +11765,16 @@
         if (daftarPengujiEval.some((x, j) => j !== i && String(x.kode) === String(parseInt(kode, 10)))) return peringatan("Kode penguji sudah dipakai penguji lain!");
         const kodeAngka = parseInt(kode, 10);
         if (edit) {
-            const lama = daftarPengujiEval[i], kodeLama = String(lama.kode);
+            const lama = daftarPengujiEval[i];
             daftarPengujiEval[i] = { nama, kode: kodeAngka };
             if (lama.nama !== nama && window.gantiKunciUrutan) gantiKunciUrutan('bodyPengujiEval', 'k:' + lama.nama, 'k:' + nama);
-            if (kodeLama !== String(kodeAngka)) { // kode berubah: rombel evaluasi ikut mengikuti
-                let ubah = false;
-                Object.values(rombelEvaluasi).forEach(m => Object.keys(m).forEach(nis => { if (String(m[nis]) === kodeLama) { m[nis] = String(kodeAngka); ubah = true; } }));
-                if (ubah) simpanRombelEvalLokal();
-            }
         } else daftarPengujiEval.push({ nama, kode: kodeAngka });
         simpanPengujiMaster(); tutupModalPengujiEval(); tampilkanPengujiEval();
         tampilkanNotifikasi(edit ? "✅ Penguji diperbarui." : "✅ Penguji ditambahkan.", "var(--success-color)");
     });
     function hapusPengujiEval(i) {
         const x = daftarPengujiEval[i];
-        const dipakai = Object.values(rombelEvaluasi).reduce((n, m) => n + Object.values(m).filter(v => String(v) === String(x.kode)).length, 0);
-        showConfirm(`Hapus penguji "${x.nama}" (kode ${x.kode})?` + (dipakai ? ` Penguji ini masih tercatat pada ${dipakai} siswa di Rombel Evaluasi (kodenya tetap tercatat di sana).` : ''), () => {
+        showConfirm(`Hapus penguji "${x.nama}" (kode ${x.kode})?` + ' Riwayat penguji pada evaluasi yang sudah ada tetap tersimpan.', () => {
             daftarPengujiEval.splice(i, 1); simpanPengujiMaster(); tampilkanPengujiEval();
             tampilkanNotifikasi("🗑 Penguji terhapus.", "var(--danger-color)");
         });
@@ -11530,9 +11782,15 @@
     const kunciRombelEval = () => { const v = id => document.getElementById(id).value; const a = [v('reTahun'), v('reKe'), v('reKelas'), v('reBagian')]; return a.every(Boolean) ? a.join('|') : ""; };
     function siswaRombelEval() {
         const v = id => document.getElementById(id).value;
-        return siswaTahunKelas(v('reTahun'), v('reKelas'), v('reBagian'))
-            .sort((a, b) => (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+        const kls = v('reKelas') === '*' ? ['7', '8', '9'] : [v('reKelas')], bag = v('reBagian') === '*' ? ['A', 'B', 'C', 'D'] : [v('reBagian')];
+        const hasil = [];
+        kls.forEach(k => bag.forEach(b => {
+            siswaTahunKelas(v('reTahun'), k, b).sort((x, y) => (x["Nama Lengkap"] || "").localeCompare(y["Nama Lengkap"] || ""))
+                .forEach(x => hasil.push({ ...x, _kunci: [v('reTahun'), v('reKe'), k, b].join('|'), _kb: k + ' ' + b }));
+        }));
+        return hasil;
     }
+    const semuaRE = () => document.getElementById('reKelas').value === '*' || document.getElementById('reBagian').value === '*';
     function bukaRombelEval() {
         const sel = document.getElementById('reTahun'), lama = sel.value;
         const tahun = [...new Set([tahunAjaran, ...daftarTahunAjaran.map(t => t.tahun)])].filter(Boolean).sort();
@@ -11550,70 +11808,76 @@
         if (!kunci) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; document.getElementById('ringkasRombelEval').innerHTML = ""; return; }
         const semua = siswaRombelEval();
         if (!semua.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; document.getElementById('ringkasRombelEval').innerHTML = ""; return; }
-        const cari = document.getElementById('searchRombelEval').value.trim().toUpperCase(), rb = rombelEvaluasi[kunci] || {};
+        const cari = document.getElementById('searchRombelEval').value.trim().toUpperCase(), banyak = semuaRE();
         const daftar = semua.filter(x => !cari || (x["Nama Lengkap"] || "").toUpperCase().includes(cari) || String(x.NIS).toUpperCase().includes(cari));
-        tb.innerHTML = daftar.length ? daftar.map((g, i) => `<tr><td style="text-align:center;"><input type="checkbox" class="re-cek" value="${escRp(g.NIS)}"></td><td><b>${i + 1}</b></td><td>${escRp(g.NIS)}</td><td><strong>${escRp(g["Nama Lengkap"])}</strong></td>
-            <td><input type="text" class="re-penguji" list="daftarPengujiEval" inputmode="numeric" autocomplete="off" data-nis="${escRp(g.NIS)}" data-key="${escRp(kunci)}" value="${escRp(pengujiByKode(rb[g.NIS]) ? rb[g.NIS] : '')}" placeholder="Kode" oninput="this.value=this.value.replace(/\\D/g,'')" onchange="simpanPengujiEval(this)"
+        tb.innerHTML = daftar.length ? daftar.map((g, i) => `<tr><td style="text-align:center;"><input type="checkbox" class="re-cek" value="${escRp(g.NIS)}" data-key="${escRp(g._kunci)}"></td><td><b>${i + 1}</b></td><td>${escRp(g.NIS)}</td><td><strong>${escRp(g["Nama Lengkap"])}</strong>${banyak ? ` <small style="color:#64748b;">(${escRp(g._kb)})</small>` : ''}</td>
+            <td><input type="text" class="re-penguji" list="daftarPengujiEval" inputmode="numeric" autocomplete="off" data-nis="${escRp(g.NIS)}" data-key="${escRp(g._kunci)}" value="${escRp((pengujiRef((rombelEvaluasi[g._kunci] || {})[g.NIS]) || {}).kode || '')}" placeholder="Kode" oninput="this.value=this.value.replace(/\\D/g,'')" onchange="simpanPengujiEval(this)"
                 style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font:inherit; font-size:13px; text-align:center;"></td>
-            <td class="re-nama" id="renama-${escRp(g.NIS)}">${namaPengujiSel(rb[g.NIS])}</td></tr>`).join("")
+            <td class="re-nama" id="renama-${escRp(g.NIS)}">${namaPengujiSel((rombelEvaluasi[g._kunci] || {})[g.NIS])}</td></tr>`).join("")
             : `<tr><td colspan="6" class="no-data">Siswa tidak ditemukan.</td></tr>`;
         ringkasRombelEval();
     }
     function namaPengujiSel(v) {
-        if (!v) return '<span style="color:#cbd5e1;">-</span>';
-        const m = pengujiByKode(v);
-        return m ? `<strong>${escRp(m.nama)}</strong>` : `<span style="color:#b45309;" title="Belum ada di Data Penguji">${escRp(v)} <small>(nama lama, tidak ada di Data Penguji)</small></span>`;
+        const r = pengujiRef(v);
+        if (!r) return '<span style="color:#cbd5e1;">-</span>';
+        const m = r.kode ? pengujiByKode(r.kode) : null;
+        const catatan = !r.kode ? 'nama lama, tidak ada di Data Penguji' : !m ? 'kode ini sudah tidak ada di Data Penguji' : (m.nama !== r.nama ? `kini di Data Penguji: ${m.nama}` : '');
+        return `<strong>${escRp(r.nama)}</strong>` + (catatan ? ` <small style="color:#b45309;" title="Riwayat evaluasi ini tidak berubah">(${escRp(catatan)})</small>` : '');
     }
     function ringkasRombelEval() {
         const kunci = kunciRombelEval(); if (!kunci) return;
-        const semua = siswaRombelEval(), rb = rombelEvaluasi[kunci] || {}, hit = {};
+        const semua = siswaRombelEval(), hit = {};
         let belum = 0;
-        semua.forEach(x => { const p = rb[x.NIS]; if (p) { const lbl = pengujiByKode(p) ? `${p} - ${pengujiByKode(p).nama}` : String(p); hit[lbl] = (hit[lbl] || 0) + 1; } else belum++; });
+        semua.forEach(x => { const p = (rombelEvaluasi[x._kunci] || {})[x.NIS]; if (p) { const r = pengujiRef(p), lbl = r.kode ? `${r.kode} - ${r.nama}` : r.nama; hit[lbl] = (hit[lbl] || 0) + 1; } else belum++; });
         document.getElementById('counterRombelEval').innerText = `Total: ${semua.length} siswa | Sudah ada penguji: ${semua.length - belum} | Belum ditentukan: ${belum} — tersimpan otomatis`;
         document.getElementById('ringkasRombelEval').innerHTML = Object.entries(hit).sort((a, b) => a[0].localeCompare(b[0]))
             .map(([n, j]) => `<span style="background:#dbeafe; color:#1e40af; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:600;">${escRp(n)}: ${j} siswa</span>`).join("");
     }
-    function setPengujiEval(kunci, nis, nama) {
-        const rb = rombelEvaluasi[kunci] || {};
-        if (nama) rb[nis] = nama; else delete rb[nis];
+    function setPengujiEval(kunci, nis, kode) { // kode kosong = hapus; selain itu simpan snapshot kode+nama saat ini
+        const rb = rombelEvaluasi[kunci] || {}, m = kode ? pengujiByKode(kode) : null;
+        if (m) rb[nis] = { k: String(m.kode), n: m.nama }; else delete rb[nis];
         if (Object.keys(rb).length) rombelEvaluasi[kunci] = rb; else delete rombelEvaluasi[kunci];
     }
     function simpanPengujiEval(el) {
         const kode = el.value.trim();
         if (kode && !pengujiKodeValid(kode)) {
             tampilkanNotifikasi(`⚠️ Kode penguji ${kode} tidak ada di Data Penguji.`, "var(--warning-color)");
-            const rb = rombelEvaluasi[el.dataset.key] || {}; el.value = pengujiByKode(rb[el.dataset.nis]) ? rb[el.dataset.nis] : ""; return;
+            const rb = rombelEvaluasi[el.dataset.key] || {}; el.value = (pengujiRef(rb[el.dataset.nis]) || {}).kode || ""; return;
         }
         setPengujiEval(el.dataset.key, el.dataset.nis, kode ? String(parseInt(kode, 10)) : "");
         simpanRombelEvalLokal(); ringkasRombelEval();
-        const sel = document.getElementById('renama-' + el.dataset.nis); if (sel) sel.innerHTML = namaPengujiSel(kode ? String(parseInt(kode, 10)) : "");
+        const sel = document.getElementById('renama-' + el.dataset.nis); if (sel) sel.innerHTML = namaPengujiSel((rombelEvaluasi[el.dataset.key] || {})[el.dataset.nis]);
     }
     function salinRombelEval() {
         const kunci = kunciRombelEval(), v = id => document.getElementById(id).value;
         if (!kunci) return tampilkanNotifikasi("⚠️ Pilih Kelas dan Bagian terlebih dahulu.", "var(--warning-color)");
-        const dari = v('reSalinDari'), asal = [v('reTahun'), dari, v('reKelas'), v('reBagian')].join('|'), sumber = rombelEvaluasi[asal] || {};
+        const dari = v('reSalinDari');
         if (dari === v('reKe')) return tampilkanNotifikasi("⚠️ Pilih evaluasi sumber yang berbeda dari evaluasi saat ini.", "var(--warning-color)");
-        if (!Object.keys(sumber).length) return tampilkanNotifikasi(`⚠️ Evaluasi ${dari} belum punya penguji.`, "var(--warning-color)");
-        const jalankan = () => { rombelEvaluasi[kunci] = { ...sumber }; simpanRombelEvalLokal(); tampilkanRombelEval(); tampilkanNotifikasi(`✓ Penguji disalin dari Evaluasi ${dari}.`); };
-        if (Object.keys(rombelEvaluasi[kunci] || {}).length) showConfirm(`Penguji Evaluasi ${v('reKe')} yang sudah ada akan diganti dengan milik Evaluasi ${dari}. Lanjutkan?`, jalankan); else jalankan();
+        const kls = v('reKelas') === '*' ? ['7', '8', '9'] : [v('reKelas')], bag = v('reBagian') === '*' ? ['A', 'B', 'C', 'D'] : [v('reBagian')], pasang = [];
+        kls.forEach(k => bag.forEach(b => pasang.push({ asal: [v('reTahun'), dari, k, b].join('|'), tujuan: [v('reTahun'), v('reKe'), k, b].join('|') })));
+        const ada = pasang.filter(x => Object.keys(rombelEvaluasi[x.asal] || {}).length);
+        if (!ada.length) return tampilkanNotifikasi(`⚠️ Evaluasi ${dari} belum punya penguji.`, "var(--warning-color)");
+        const jalankan = () => { ada.forEach(x => { rombelEvaluasi[x.tujuan] = { ...rombelEvaluasi[x.asal] }; }); simpanRombelEvalLokal(); tampilkanRombelEval(); tampilkanNotifikasi(`✓ Penguji disalin dari Evaluasi ${dari}.`); };
+        if (ada.some(x => Object.keys(rombelEvaluasi[x.tujuan] || {}).length)) showConfirm(`Penguji Evaluasi ${v('reKe')} yang sudah ada akan diganti dengan milik Evaluasi ${dari}. Lanjutkan?`, jalankan); else jalankan();
     }
+    const dipilihRE = () => [...document.querySelectorAll('#bodyRombelEval .re-cek:checked')].map(c => ({ nis: c.value, key: c.dataset.key }));
     function cekSemuaRombelEval(cek) { document.querySelectorAll('#bodyRombelEval .re-cek').forEach(c => c.checked = cek); }
     function terapkanMassalRombelEval() {
         const kode = document.getElementById('reMassal').value.trim(), kunci = kunciRombelEval();
-        const nisDipilih = [...document.querySelectorAll('#bodyRombelEval .re-cek:checked')].map(c => c.value);
+        const nisDipilih = dipilihRE();
         if (!kunci) return tampilkanNotifikasi("⚠️ Pilih Kelas dan Bagian terlebih dahulu.", "var(--warning-color)");
         if (!kode) return tampilkanNotifikasi("⚠️ Isi kode penguji terlebih dahulu.", "var(--warning-color)");
         if (!pengujiKodeValid(kode)) return tampilkanNotifikasi(`⚠️ Kode penguji ${kode} tidak ada di Data Penguji.`, "var(--warning-color)");
         if (!nisDipilih.length) return tampilkanNotifikasi("⚠️ Centang siswa yang akan diberi penguji.", "var(--warning-color)");
         const nama = pengujiByKode(kode).nama;
-        nisDipilih.forEach(n => setPengujiEval(kunci, n, String(pengujiByKode(kode).kode)));
+        dipilihRE().forEach(c => setPengujiEval(c.key, c.nis, kode));
         simpanRombelEvalLokal(); tampilkanRombelEval(); tampilkanNotifikasi(`✓ ${nama} (kode ${kode}) ditetapkan sebagai penguji ${nisDipilih.length} siswa.`);
     }
     function kosongkanRombelEval() {
-        const kunci = kunciRombelEval(), nisDipilih = [...document.querySelectorAll('#bodyRombelEval .re-cek:checked')].map(c => c.value);
+        const kunci = kunciRombelEval(), nisDipilih = dipilihRE();
         if (!kunci) return tampilkanNotifikasi("⚠️ Pilih Kelas dan Bagian terlebih dahulu.", "var(--warning-color)");
         if (!nisDipilih.length) return tampilkanNotifikasi("⚠️ Centang siswa yang pengujinya akan dikosongkan.", "var(--warning-color)");
-        showConfirm(`Kosongkan penguji ${nisDipilih.length} siswa terpilih?`, () => { nisDipilih.forEach(n => setPengujiEval(kunci, n, "")); simpanRombelEvalLokal(); tampilkanRombelEval(); tampilkanNotifikasi("✓ Penguji dikosongkan.", "var(--warning-color)"); });
+        showConfirm(`Kosongkan penguji ${nisDipilih.length} siswa terpilih?`, () => { nisDipilih.forEach(c => setPengujiEval(c.key, c.nis, "")); simpanRombelEvalLokal(); tampilkanRombelEval(); tampilkanNotifikasi("✓ Penguji dikosongkan.", "var(--warning-color)"); });
     }
     function hitungRingkasEval() {
         const kunci = kunciNilaiEval(); if (!kunci) return;
@@ -11916,7 +12180,7 @@
         const kd = nilaiEvalData[pil.kunci] || {}, v = x => x === undefined ? "" : x;
         const rb = rombelEvaluasi[pil.kunci] || {}, komp = kompEvalAktif();
         const baris = pil.semua.map((x, i) => {
-            const r = kosong === true ? {} : (kd[x.NIS] || {}), rt = rataEval(r, komp), o = { "No": i + 1, "NIS": x.NIS, "Nama Siswa": x["Nama Lengkap"], "Kode Penguji": pengujiByKode(rb[x.NIS]) ? pengujiByKode(rb[x.NIS]).kode : "", "Penguji": pengujiNama(rb[x.NIS]) };
+            const r = kosong === true ? {} : (kd[x.NIS] || {}), rt = rataEval(r, komp), o = { "No": i + 1, "NIS": x.NIS, "Nama Siswa": x["Nama Lengkap"], "Kode Penguji": (pengujiRef(rb[x.NIS]) || {}).kode || "", "Penguji": pengujiNama(rb[x.NIS]) };
             komp.forEach(k => { o[k.nama] = v(r[k.id]); });
             o["Rata-rata (otomatis)"] = rt === null ? "" : rt; return o;
         });
@@ -12165,7 +12429,8 @@
 
     // ==== REKAP PRESENSI TALAMIDZ BERDASARKAN JADWAL MENGAJAR ====
     function bukaRekapAg() {
-        const m = document.getElementById('rekapAgMulai'), e = document.getElementById('rekapAgSelesai');
+        const m = document.getElementById('rekapAgMulai'), e = document.getElementById('rekapAgSelesai'), hr = document.getElementById('rekapAgHari');
+        if (!hr.value) hr.value = tanggalISOLokal();
         const hariIni = tanggalISOLokal();
         if (!m.value) m.value = hariIni.slice(0, 8) + '01';
         if (!e.value) e.value = hariIni;
@@ -12177,21 +12442,34 @@
         const uniq = (arr, urut) => [...new Set(arr.filter(Boolean))].sort(urut);
         isi('rekapAgKelas', 'Semua Kelas', uniq(['7', '8', '9'].concat(databaseJadwal.map(j => j.kelas)), (a, b) => a.localeCompare(b, undefined, { numeric: true })));
         isi('rekapAgBagian', 'Semua Bagian', uniq(['A', 'B', 'C', 'D'].concat(databaseJadwal.map(j => j.bagian)), (a, b) => a.localeCompare(b)));
+        const jamMulai = n => { const j = databaseJam.find(x => x.nama === n); return j ? j.mulai : '99:99'; };
+        const jamOpsi = uniq(databaseJam.map(j => j.nama).concat(databaseJadwal.map(j => j.jam)), (a, b) => jamMulai(a).localeCompare(jamMulai(b)) || a.localeCompare(b, undefined, { numeric: true }));
+        document.getElementById('rekapAgJam').dataset.opsi = jamOpsi.join('|');
+        cekSet('rekapAgJam', cekAmbil('rekapAgJam').split(', ').filter(x => jamOpsi.includes(x)).join(', '));
         isi('rekapAgMapel', 'Semua Mapel', uniq(databaseJadwal.map(j => j.mapel), (a, b) => a.localeCompare(b)));
         tampilkanRekapAg();
     }
     // kumpulkan jadwal yang lolos filter beserta tanggal terjadwal & absen terkumpulnya
+    function setPeriodeRekapAg(v) { document.getElementById('rekapAgPeriode').value = v; ubahPeriodeRekapAg(); }
+    function ubahPeriodeRekapAg() {
+        const hari = document.getElementById('rekapAgPeriode').value === 'hari';
+        document.getElementById('segAgHari').classList.toggle('aktif', hari); document.getElementById('segAgCustom').classList.toggle('aktif', !hari);
+        document.getElementById('wrapAgHari').style.display = hari ? '' : 'none';
+        document.querySelectorAll('.wrapAgCustom').forEach(e => e.style.display = hari ? 'none' : '');
+        tampilkanRekapAg();
+    }
     function hitungRekapAg() {
         const v = id => document.getElementById(id).value;
-        const mulai = v('rekapAgMulai'), selesaiInput = v('rekapAgSelesai'), hariIni = tanggalISOLokal();
+        const perHari = v('rekapAgPeriode') === 'hari', hariIni = tanggalISOLokal();
+        const mulai = perHari ? v('rekapAgHari') : v('rekapAgMulai'), selesaiInput = perHari ? v('rekapAgHari') : v('rekapAgSelesai');
         const selesai = selesaiInput && selesaiInput < hariIni ? selesaiInput : hariIni;
-        const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fm = v('rekapAgMapel');
+        const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fm = v('rekapAgMapel'), fj = cekDaftar('rekapAgJam');
         const tanggal = [];
         if (mulai && selesai && mulai <= selesai) {
             for (let d = new Date(mulai + 'T12:00:00'), batas = new Date(selesai + 'T12:00:00'); d <= batas; d.setDate(d.getDate() + 1)) tanggal.push({ iso: tanggalISOLokal(d), hari: daftarHariJadwal[(d.getDay() + 6) % 7] });
         }
         const mulaiJam = n => { const j = databaseJam.find(x => x.nama === n); return j ? j.mulai : "99:99"; };
-        const hasil = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fm || j.mapel === fm))
+        const hasil = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fm || j.mapel === fm) && (!fj.length || fj.includes(j.jam)))
             .map(j => {
                 const terjadwal = tanggal.filter(t => t.hari === j.hari).map(t => t.iso), recs = [];
                 terjadwal.forEach(t => {
@@ -12232,7 +12510,7 @@
                     <td ${c}>${terjadwal.length}</td><td ${c}><b>${recs.length}</b></td><td ${c} ${belum > 0 ? 'class="badge-telat"' : ''}>${belum}</td>
                     <td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, jml)}</b></td></tr>`;
             }).join("") + `<tr style="background:#f1f5f9; font-weight:700;"><td colspan="5" style="text-align:right;">TOTAL</td><td ${c}>${tot.tj}</td><td ${c}>${tot.ta}</td><td ${c}>${tot.tj - tot.ta}</td><td ${c}>${tot.H}</td><td ${c}>${tot.I}</td><td ${c}>${tot.S}</td><td ${c}>${tot.B}</td><td ${c}>${tot.T}</td><td ${c}>${tot.A}</td><td ${c}>${persenRekapAg(tot.H + tot.T, tot.H + tot.I + tot.S + tot.B + tot.T + tot.A)}</td></tr>`;
-            ct.innerText = `${adaJadwal} jadwal | ${tot.tj} pertemuan terjadwal | ${tot.ta} sudah diabsen | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
+            ct.innerText = `${adaJadwal} jadwal | ${tot.tj} pertemuan terjadwal | ${tot.ta} sudah diabsen | ${r.mulai === r.selesai ? 'tanggal ' + formatTanggalIndo(r.mulai) : 'periode ' + formatTanggalIndo(r.mulai) + ' s/d ' + formatTanggalIndo(r.selesai)}`;
         } else {
             th.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th ${c}>Pertemuan</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
             if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="12">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
@@ -12252,8 +12530,35 @@
                 dataExportRekapAg.push({ "No": i + 1, "NIS": s.NIS, "Nama Siswa": s["Nama Lengkap"], "Kelas": kelas + bagian, "Pertemuan": recs.length, "H": h.H, "I": h.I, "S": h.S, "B": h.B, "T": h.T, "A": h.A, "% Hadir": persenRekapAg(h.H + h.T, hitung) });
                 return `<tr><td><b>${i + 1}</b></td><td>${escRp(s.NIS)}</td><td><strong>${escRp(s["Nama Lengkap"])}</strong></td><td>${escRp(kelas)}${escRp(bagian)}</td><td ${c}>${recs.length}</td><td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, hitung)}</b></td></tr>`;
             }).join("");
-            ct.innerText = `${siswa.length} siswa | periode ${formatTanggalIndo(r.mulai)} s/d ${formatTanggalIndo(r.selesai)}`;
+            ct.innerText = `${siswa.length} siswa | ${r.mulai === r.selesai ? 'tanggal ' + formatTanggalIndo(r.mulai) : 'periode ' + formatTanggalIndo(r.mulai) + ' s/d ' + formatTanggalIndo(r.selesai)}`;
         }
+    }
+    function shareWaRekapAg() {
+        tampilkanRekapAg();
+        if (!dataExportRekapAg.length) return tampilkanNotifikasi('Peringatan: Tidak ada data rekap untuk dibagikan!', 'var(--warning-color)');
+        const r = hitungRekapAg(), mode = document.getElementById('rekapAgMode').value;
+        const ikon = { H: '✅', T: '⏰', I: '🅸', S: '🤒', B: '🅱️', A: '❌' }, nama = { H: 'Hadir', T: 'Telat', I: 'Izin', S: 'Sakit', B: 'Bolos', A: 'Alfa' };
+        const ringkas = d => Object.keys(ikon).filter(k => d[k] > 0).map(k => `${ikon[k]}${d[k]}`).join(' ') || '-';
+        const periode = r.mulai === r.selesai ? new Date(r.mulai + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()
+            : `${formatTanggalIndo(r.mulai)} S/D ${formatTanggalIndo(r.selesai)}`.toUpperCase();
+        let teks = `*REKAP PRESENSI MUADALAH WUSTHA*\n${periode}\n\n`;
+        if (mode === 'jadwal') {
+            let hari = '';
+            dataExportRekapAg.forEach(d => {
+                if (d.Hari !== hari) { hari = d.Hari; teks += `${teks.endsWith('\n\n') ? '' : '\n'}*${String(hari).toUpperCase()}*\n`; }
+                teks += `${d.Jam} | ${d.Kelas} | ${d["Mata Pelajaran"]}: ${ringkas(d)} (${d.Terabsen}/${d.Terjadwal} diabsen)\n`;
+            });
+        } else {
+            const grup = {};
+            dataExportRekapAg.forEach(d => { const k = String(d.Kelas).replace(/^(\d+)/, '$1 '); (grup[k] = grup[k] || []).push(d); });
+            Object.keys(grup).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach(k => {
+                teks += `*${k}*\n`;
+                grup[k].forEach(d => { teks += `${d["Nama Siswa"]} ${ringkas(d)}\n`; });
+                teks += `\n`;
+            });
+        }
+        teks = teks.replace(/\n+$/, '\n') + `\n*Keterangan:*\n` + Object.keys(ikon).map(k => `${ikon[k]} = ${nama[k]}`).join('\n') + `\n(angka = ${mode === 'jadwal' ? 'jumlah siswa' : 'jumlah pertemuan'})`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(teks.trim())}`, '_blank');
     }
     function downloadExcelRekapAg() {
         tampilkanRekapAg();
@@ -12469,7 +12774,7 @@
                     <td>${c(d.status)}</td><td>${c(d.pendidikan)}</td><td>${c(d.serdik)}</td><td>${c(d.serdik === 'PNS' ? d.serdikPns : '')}</td>
                     <td>${c(d.kodeJab)}</td><td>${c(d.ketJab)}</td><td style="text-align:center;">${c(d.tahunMasuk)}</td><td style="text-align:center; white-space:nowrap;">${pengabdianGuru(d.tahunMasuk)}</td>
                     <td>${c(d.sk)}</td><td>${c(d.alamat)}</td><td style="text-align:center; white-space:nowrap;">${jarakGuru(d)}</td>
-                    <td style="text-align:center;"><strong>${totalJamGuru(d.nama)}</strong></td><td style="text-align:center;">${angkaGuru(d.jamLain)}</td><td style="text-align:center;">${angkaGuru(d.jamWks)}</td>
+                    <td style="text-align:center;"><strong>${totalJamGuru(d.nama)}</strong></td><td style="text-align:center;">${angkaGuru(d.jamLain)}</td><td style="text-align:center;">${jamWksGuru(d)}</td>
                     <td style="text-align:center;"><strong>${jmlJamGuru(d)}</strong></td>
                     <td style="text-align:center;">
                         <button class="btn-action btn-edit" onclick="aktifkanEditGuru(${i})" title="Edit"><i class="fa-solid fa-pen"></i></button>
@@ -12594,7 +12899,7 @@
             }
             jamJabatan[nm] = jam;
         } else { daftarJabatan.push(nm); jamJabatan[nm] = jam; }
-        simpanJabatan(); tutupModalJabatan(); tampilkanJabatan();
+        simpanJabatan(); tutupModalJabatan(); tampilkanJabatan(); try { tampilkanDataGuru(); } catch (e) {}
         tampilkanNotifikasi(edit ? "✅ Jabatan diperbarui (data asatidz ikut disesuaikan)." : "✅ Jabatan ditambahkan.", "var(--success-color)");
     });
     function hapusJabatan(i) {
