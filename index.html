@@ -4828,10 +4828,7 @@
     <div class="modal-box" style="max-width: 460px; text-align: left;">
         <h3 style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 20px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-people-group"></i> Tambah Rombongan Belajar</h3>
         <form id="formTambahRombel" novalidate>
-            <div class="form-group">
-                <label for="rombel_pondok">Pondok</label>
-                <select id="rombel_pondok" required></select>
-            </div>
+            <select id="rombel_pondok" style="display:none;"></select>
             <div class="form-row">
                 <div class="form-group">
                     <label for="rombel_kelas">Kelas</label>
@@ -9046,8 +9043,16 @@
         'BP': { tabMasalah: 'ltec', tabData: 'l' },
         'HUMAS': { tabKalender: 'ltec' }
     };
-    const hakTabRole = (role, tab) => ({ ...flagDari((DEF_ROLE[role] || {})[tab]), ...((hakRole[role] || {})[tab] || {}) });
-    const hakTabJabatan = (jab, tab) => ({ ...flagDari((DEF_JABATAN[jab] || {})[tab]), ...((hakJabatan[jab] || {})[tab] || {}) });
+    // Sub-menu (tab di dalam menu) memakai kunci "tabInduk~sub". Selama belum diatur sendiri, hak sub-menu mengikuti menu induknya.
+    const esSub = t => String(t).includes('~'), indukSub = t => String(t).split('~')[0];
+    const hakTabRole = (role, tab) => {
+        if (esSub(tab)) { const o = (hakRole[role] || {})[tab]; return o ? { ...kosongFlag(), ...o } : hakTabRole(role, indukSub(tab)); }
+        return { ...flagDari((DEF_ROLE[role] || {})[tab]), ...((hakRole[role] || {})[tab] || {}) };
+    };
+    const hakTabJabatan = (jab, tab) => {
+        if (esSub(tab)) { const o = (hakJabatan[jab] || {})[tab]; return o ? { ...kosongFlag(), ...o } : hakTabJabatan(jab, indukSub(tab)); }
+        return { ...flagDari((DEF_JABATAN[jab] || {})[tab]), ...((hakJabatan[jab] || {})[tab] || {}) };
+    };
     const rapikanFlag = h => { const o = kosongFlag(); FITUR_AKSES.forEach(([k]) => o[k] = h[k] ? 1 : 0); if (!o.l) return kosongFlag(); return o; };
 
     // ---- jabatan efektif & data guru terhubung
@@ -9078,6 +9083,11 @@
     }
     function hakEfektifUser(u, tab) {
         if (u.role === 'Admin') return { l: 1, t: 1, e: 1, h: 1, c: 1 };
+        if (esSub(tab)) { // sub-menu tidak bisa melebihi hak menu induknya
+            const p = hakEfektifUser(u, indukSub(tab)), f = rapikanFlag({ ...hakDasarUser(u, tab), ...((u.hakKhusus || {})[tab] || {}) });
+            FITUR_AKSES.forEach(([k]) => { if (!p[k]) f[k] = 0; });
+            return rapikanFlag(f);
+        }
         const f = { ...hakDasarUser(u, tab), ...((u.hakKhusus || {})[tab] || {}) };
         if (MENU_KHUSUS_ADMIN.includes(tab)) return kosongFlag();
         if (tab === 'tabDashboard') return flagDari('l');
@@ -9100,6 +9110,43 @@
                 grup: tombolGrup ? (tombolGrup.getAttribute('title') || tombolGrup.innerText.trim()) : 'Umum' });
         });
         return hasil;
+    }
+
+    // ---- sub-menu: tombol tab di dalam sebuah menu (mis. Absen Talamidz > Rekap Presensi)
+    let _daftarSub = null;
+    function daftarSubmenu() {
+        if (_daftarSub) return _daftarSub;
+        const induk = {}; daftarMenuAkses().forEach(m => { induk[m.pageId] = m; });
+        const hasil = [];
+        document.querySelectorAll('.page .rekap-tab-btn').forEach(btn => {
+            const m = /^(pindahTab\w+)\('(\w+)'\)/.exec(btn.getAttribute('onclick') || ''); if (!m) return;
+            const pg = btn.closest('.page'), par = pg && induk[pg.id]; if (!par || MENU_KHUSUS_ADMIN.includes(par.tabId)) return;
+            hasil.push({ tabId: par.tabId + '~' + m[2], parent: par.tabId, fn: m[1], sub: m[2], btn, label: btn.innerText.trim(), grup: par.grup, pageId: pg.id });
+        });
+        return (_daftarSub = hasil);
+    }
+    const subAktif = () => daftarSubmenu().find(x => x.btn.classList.contains('active') && x.btn.closest('.page.active'));
+    function terapkanSubmenu() {
+        const subs = daftarSubmenu();
+        subs.forEach(x => { hakCache[x.tabId] = roleAktif ? hakEfektifUser(userLogin, x.tabId) : { l: 1, t: 1, e: 1, h: 1, c: 1 }; x.btn.style.display = hakCache[x.tabId].l ? '' : 'none'; });
+        const a = subAktif();
+        if (a && !hakCache[a.tabId].l) { const g = subs.find(x => x.pageId === a.pageId && x.fn === a.fn && hakCache[x.tabId].l); if (g) window[g.fn](g.sub); }
+        terapkanFiturHalaman();
+    }
+    function pasangPenjagaSubmenu() { // pindah tab ke sub-menu yang tidak diizinkan dialihkan ke sub-menu pertama yang boleh
+        new Set(daftarSubmenu().map(x => x.fn)).forEach(fn => {
+            const asli = window[fn]; if (typeof asli !== 'function' || asli.__subDijaga) return;
+            const w = function(nama, ...a) {
+                const grup = daftarSubmenu().filter(x => x.fn === fn);
+                const tuju = grup.find(x => x.sub === nama);
+                if (roleAktif && tuju && !(hakCache[tuju.tabId] && hakCache[tuju.tabId].l)) {
+                    const ganti = grup.find(x => hakCache[x.tabId] && hakCache[x.tabId].l);
+                    if (!ganti) return; nama = ganti.sub;
+                }
+                const r = asli.call(this, nama, ...a); terapkanFiturHalaman(); return r;
+            };
+            w.__subDijaga = true; try { window[fn] = w; } catch (e) {}
+        });
     }
 
     // ---- pembatasan data (lingkup): data yang dimuat untuk pengguna dibatasi; data lain tetap utuh di penyimpanan
@@ -9191,9 +9238,10 @@
         const aktif = document.querySelector('.sidebar-menu .nav-btn.active');
         if (reset || (aktif && !bolehLihatMenu(aktif.id))) pindahHalaman('dashboardPage', 'tabDashboard');
         else if (aktif && aktif.id !== 'tabDashboard') aktif.click(); else { terapkanFiturHalaman(); if (aktif) pindahHalaman('dashboardPage', 'tabDashboard'); }
+        terapkanSubmenu();
     }
     function terapkanFiturHalaman() {
-        const aktif = document.querySelector('.sidebar-menu .nav-btn.active'), hak = aktif && roleAktif ? hakCache[aktif.id] : null;
+        const aktif = document.querySelector('.sidebar-menu .nav-btn.active'), sa = subAktif(), hak = aktif && roleAktif ? ((sa && hakCache[sa.tabId]) || hakCache[aktif.id]) : null;
         Object.keys(NAMA_KELAS_FITUR).forEach(f => document.body.classList.toggle('hak-no-' + NAMA_KELAS_FITUR[f], !!hak && !hak[f]));
     }
     // ---- penjaga fungsi: aksi tambah/ubah/hapus/cetak ditolak walau dipanggil langsung (mis. lewat konsol), sesuai hak menu yang sedang aktif
@@ -9205,7 +9253,7 @@
     ];
     function izinFungsi(f) {
         if (!roleAktif || roleAktif === 'Admin') return true;
-        const a = document.querySelector('.sidebar-menu .nav-btn.active'), h = a && hakCache[a.id];
+        const a = document.querySelector('.sidebar-menu .nav-btn.active'), sa = subAktif(), h = a && ((sa && hakCache[sa.tabId]) || hakCache[a.id]);
         return !h || !!h[f];
     }
     function pasangPenjaga() {
@@ -9240,7 +9288,14 @@
         });
         ({ role: tampilRoleAkses, jabatan: tampilJabatanAkses, user: tampilUserAkses, menu: tampilMenuAkses })[t]();
     }
-    function menuMatriks() { return daftarMenuAkses().filter(m => !MENU_KHUSUS_ADMIN.includes(m.tabId)); }
+    function menuMatriks() {
+        const subs = daftarSubmenu(), hasil = [];
+        daftarMenuAkses().filter(m => !MENU_KHUSUS_ADMIN.includes(m.tabId)).forEach(m => {
+            hasil.push(m);
+            subs.filter(x => x.parent === m.tabId).forEach(x => hasil.push({ tabId: x.tabId, label: '↳ ' + x.label, grup: m.grup, sub: true }));
+        });
+        return hasil;
+    }
     function ambilFlagAkses(mode, id, tab) {
         if (mode === 'role') return hakTabRole(id, tab);
         if (mode === 'jabatan') return hakTabJabatan(id, tab);
@@ -9253,7 +9308,7 @@
         menuMatriks().forEach(m => {
             if (m.grup !== grup) { grup = m.grup; h += `<tr class="akses-grup"><td colspan="${FITUR_AKSES.length + 1}">${escUs(grup)}</td></tr>`; }
             const f = rapikanFlag(ambilFlagAkses(mode, id, m.tabId)), kunci = m.tabId === 'tabDashboard', dasar = mode === 'user' ? hakDasarUser(databaseUser[id], m.tabId) : null;
-            h += `<tr><td>${escUs(m.label)}</td>${FITUR_AKSES.map(([k]) => {
+            h += `<tr><td ${m.sub ? 'style="padding-left:28px; color:#475569;"' : ''}>${escUs(m.label)}</td>${FITUR_AKSES.map(([k]) => {
                 const beda = dasar && !!dasar[k] !== !!f[k];
                 return `<td class="${beda ? 'akses-beda' : ''}"><input type="checkbox" ${f[k] ? 'checked' : ''} ${kunci || (k !== 'l' && !f.l) ? 'disabled' : ''} onchange="aksesCentang('${mode}','${m.tabId}','${k}',this.checked)"></td>`;
             }).join('')}</tr>`;
@@ -11145,7 +11200,7 @@
         return { mulai: ta ? ta.mulai : (semester === 'Genap' ? `${y1 + 1}-01-01` : `${y1}-07-01`), selesai: ta ? ta.selesai : (semester === 'Genap' ? `${y1 + 1}-06-30` : `${y1}-12-31`) };
     }
     function waliKelasRaport(sw, kelas, bagian) {
-        const k1 = [String(sw["Pondok"] || ""), kelas, bagian].join("|||");
+        const k1 = ["*", kelas, bagian].join("|||");
         if (rombelPengampu[k1] && rombelPengampu[k1].wali) return rombelPengampu[k1].wali;
         const akhir = `|||${kelas}|||${bagian}`, k2 = Object.keys(rombelPengampu).find(k => k.endsWith(akhir) && rombelPengampu[k].wali);
         return k2 ? rombelPengampu[k2].wali : "";
@@ -12608,28 +12663,41 @@
     try { rombelManual = JSON.parse(localStorage.getItem('rombel_manual_local') || "[]"); } catch (e) { rombelManual = []; }
     function simpanRombelManual() { localStorage.setItem('rombel_manual_local', JSON.stringify(rombelManual)); }
 
+    // Rombel = Kelas + Bagian saja (siswa dari semua pondok digabung dalam satu rombel)
     function kumpulkanRombel() {
         const peta = {};
         rombelManual.forEach(r => {
-            peta[[r.pondok, r.kelas, r.bagian].join("|||")] = { pondok: r.pondok, kelas: r.kelas, bagian: r.bagian, siswa: [], manual: true };
+            const kelas = String(r.kelas), bagian = String(r.bagian).toUpperCase();
+            peta[kelas + "|||" + bagian] = { kelas, bagian, siswa: [], manual: true };
         });
         databasePendaftar.forEach(sw => {
-            const pondok = (sw.Pondok || "-").trim();
             const kelas = String(sw.Jilid || "-").trim();
             const bagian = String(sw.Kelompok || "-").trim().toUpperCase();
-            const key = [pondok, kelas, bagian].join("|||");
-            if (!peta[key]) peta[key] = { pondok, kelas, bagian, siswa: [] };
+            const key = kelas + "|||" + bagian;
+            if (!peta[key]) peta[key] = { kelas, bagian, siswa: [] };
             peta[key].siswa.push(sw);
         });
         return Object.values(peta).sort((a, b) =>
-            a.kelas.localeCompare(b.kelas) || nilaiBagian(a.bagian) - nilaiBagian(b.bagian) || a.pondok.localeCompare(b.pondok));
+            a.kelas.localeCompare(b.kelas, undefined, { numeric: true }) || nilaiBagian(a.bagian) - nilaiBagian(b.bagian));
     }
 
     // Wali Kelas & Mustahiq/Qoh per rombel (dipilih dari Data Guru), disimpan per kombinasi Pondok|Kelas|Bagian
     let rombelPengampu = {};
     try { rombelPengampu = JSON.parse(localStorage.getItem('rombel_pengampu_local') || "{}"); } catch (e) { rombelPengampu = {}; }
     function simpanRombelPengampu() { localStorage.setItem('rombel_pengampu_local', JSON.stringify(rombelPengampu)); }
-    function kunciRombel(r) { return [r.pondok, r.kelas, r.bagian].join("|||"); }
+    function kunciRombel(r) { return ["*", r.kelas, r.bagian].join("|||"); } // "*" = semua pondok
+    (function gabungPengampuLama() { // data lama per Pondok|Kelas|Bagian digabung menjadi satu per Kelas|Bagian
+        let ubah = false;
+        Object.keys(rombelPengampu).forEach(k => {
+            const p = k.split('|||'); if (p[0] === '*') return;
+            const baru = ['*', p[1], p[2]].join('|||'), lama = rombelPengampu[k] || {}, ada = rombelPengampu[baru] || { wali: '', mustahiq: '' };
+            rombelPengampu[baru] = { wali: ada.wali || lama.wali || '', mustahiq: ada.mustahiq || lama.mustahiq || '' };
+            delete rombelPengampu[k]; ubah = true;
+        });
+        if (ubah) simpanRombelPengampu();
+        const lihat = new Set(); const manualBaru = rombelManual.filter(r => { const k = r.kelas + '|' + r.bagian; if (lihat.has(k)) return false; lihat.add(k); return true; });
+        if (manualBaru.length !== rombelManual.length) { rombelManual = manualBaru; simpanRombelManual(); }
+    })();
     function pengampuRombel(r) { return rombelPengampu[kunciRombel(r)] || { wali: "", mustahiq: "" }; }
 
     function isiPilihanGuruRombel(idSelect, nilai) {
@@ -12645,7 +12713,7 @@
         if (!r) return;
         const pg = pengampuRombel(r);
         document.getElementById('indexPengampuRombel').value = i;
-        document.getElementById('infoPengampuRombel').innerText = `Kelas ${r.kelas} - Bagian ${r.bagian} (${r.pondok})`;
+        document.getElementById('infoPengampuRombel').innerText = `Kelas ${r.kelas} - Bagian ${r.bagian}`;
         isiPilihanGuruRombel('atur_wali', pg.wali);
         isiPilihanGuruRombel('atur_mustahiq', pg.mustahiq);
         document.getElementById('modalOverlayPengampuRombel').style.display = 'flex';
@@ -12704,26 +12772,24 @@
 
     document.getElementById('formTambahRombel').addEventListener('submit', function(e) {
         e.preventDefault();
-        const pondok = document.getElementById('rombel_pondok').value;
         const kelas = document.getElementById('rombel_kelas').value;
         const bagian = document.getElementById('rombel_bagian').value;
-        if (!pondok) return tampilkanNotifikasi("⚠️ Pondok belum dipilih! Tambahkan dulu di Pengaturan.", "var(--warning-color)");
-        const sudahAda = kumpulkanRombel().some(r => r.pondok === pondok && r.kelas === kelas && r.bagian === bagian);
-        if (sudahAda) return tampilkanNotifikasi(`⚠️ Rombel Kelas ${kelas} Bagian ${bagian} (${pondok}) sudah ada!`, "var(--warning-color)");
-        rombelManual.push({ pondok, kelas, bagian });
+        const sudahAda = kumpulkanRombel().some(r => r.kelas === kelas && r.bagian === bagian);
+        if (sudahAda) return tampilkanNotifikasi(`⚠️ Rombel Kelas ${kelas} Bagian ${bagian} sudah ada!`, "var(--warning-color)");
+        rombelManual.push({ kelas, bagian });
         simpanRombelManual();
         const wali = document.getElementById('rombel_wali').value, mustahiq = document.getElementById('rombel_mustahiq').value;
-        if (wali || mustahiq) { rombelPengampu[kunciRombel({ pondok, kelas, bagian })] = { wali, mustahiq }; simpanRombelPengampu(); }
+        if (wali || mustahiq) { rombelPengampu[kunciRombel({ kelas, bagian })] = { wali, mustahiq }; simpanRombelPengampu(); }
         tutupModalTambahRombel();
         tampilkanRombel();
-        tampilkanNotifikasi(`✓ Rombel Kelas ${kelas} Bagian ${bagian} (${pondok}) ditambahkan.`);
+        tampilkanNotifikasi(`✓ Rombel Kelas ${kelas} Bagian ${bagian} ditambahkan.`);
     });
 
     function hapusRombelManual(i) {
         const r = daftarRombelTampil[i];
         if (!r) return;
-        showConfirm(`Hapus rombel Kelas ${r.kelas} Bagian ${r.bagian} (${r.pondok})?`, () => {
-            rombelManual = rombelManual.filter(m => !(m.pondok === r.pondok && m.kelas === r.kelas && m.bagian === r.bagian));
+        showConfirm(`Hapus rombel Kelas ${r.kelas} Bagian ${r.bagian}?`, () => {
+            rombelManual = rombelManual.filter(m => !(String(m.kelas) === r.kelas && String(m.bagian).toUpperCase() === r.bagian));
             simpanRombelManual();
             delete rombelPengampu[kunciRombel(r)]; simpanRombelPengampu();
             tampilkanRombel();
@@ -12735,7 +12801,7 @@
         const r = daftarRombelTampil[i];
         if (!r) return;
         const pg = pengampuRombel(r);
-        document.getElementById('judulModalRombel').innerText = `Kelas ${r.kelas} - Bagian ${r.bagian} (${r.pondok})`;
+        document.getElementById('judulModalRombel').innerText = `Kelas ${r.kelas} - Bagian ${r.bagian}`;
         document.getElementById('guruModalRombel').innerText = `Tahun Ajaran ${tahunAjaran || "-"} | Wali Kelas: ${pg.wali || "-"} | Mustahiq/Qoh: ${pg.mustahiq || "-"} | ${r.siswa.length} siswa`;
         const urut = [...r.siswa].sort((a, b) => (a["Nama Lengkap"]||"").localeCompare(b["Nama Lengkap"]||""));
         document.getElementById('tableBodyModalRombel').innerHTML = urut.map((sw, n) =>
@@ -13498,7 +13564,7 @@
         userLogin = null; sandiTampil.clear(); terapkanHakAkses(); document.getElementById('lg_username').value = "";
         pindahHalaman('dashboardPage', 'tabDashboard'); tampilkanProfil(); tampilkanLogin();
     }
-    migrasiAkses(); pasangPenjaga();
+    migrasiAkses(); pasangPenjaga(); pasangPenjagaSubmenu(); terapkanSubmenu();
     (function initLogin() {
         const sesi = bacaSesiLogin(), u = sesi && databaseUser.find(x => x.username === sesi.username && x.status === 'Aktif');
         if (u) masukSebagai(u, !!localStorage.getItem(KUNCI_SESI)); else tampilkanLogin();
