@@ -11998,7 +11998,7 @@
             sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bagian, m].join('|')] || {},
             akhir: nilaiUjianData[prefix + m] || {}, kd: nilaiKompData[prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bagian, m) });
         if (!mapel.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
-        const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+        const fmt = n => akhirMode ? n.toFixed(2) : (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); // nilai akhir selalu 2 angka di belakang koma
         const hitung = siswa.map(sw => {
             const nil = mapel.map(m => {
                 if (akhirMode) { const d = dasarAkhir[m], a = nilaiAkhirKomp(d.sts[sw.NIS], d.akhir[sw.NIS], d.kd[sw.NIS], nilaiKeaktifan(d.aktif, sw.NIS)); return a === null ? null : Math.round(a * 100) / 100; }
