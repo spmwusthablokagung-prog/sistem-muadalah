@@ -11986,12 +11986,24 @@
         const siswa = siswaTahunKelas(tahun, kelas, bagian);
         if (!siswa.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
         const prefix = [tahun, jenis, kelas, bagian].join('|') + '|';
+        // SAS/SAT: nilai per mapel = Nilai Akhir (gabungan STS, SAS/SAT, Tugas, Praktek, Sikap, Keaktifan) dari menu Input Nilai Siswa
+        const akhirMode = jenis === 'SAS' || jenis === 'SAT', semester = jenis === 'SAT' ? 'Genap' : 'Ganjil';
+        const prefKomp = [tahun, kelas, bagian].join('|') + '|', sufKomp = semester === 'Genap' ? '|Genap' : '';
         const mapelNilai = Object.keys(nilaiUjianData).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length));
+        if (akhirMode) Object.keys(nilaiKompData).filter(k => k.startsWith(prefKomp) && (semester === 'Genap' ? k.endsWith('|Genap') : !k.endsWith('|Genap')))
+            .forEach(k => mapelNilai.push(k.slice(prefKomp.length, k.length - sufKomp.length)));
         const mapel = [...new Set([...databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama), ...mapelNilai])].sort();
+        const dasarAkhir = {};
+        if (akhirMode) mapel.forEach(m => dasarAkhir[m] = {
+            sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bagian, m].join('|')] || {},
+            akhir: nilaiUjianData[prefix + m] || {}, kd: nilaiKompData[prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bagian, m) });
         if (!mapel.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
         const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
         const hitung = siswa.map(sw => {
-            const nil = mapel.map(m => { const x = (nilaiUjianData[prefix + m] || {})[sw.NIS]; return x === undefined ? null : x; });
+            const nil = mapel.map(m => {
+                if (akhirMode) { const d = dasarAkhir[m], a = nilaiAkhirKomp(d.sts[sw.NIS], d.akhir[sw.NIS], d.kd[sw.NIS], nilaiKeaktifan(d.aktif, sw.NIS)); return a === null ? null : Math.round(a * 100) / 100; }
+                const x = (nilaiUjianData[prefix + m] || {})[sw.NIS]; return x === undefined ? null : x;
+            });
             const isi = nil.filter(x => x !== null);
             const jumlah = isi.reduce((a, b) => a + b, 0);
             return { sw, nil, jumlah, rata: isi.length ? jumlah / isi.length : null, n: isi.length };
@@ -12012,7 +12024,7 @@
                 <td style="text-align:center; font-weight:700;">${r.rata !== null ? r.rata.toFixed(2) : '-'}</td>
                 <td style="text-align:center;">${r.rank ? `<span style="display:inline-block; min-width:30px; padding:3px 10px; border-radius:20px; font-weight:700; ${medali ? `background:${medali}; color:#fff;` : 'background:#eef2ff; color:var(--primary-color);'}">${r.rank}</span>` : '<span style="color:#cbd5e1;">-</span>'}</td></tr>`;
         }).join("") : `<tr><td colspan="${mapel.length + 6}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
-        counter.innerText = `Total: ${siswa.length} Siswa | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa`;
+        counter.innerText = `Total: ${siswa.length} Siswa | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '');
     }
 
     function bukaHalamanNilaiUjian() {
