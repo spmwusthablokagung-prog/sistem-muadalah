@@ -2129,7 +2129,7 @@
                             <tr>
                                 <th style="width: 50px;">No</th>
                                 <th>Hari</th>
-                                <th>Jam</th>
+                                <th style="text-align: center;">Jam</th>
                                 <th>Kelas</th>
                                 <th>Mata Pelajaran</th>
                                 <th style="text-align: center;">Jam / Minggu</th>
@@ -3271,6 +3271,7 @@
                         </div>
                     </div>
                     <div class="action-group">
+                        <button type="button" class="btn-cancel" style="display:inline-flex; align-items:center; gap:6px;" onclick="bukaKosongkanKomp()" title="Kosongkan nilai yang diisi manual (Tugas Harian, Praktek, Sikap)"><i class="fa-solid fa-eraser"></i><span class="btn-text"> Kosongkan Nilai</span></button>
                         <button type="button" class="btn-submit" onclick="bukaKatrolKomp()" title="Naikkan nilai siswa sekaligus (tambah poin, nilai minimum, atau skala)"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="btn-text"> Katrol Nilai</span></button>
                         <button type="button" class="btn-download" onclick="templateNilaiKomp()" title="Unduh daftar siswa kosong untuk diisi"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-text"> Template</span></button>
                         <button type="button" class="btn-download" onclick="exportNilaiKomp()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
@@ -4499,11 +4500,8 @@
                     <input type="text" id="mapel_kode" class="uppercase-input" required placeholder="Cth: FQH" oninput="convertToUpperCase(this)">
                 </div>
                 <div class="form-group">
-                    <label for="mapel_kelas">Kelas</label>
-                    <select id="mapel_kelas" required>
-                        <option value="SEMUA">SEMUA KELAS</option>
-                        <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-                    </select>
+                    <label for="mapel_kelas">Kelas <small style="font-weight:400; color:var(--text-muted);">(boleh pilih lebih dari satu)</small></label>
+                    <div class="cek-dd" id="mapel_kelas" data-opsi="SEMUA|7|8|9"><button type="button" class="cek-dd-btn" onclick="cekBuka('mapel_kelas')"><span class="cek-dd-teks">Pilih...</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                 </div>
             </div>
             <div class="form-group">
@@ -4582,6 +4580,39 @@
 </div>
 
 <!-- MODAL URUTAN MAPEL RAPORT -->
+<div id="modalOverlayGagalImport" class="modal-overlay">
+    <div class="modal-box" style="max-width: 860px; text-align: left;">
+        <h3 style="color: var(--danger-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-triangle-exclamation"></i> Baris yang Tidak Bisa Diimport</h3>
+        <div id="gagalImportRingkas" style="font-size:14px; margin-bottom:10px;"></div>
+        <div class="table-wrapper" style="max-height:55vh; overflow:auto;">
+            <table style="min-width:720px;">
+                <thead><tr><th style="width:70px; text-align:center;">Baris Excel</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th>Guru</th><th>Alasan Tidak Bisa Diinput</th></tr></thead>
+                <tbody id="gagalImportBody"></tbody>
+            </table>
+        </div>
+        <div class="btn-group" style="margin-top: 16px;">
+            <button type="button" class="btn-cancel" style="display: block;" onclick="document.getElementById('modalOverlayGagalImport').style.display='none'">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalOverlayKosongkanKomp" class="modal-overlay">
+    <div class="modal-box" style="max-width: 460px; text-align: left;">
+        <h3 style="color: var(--danger-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-eraser"></i> Kosongkan Nilai</h3>
+        <div id="kzInfo" style="color: var(--text-muted); font-size:13px; margin-bottom:12px;"></div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:10px; font-weight:600; cursor:pointer;"><input type="checkbox" id="kzTh" checked onchange="kosongkanKompHitung()"> Tugas Harian <span id="kzNTh" style="color:var(--text-muted); font-weight:500;"></span></label>
+            <label style="display:flex; align-items:center; gap:10px; font-weight:600; cursor:pointer;"><input type="checkbox" id="kzPr" checked onchange="kosongkanKompHitung()"> Praktek <span id="kzNPr" style="color:var(--text-muted); font-weight:500;"></span></label>
+            <label style="display:flex; align-items:center; gap:10px; font-weight:600; cursor:pointer;"><input type="checkbox" id="kzSk" checked onchange="kosongkanKompHitung()"> Sikap <span id="kzNSk" style="color:var(--text-muted); font-weight:500;"></span></label>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">Hanya komponen yang diisi manual. STS/SAS (menu Input Nilai Ujian) dan Keaktifan (dari absen guru) tidak ikut terhapus. Bila ketiganya dipilih, poin katrol nilai akhir juga dihapus.</div>
+        <div class="btn-group" style="margin-top: 16px;">
+            <button type="button" class="btn-submit" style="background: var(--danger-color);" onclick="kosongkanKompTerapkan()"><i class="fa-solid fa-trash"></i> Kosongkan</button>
+            <button type="button" class="btn-cancel" style="display: inline-flex;" onclick="document.getElementById('modalOverlayKosongkanKomp').style.display='none'">Batal</button>
+        </div>
+    </div>
+</div>
+
 <div id="modalOverlayKatrol" class="modal-overlay">
     <div class="modal-box" style="max-width: 680px; text-align: left;">
         <h3 style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-wand-magic-sparkles"></i> Katrol Nilai</h3>
@@ -8560,8 +8591,7 @@
         const fk = document.getElementById('filterMapelKelas').value;
         const tb = document.getElementById('tableBodyMapel');
         const daftar = databaseMapel.map((m, idx) => ({ m, idx }))
-            .filter(({ m }) => (!fk || m.kelas === fk) && (!kw || m.kode.toLowerCase().includes(kw) || m.nama.toLowerCase().includes(kw)))
-            .sort((a, b) => a.m.kelas.localeCompare(b.m.kelas) || a.m.nama.localeCompare(b.m.nama));
+            .filter(({ m }) => (!fk || m.kelas === fk) && (!kw || m.kode.toLowerCase().includes(kw) || m.nama.toLowerCase().includes(kw)));   // urutan = urutan input (tidak berpindah saat diedit)
         document.getElementById('mapelCounter').innerText = `Total: ${daftar.length} Mata Pelajaran`;
         if (!daftar.length) {
             tb.innerHTML = `<tr><td colspan="5" class="no-data">${databaseMapel.length ? "Mata pelajaran tidak ditemukan." : "Belum ada mata pelajaran. Klik Tambah Mapel."}</td></tr>`;
@@ -8614,18 +8644,18 @@
         const jamUrut = databaseJam.slice().sort((a, b) => (a.mulai || "").localeCompare(b.mulai || ""));
         const namaJam = jamUrut.map(j => j.nama);
         data.forEach(j => { if (!namaJam.includes(j.jam)) namaJam.push(j.jam); }); // jam yang waktunya sudah dihapus
-        document.getElementById('headGridJadwal').innerHTML = `<tr><th style="width:150px;">Jam</th>${hariGrid.map(h => `<th style="text-align:center;">${h}</th>`).join("")}</tr>`;
+        document.getElementById('headGridJadwal').innerHTML = `<tr><th style="width:150px; text-align:center;">Jam</th>${hariGrid.map(h => `<th style="text-align:center;">${h}</th>`).join("")}</tr>`;
         const tb = document.getElementById('bodyGridJadwal');
         if (!namaJam.length) { tb.innerHTML = `<tr><td colspan="${hariGrid.length + 1}" class="no-data">Belum ada Data Jam Mengajar.</td></tr>`; document.getElementById('counterGridJadwal').innerText = ""; return; }
         let terisi = 0, kosong = 0;
         tb.innerHTML = namaJam.map(nj => {
             const jm = databaseJam.find(x => x.nama === nj);
-            const sel0 = `<td style="background:#f8fafc;"><strong>${nj}</strong><br><span style="color:var(--text-muted); font-size:12px;">${jm ? `${jm.mulai} - ${jm.selesai}` : '(waktu dihapus)'}</span></td>`;
+            const sel0 = `<td style="background:#f8fafc; text-align:center;"><strong>${nj}</strong><br><span style="color:var(--text-muted); font-size:12px;">${jm ? `${jm.mulai} - ${jm.selesai}` : '(waktu dihapus)'}</span></td>`;
             const sel1 = hariGrid.map(h => {
                 const isi = data.filter(j => j.hari === h && j.jam === nj).sort((a, b) => a.kelas.localeCompare(b.kelas) || a.bagian.localeCompare(b.bagian));
                 if (!isi.length) { kosong++; return `<td style="background:#fecaca; border:1px solid #fca5a5; height:64px;"></td>`; }
                 terisi++;
-                return `<td style="vertical-align:top; background:#f0fdf4; border:1px solid #bbf7d0;">${isi.map(j => `<div style="padding:6px 8px; margin-bottom:4px; background:#dcfce7; border-left:3px solid #16a34a; border-radius:6px; font-size:13px; line-height:1.35;">${satuKelas ? '' : `<span style="font-weight:700; color:#166534;">${j.kelas}${j.bagian}</span> · `}<strong>${j.mapel}</strong>${j.guru ? `<br><span style="color:var(--text-muted); font-size:12px;">${j.guru}</span>` : ''}</div>`).join("")}</td>`;
+                return `<td style="vertical-align:top; background:#f0fdf4; border:1px solid #bbf7d0;">${isi.map(j => `<div style="padding:6px 8px; margin-bottom:4px; background:#dcfce7; border-left:3px solid #16a34a; border-radius:6px; font-size:13px; line-height:1.35;">${satuKelas ? '' : `<span style="font-weight:700; color:#166534;">${j.kelas}${j.bagian}</span> · `}<strong title="${escAa(j.mapel)}">${escAa(kodeMapelJadwal(j))}</strong>${j.guru ? `<br><span style="color:var(--text-muted); font-size:12px;">${j.guru}</span>` : ''}</div>`).join("")}</td>`;
             }).join("");
             return `<tr>${sel0}${sel1}</tr>`;
         }).join("");
@@ -8643,6 +8673,8 @@
         return j ? `${j.nama} <span style="color:var(--text-muted);">(${j.mulai}-${j.selesai})</span>` : `${nama} <span style="color:var(--text-muted);">(waktu dihapus)</span>`;
     }
 
+    // Tabel jadwal menampilkan KODE mapel (lebih ringkas); jika kode tidak ditemukan, tampil nama mapel
+    const kodeMapelJadwal = j => { const m = databaseMapel.find(x => x.nama === j.mapel && x.kelas === j.kelas) || databaseMapel.find(x => x.nama === j.mapel && x.kelas === 'SEMUA') || databaseMapel.find(x => x.nama === j.mapel); return (m && m.kode) || j.mapel; };
     function tampilkanJadwal() {
         isiPilihanHariJadwal();
         const fk = document.getElementById('filterJadwalKelas').value;
@@ -8660,22 +8692,24 @@
             return;
         }
         tb.innerHTML = daftar.map(({ j, idx }, n) => `<tr>
-            <td><b>${n+1}</b></td><td>${j.hari}</td><td>${labelJamJadwal(j.jam)}</td><td><strong>${j.kelas}${j.bagian}</strong></td>
-            <td><strong>${j.mapel}</strong></td><td style="text-align:center;"><b>${jamPerMingguJadwal(j)}</b></td><td>${j.guru || "-"}</td>
+            <td><b>${n+1}</b></td><td>${j.hari}</td><td style="text-align:center;">${labelJamJadwal(j.jam)}</td><td><strong>${j.kelas}${j.bagian}</strong></td>
+            <td><strong title="${escAa(j.mapel)}">${escAa(kodeMapelJadwal(j))}</strong></td><td style="text-align:center;"><b>${jamPerMingguJadwal(j)}</b></td><td>${j.guru || "-"}</td>
             <td style="text-align:center;">
                 <button class="btn-action btn-edit" onclick="editJadwal(${idx})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="duplikatJadwal(${idx})" title="Duplikat (jam dikosongkan)"><i class="fa-solid fa-copy"></i></button>
                 <button class="btn-action btn-delete" onclick="hapusJadwal(${idx})" title="Hapus"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>`).join("");
     }
 
-    function isiPilihanJamJadwal(nilai) {
+    function isiPilihanJamJadwal(nilai, kosong) {
         const urut = [...databaseJam].sort((a, b) => a.mulai.localeCompare(b.mulai));
         const sel = document.getElementById('jadwal_jam');
         sel.innerHTML = urut.length
-            ? urut.map(j => `<option value="${j.nama}">${j.nama} (${j.mulai}-${j.selesai})</option>`).join("")
+            ? (kosong ? '<option value="">- Pilih Jam -</option>' : '') + urut.map(j => `<option value="${j.nama}">${j.nama} (${j.mulai}-${j.selesai})</option>`).join("")
             : '<option value="">Belum ada Data Jam Mengajar</option>';
         if (nilai && urut.some(j => j.nama === nilai)) sel.value = nilai;
+        else if (kosong) sel.value = "";
     }
 
     function isiPilihanMapelJadwal(nilai) {
@@ -8728,6 +8762,23 @@
         document.getElementById('modalOverlayJadwal').style.display = 'flex';
     }
 
+    // Duplikat: form Tambah terisi dari jadwal asal, tetapi JAM dikosongkan agar tidak bentrok dengan jadwal yang diduplikat
+    function duplikatJadwal(idx) {
+        peringatanJadwal("");
+        const j = databaseJadwal[idx];
+        document.getElementById('editIndexJadwal').value = "";
+        document.getElementById('judulModalJadwal').innerHTML = '<i class="fa-solid fa-copy"></i> Duplikat Jadwal Pelajaran';
+        isiPilihanHariJadwal();
+        document.getElementById('jadwal_hari').value = j.hari;
+        isiPilihanJamJadwal("", true);
+        document.getElementById('jadwal_kelas').value = j.kelas;
+        document.getElementById('jadwal_bagian').value = j.bagian;
+        isiPilihanMapelJadwal(j.mapel);
+        isiPilihanGuruJadwal(j.guru || "");
+        document.getElementById('modalOverlayJadwal').style.display = 'flex';
+        document.getElementById('jadwal_jam').focus();
+    }
+
     function editJadwal(idx) {
         peringatanJadwal("");
         const j = databaseJadwal[idx];
@@ -8762,6 +8813,13 @@
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Template");
         XLSX.writeFile(wb, "Template_Import_Jadwal_Pelajaran.xlsx");
     }
+    // Daftar baris Excel yang gagal diimport beserta alasannya
+    function tampilkanGagalImportJadwal(gagal, berhasil) {
+        const ambil = (r, ...nama) => { for (const k of Object.keys(r)) { if (nama.includes(k.trim().toLowerCase())) return String(r[k]).trim(); } return ""; };
+        document.getElementById('gagalImportRingkas').innerHTML = `<b>${berhasil}</b> baris berhasil diimport, <b style="color:#dc2626;">${gagal.length}</b> baris tidak bisa diimport:`;
+        document.getElementById('gagalImportBody').innerHTML = gagal.map(g => `<tr><td style="text-align:center;"><b>${g.no}</b></td><td>${escAa(ambil(g.r, 'hari'))}</td><td>${escAa(ambil(g.r, 'jam'))}</td><td>${escAa(ambil(g.r, 'kelas'))}${escAa(ambil(g.r, 'bagian'))}</td><td>${escAa(ambil(g.r, 'mata pelajaran', 'mapel'))}</td><td>${escAa(ambil(g.r, 'guru'))}</td><td style="color:#b91c1c; font-weight:600;">${escAa(g.alasan)}</td></tr>`).join("");
+        document.getElementById('modalOverlayGagalImport').style.display = 'flex';
+    }
     function prosesUploadExcelJadwal(input) {
         const file = input.files[0]; if (!file) return;
         const reader = new FileReader();
@@ -8779,21 +8837,21 @@
                     const mapelIn = ambil(r, 'mata pelajaran', 'mapel').toUpperCase();
                     const guruIn = ambil(r, 'guru').toUpperCase();
                     if (!ambil(r, 'hari') && !jamIn && !mapelIn) return; // baris kosong
-                    if (!hari) return gagal.push(`baris ${no}: hari tidak valid`);
-                    if (!jamObj) return gagal.push(`baris ${no}: jam "${ambil(r, 'jam')}" tidak ada di Data Jam Mengajar`);
-                    if (!kelas || !bagian) return gagal.push(`baris ${no}: kelas/bagian kosong`);
-                    if (!databaseMapel.some(m => m.nama === mapelIn && (m.kelas === kelas || m.kelas === "SEMUA"))) return gagal.push(`baris ${no}: mapel "${mapelIn}" belum ada untuk kelas ${kelas}`);
+                    if (!hari) return gagal.push({ no, r, alasan: `Hari "${ambil(r, 'hari')}" tidak valid (pakai: ${daftarHariJadwal.join(', ')})` });
+                    if (!jamObj) return gagal.push({ no, r, alasan: `jam "${ambil(r, 'jam')}" tidak ada di Data Jam Mengajar` });
+                    if (!kelas || !bagian) return gagal.push({ no, r, alasan: `kelas/bagian kosong` });
+                    if (!databaseMapel.some(m => m.nama === mapelIn && (m.kelas === kelas || m.kelas === "SEMUA"))) return gagal.push({ no, r, alasan: `mapel "${mapelIn}" belum ada untuk kelas ${kelas}` });
                     let guru = "";
-                    if (guruIn) { const g = databaseGuru.find(x => x.nama.toUpperCase() === guruIn); if (!g) return gagal.push(`baris ${no}: guru "${guruIn}" tidak ada di Data Asatidz`); guru = g.nama; }
+                    if (guruIn) { const g = databaseGuru.find(x => x.nama.toUpperCase() === guruIn); if (!g) return gagal.push({ no, r, alasan: `guru "${guruIn}" tidak ada di Data Asatidz` }); guru = g.nama; }
                     const data = { hari, jam: jamObj.nama, kelas, bagian, mapel: mapelIn, guru };
                     const i = hasil.findIndex(j => j.hari === hari && j.jam === data.jam && j.kelas === kelas && j.bagian === bagian);
-                    if (guru) { const bentrok = hasil.find((j, x) => x !== i && j.hari === hari && j.jam === data.jam && j.guru === guru); if (bentrok) return gagal.push(`baris ${no}: ${guru} sudah mengajar di kelas ${bentrok.kelas}${bentrok.bagian} pada waktu yang sama`); }
+                    if (guru) { const bentrok = hasil.find((j, x) => x !== i && j.hari === hari && j.jam === data.jam && j.guru === guru); if (bentrok) return gagal.push({ no, r, alasan: `Bentrok: ${guru} sudah mengajar di kelas ${bentrok.kelas}${bentrok.bagian} pada hari ${hari}, ${data.jam}` }); }
                     if (i === -1) { hasil.push(data); baru++; } else { hasil[i] = data; ubah++; }
                 });
                 if (baru || ubah) { databaseJadwal = hasil; simpanJadwal(); tampilkanJadwal(); }
-                const info = gagal.length ? ` ${gagal.length} baris dilewati — ${gagal.slice(0, 3).join("; ")}${gagal.length > 3 ? "; dst." : ""}` : "";
-                if (!baru && !ubah) tampilkanNotifikasi("⚠️ Tidak ada jadwal yang diimport." + info, "var(--warning-color)");
-                else tampilkanNotifikasi(`✓ Import selesai: ${baru} baru, ${ubah} diperbarui.` + info, gagal.length ? "var(--warning-color)" : undefined);
+                if (!baru && !ubah) tampilkanNotifikasi(`⚠️ Tidak ada jadwal yang diimport${gagal.length ? ` (${gagal.length} baris gagal)` : ''}.`, "var(--warning-color)");
+                else tampilkanNotifikasi(`✓ Import selesai: ${baru} baru, ${ubah} diperbarui.${gagal.length ? ` ${gagal.length} baris gagal diimport.` : ''}`, gagal.length ? "var(--warning-color)" : undefined);
+                if (gagal.length) tampilkanGagalImportJadwal(gagal, baru + ubah);
             } catch (err) { tampilkanNotifikasi("⚠️ File Excel tidak dapat dibaca.", "var(--warning-color)"); }
             input.value = "";
         };
@@ -8853,6 +8911,7 @@
         document.getElementById('editIndexMapel').value = "";
         document.getElementById('judulModalMapel').innerHTML = '<i class="fa-solid fa-book-open"></i> Tambah Mata Pelajaran';
         document.getElementById('formMapel').reset();
+        cekSet('mapel_kelas', '');
         isiPilihanGuruMapel("");
         document.getElementById('modalOverlayMapel').style.display = 'flex';
         document.getElementById('mapel_kode').focus();
@@ -8864,7 +8923,7 @@
         document.getElementById('judulModalMapel').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Mata Pelajaran';
         document.getElementById('mapel_kode').value = m.kode;
         document.getElementById('mapel_nama').value = m.nama;
-        document.getElementById('mapel_kelas').value = m.kelas;
+        cekSet('mapel_kelas', m.kelas);
         isiPilihanGuruMapel(m.guru || "");
         document.getElementById('modalOverlayMapel').style.display = 'flex';
     }
@@ -8925,21 +8984,23 @@
         e.preventDefault();
         const kode = document.getElementById('mapel_kode').value.trim().toUpperCase();
         const nama = document.getElementById('mapel_nama').value.trim().toUpperCase();
-        const kelas = document.getElementById('mapel_kelas').value;
+        let daftarKelas = cekAmbil('mapel_kelas').split(',').map(x => x.trim()).filter(Boolean);
+        if (daftarKelas.includes('SEMUA')) daftarKelas = ['SEMUA'];   // SEMUA = berlaku untuk seluruh kelas, satu data saja
         const jamLama = document.getElementById('editIndexMapel').value !== "" && databaseMapel[parseInt(document.getElementById('editIndexMapel').value)] ? (databaseMapel[parseInt(document.getElementById('editIndexMapel').value)].jam || "") : "";
         const guru = document.getElementById('mapel_guru').value;
         const editIdx = document.getElementById('editIndexMapel').value;
         if (!kode || !nama) return tampilkanNotifikasi("⚠️ Kode dan Nama Mata Pelajaran wajib diisi!", "var(--warning-color)");
-        const dobel = databaseMapel.some((m, i) => m.kode === kode && m.kelas === kelas && String(i) !== String(editIdx));
-        if (dobel) return tampilkanNotifikasi(`⚠️ Kode ${kode} untuk ${labelKelasMapel(kelas)} sudah ada!`, "var(--warning-color)");
-        const data = { kode, nama, kelas, jam: jamLama, guru };
-        if (editIdx === "") {
-            databaseMapel.push(data);
-            tampilkanNotifikasi(`✓ Mapel ${nama} ditambahkan.`);
-        } else {
-            databaseMapel[parseInt(editIdx)] = data;
-            tampilkanNotifikasi(`✓ Mapel ${nama} diperbarui.`, "var(--warning-color)");
-        }
+        if (!daftarKelas.length) return tampilkanNotifikasi("⚠️ Pilih minimal satu kelas!", "var(--warning-color)");
+        // satu data mapel per kelas: jika dipilih beberapa kelas, dibuat satu data untuk tiap kelas
+        const lama = editIdx === "" ? null : databaseMapel[parseInt(editIdx)];
+        const tujuan = lama && daftarKelas.includes(lama.kelas) ? [lama.kelas, ...daftarKelas.filter(k => k !== lama.kelas)] : daftarKelas;
+        const dobel = tujuan.find((k, n) => databaseMapel.some((m, i) => m.kode === kode && m.kelas === k && String(i) !== String(editIdx)) );
+        if (dobel) return tampilkanNotifikasi(`⚠️ Kode ${kode} untuk ${labelKelasMapel(dobel)} sudah ada!`, "var(--warning-color)");
+        tujuan.forEach((k, n) => {
+            const data = { kode, nama, kelas: k, jam: jamLama, guru };
+            if (editIdx !== "" && n === 0) databaseMapel[parseInt(editIdx)] = data; else databaseMapel.push(data);
+        });
+        tampilkanNotifikasi(editIdx === "" ? `✓ Mapel ${nama} ditambahkan${tujuan.length > 1 ? ' untuk ' + tujuan.length + ' kelas' : ''}.` : `✓ Mapel ${nama} diperbarui${tujuan.length > 1 ? ' (+' + (tujuan.length - 1) + ' kelas baru)' : ''}.`, editIdx === "" ? undefined : "var(--warning-color)");
         simpanMapel();
         tutupModalMapel();
         tampilkanMapel();
@@ -11798,14 +11859,16 @@
         const sw = siswaDariNis(document.getElementById('ihNis').value);
         const kelas = sw ? (sw["Jilid"] || "").trim() : "";
         const tingkat = sw ? (sw["Sekolah Kurikulum"] || "").trim().toUpperCase() : "";
-        const cocok = databaseHafalan.filter(h => (!kelas || !h.kelas || h.kelas === 'SEMUA' || h.kelas === kelas)
-            && (!tingkat || !h.tingkat || h.tingkat === 'SEMUA' || h.tingkat === tingkat))
-            .sort((a, b) => a.kode.localeCompare(b.kode));
-        sel.innerHTML = cocok.length
-            ? '<option value="">- Pilih Hafalan -</option>' + cocok.map(h => `<option value="${h.kode}">${h.nama} (${h.ket})</option>`).join("")
-            : `<option value="">${databaseHafalan.length ? "Tidak ada hafalan untuk kelas/tingkat siswa ini" : "Belum ada Data Hafalan"}</option>`;
-        if (lama && cocok.some(h => h.kode === lama)) sel.value = lama;
+        // Hafalan kelas/tingkat siswa tampil dengan keterangan aslinya; hafalan kelas lain tetap tampil dengan keterangan "Sunnah"
+        const berlaku = h => (!kelas || !h.kelas || h.kelas === 'SEMUA' || h.kelas === kelas) && (!tingkat || !h.tingkat || h.tingkat === 'SEMUA' || h.tingkat === tingkat);
+        const urut = [...databaseHafalan.filter(berlaku).sort((a, b) => a.kode.localeCompare(b.kode)), ...databaseHafalan.filter(h => !berlaku(h)).sort((a, b) => a.kode.localeCompare(b.kode))];
+        sel.innerHTML = urut.length
+            ? '<option value="">- Pilih Hafalan -</option>' + urut.map(h => `<option value="${h.kode}">${h.nama} (${berlaku(h) ? h.ket : 'Sunnah'})</option>`).join("")
+            : '<option value="">Belum ada Data Hafalan</option>';
+        if (lama && urut.some(h => h.kode === lama)) sel.value = lama;
     }
+    // Keterangan efektif hafalan untuk seorang siswa: bila bukan hafalan kelas/tingkatnya maka "Sunnah"
+    const ketHafalanSiswa = (sw, h) => hafalanBerlakuUntuk(sw).some(x => x.kode === h.kode) ? h.ket : 'Sunnah';
 
     function cekNisInputHafalan() {
         const nis = document.getElementById('ihNis').value.trim();
@@ -11835,7 +11898,7 @@
         const tanggal = tanggalISOLokal();
         if (databaseInputHafalan.some(r => r.nis === sw.NIS && r.kode === kode && r.tanggal === tanggal))
             return peringatanInputHafalan(`<b>${sw["Nama Lengkap"]}</b> sudah tercatat setor <b>${h.nama}</b> hari ini.`);
-        databaseInputHafalan.push({ tanggal, nis: sw.NIS, nama: sw["Nama Lengkap"], kelas: (sw["Jilid"] || "").trim(), bagian: String(sw["Kelompok"] || ""), kode, hafalan: h.nama, ket: h.ket, penjaga });
+        databaseInputHafalan.push({ tanggal, nis: sw.NIS, nama: sw["Nama Lengkap"], kelas: (sw["Jilid"] || "").trim(), bagian: String(sw["Kelompok"] || ""), kode, hafalan: h.nama, ket: ketHafalanSiswa(sw, h), penjaga });
         simpanInputHafalanLokal();
         tampilkanNotifikasi(`✓ ${sw["Nama Lengkap"]}: ${h.nama} tercatat.`);
         // Hafalan & penjaga tetap terisi agar input siswa berikutnya cepat; NIS dikosongkan
@@ -12259,6 +12322,37 @@
                 <td style="text-align:center; font-weight:700;" class="nk-akhir">${akhir === null ? '<span style="color:#cbd5e1;">-</span>' : akhir.toFixed(2) + tandaKatrol(k)}</td></tr>`;
         }).join("") : `<tr><td colspan="10" class="no-data">Siswa tidak ditemukan.</td></tr>`;
         hitungNilaiKomp();
+    }
+    // ---- KOSONGKAN NILAI (Input Nilai Siswa): hanya komponen manual Tugas Harian / Praktek / Sikap, siswa aktif (tanpa mutasi) ----
+    const KZ = [['th', 'kzTh', 'kzNTh'], ['pr', 'kzPr', 'kzNPr'], ['sk', 'kzSk', 'kzNSk']];
+    function kosongkanKompHitung() {
+        const kunci = kunciNilaiKomp(), kd = (kunci && nilaiKompData[kunci]) || {}, nis = siswaNilaiKomp().map(g => g.NIS);
+        let total = 0;
+        KZ.forEach(([f, cb, lb]) => { const n = nis.filter(x => kd[x] && kd[x][f] !== undefined && kd[x][f] !== "").length; document.getElementById(lb).innerText = `(${n} nilai)`; if (document.getElementById(cb).checked) total += n; });
+        return { kunci, kd, nis, total };
+    }
+    function bukaKosongkanKomp() {
+        if (!kunciNilaiKomp()) return tampilkanNotifikasi("⚠️ Pilih Kelas, Bagian, dan Mata Pelajaran terlebih dahulu.", "var(--warning-color)");
+        const [tahun, kelas, bagian, mapel] = kunciNilaiKomp().split('|');
+        document.getElementById('kzInfo').innerText = `${mapel} - Kelas ${kelas}${bagian} - ${tahun} (Semester ${document.getElementById('nkSemester').value}). Pilih komponen yang ingin dikosongkan:`;
+        KZ.forEach(([, cb]) => document.getElementById(cb).checked = true);
+        kosongkanKompHitung();
+        document.getElementById('modalOverlayKosongkanKomp').style.display = 'flex';
+    }
+    function kosongkanKompTerapkan() {
+        const pilih = KZ.filter(([, cb]) => document.getElementById(cb).checked).map(([f]) => f);
+        if (!pilih.length) return tampilkanNotifikasi("⚠️ Pilih minimal satu komponen.", "var(--warning-color)");
+        const { kunci, kd, nis, total } = kosongkanKompHitung();
+        if (!total) return tampilkanNotifikasi("⚠️ Tidak ada nilai yang bisa dikosongkan.", "var(--warning-color)");
+        const nama = { th: 'Tugas Harian', pr: 'Praktek', sk: 'Sikap' };
+        showConfirm(`Kosongkan ${total} nilai (${pilih.map(f => nama[f]).join(', ')}) di kelas ini? Tindakan ini tidak bisa dikembalikan.`, () => {
+            const r = nilaiKompData[kunci] || {};
+            nis.forEach(n => { const k = r[n]; if (!k) return; pilih.forEach(f => delete k[f]); if (pilih.length === 3) delete k.kt; if (!Object.keys(k).length) delete r[n]; });
+            if (Object.keys(r).length) nilaiKompData[kunci] = r; else delete nilaiKompData[kunci];
+            simpanNilaiKompLokal(); tampilkanNilaiKomp();
+            document.getElementById('modalOverlayKosongkanKomp').style.display = 'none';
+            tampilkanNotifikasi(`🗑 ${total} nilai dikosongkan.`, "var(--warning-color)");
+        }, "var(--danger-color)");
     }
     // ---- KATROL NILAI AKHIR (Input Nilai Siswa): menaikkan NILAI AKHIR siswa; disimpan sebagai poin tambahan (k.kt) per siswa ----
     let katrolUndoData = null;
