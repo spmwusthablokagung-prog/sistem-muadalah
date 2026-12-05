@@ -731,7 +731,12 @@
         #tableBodyJadwalMengajar tr.jm-row, #tableBodyJadwalMengajar tr.jm-row:hover { background: transparent; }
         #tableBodyJadwalMengajar td { vertical-align: middle; background: #fff; }
         #tableBodyJadwalMengajar tr.jm-genap td { background: #fbfbfc; }
-        #tableBodyJadwalMengajar tr.jm-awal td { border-top: 2px solid #e2e8f0; }
+        #tableBodyJadwalMengajar tr.jm-judul td { background: #eef2ff; border-top: 2px solid #c7d2fe; padding: 10px 14px; font-size: 14px; }
+        #tableBodyJadwalMengajar tr.jm-judul:hover td { background: #eef2ff; }
+        #tableBodyJadwalMengajar tr.jm-judul-now td { background: #dbeafe; border-top-color: #93c5fd; }
+        #tableBodyJadwalMengajar .jm-judul-jam { font-weight: 700; color: var(--primary-color); margin-right: 12px; }
+        #tableBodyJadwalMengajar .jm-judul-waktu { color: #475569; font-weight: 600; margin-right: 12px; }
+        #tableBodyJadwalMengajar .jm-judul-jml { float: right; color: #64748b; font-size: 12px; font-weight: 600; }
         #tableBodyJadwalMengajar td { vertical-align: middle; }
         #tableBodyJadwalMengajar tr.jm-now td { background: #eff6ff; }
         #tableBodyJadwalMengajar tr.jm-hover td { background: #f1f5f9; }
@@ -3550,9 +3555,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 50px;">No</th>
-                                <th>Jam Ke</th>
-                                <th>Waktu</th>
-                                <th>Kelas</th>
+                                <th style="width: 90px;">Kelas</th>
                                 <th>Mata Pelajaran</th>
                                 <th>Guru Pengajar</th>
                                 <th style="width: 170px; text-align:center;">Aksi</th>
@@ -5148,6 +5151,10 @@
             <div class="form-group">
                 <label for="jadwal_guru">Guru Pengajar</label>
                 <select id="jadwal_guru"></select>
+            </div>
+            <div class="form-group">
+                <label for="jadwal_jamminggu">Jam / Minggu <small style="font-weight:400; color:var(--text-muted);">(opsional &mdash; kosongkan agar dihitung otomatis dari jumlah jadwal)</small></label>
+                <input type="number" id="jadwal_jamminggu" min="1" max="60" step="1" placeholder="Otomatis">
             </div>
             <div class="btn-group" style="margin-top: 25px;">
                 <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
@@ -8823,6 +8830,7 @@
         isiPilihanJamJadwal("");
         isiPilihanMapelJadwal("");
         isiPilihanGuruJadwal("");
+        document.getElementById('jadwal_jamminggu').value = "";
         document.getElementById('modalOverlayJadwal').style.display = 'flex';
     }
 
@@ -8839,6 +8847,7 @@
         document.getElementById('jadwal_bagian').value = j.bagian;
         isiPilihanMapelJadwal(j.mapel);
         isiPilihanGuruJadwal(j.guru || "");
+        document.getElementById('jadwal_jamminggu').value = jamMingguManual(j) || "";
         document.getElementById('modalOverlayJadwal').style.display = 'flex';
         document.querySelector('#jadwal_jam .cek-dd-btn').focus();
     }
@@ -8855,6 +8864,7 @@
         document.getElementById('jadwal_bagian').value = j.bagian;
         isiPilihanMapelJadwal(j.mapel);
         isiPilihanGuruJadwal(j.guru || "");
+        document.getElementById('jadwal_jamminggu').value = jamMingguManual(j) || "";
         document.getElementById('modalOverlayJadwal').style.display = 'flex';
     }
 
@@ -8910,7 +8920,7 @@
                     const data = { hari, jam: jamObj.nama, kelas, bagian, mapel: mapelIn, guru };
                     const i = hasil.findIndex(j => j.hari === hari && j.jam === data.jam && j.kelas === kelas && j.bagian === bagian);
                     if (guru) { const bentrok = hasil.find((j, x) => x !== i && j.hari === hari && j.jam === data.jam && j.guru === guru); if (bentrok) return gagal.push({ no, r, alasan: `Bentrok: ${guru} sudah mengajar di kelas ${bentrok.kelas}${bentrok.bagian} pada hari ${hari}, ${data.jam}` }); }
-                    if (i === -1) { hasil.push(data); baru++; } else { hasil[i] = data; ubah++; }
+                    if (i === -1) { hasil.push(data); baru++; } else { hasil[i] = { ...hasil[i], ...data }; ubah++; }
                 });
                 if (baru || ubah) { databaseJadwal = hasil; simpanJadwal(); tampilkanJadwal(); }
                 if (!baru && !ubah) tampilkanNotifikasi(`⚠️ Tidak ada jadwal yang diimport${gagal.length ? ` (${gagal.length} baris gagal)` : ''}.`, "var(--warning-color)");
@@ -8958,6 +8968,9 @@
             jams.filter(jam => jam !== utama).forEach(jam => databaseJadwal.push({ ...dasar, jam }));
         }
         tampilkanNotifikasi(jams.length > 1 ? `✓ Jadwal ${dasar.mapel} disimpan untuk ${jams.length} jam.` : (editIdx === "" ? `✓ Jadwal ${dasar.mapel} ditambahkan.` : `✓ Jadwal ${dasar.mapel} diperbarui.`), editIdx === "" || jams.length > 1 ? undefined : "var(--warning-color)");
+        // Jam / Minggu manual: berlaku untuk semua jadwal mapel ini di kelas tsb; kosong = otomatis
+        const jm = parseInt(document.getElementById('jadwal_jamminggu').value);
+        grupJadwal(dasar).forEach(x => { if (jm > 0) x.jamMinggu = jm; else delete x.jamMinggu; });
         simpanJadwal();
         tutupModalJadwal();
         tampilkanJadwal();
@@ -10981,7 +10994,7 @@
         const tb = document.getElementById('tableBodyJadwalMengajar');
         const counter = document.getElementById('jadwalMengajarCounter');
         if (!daftar.length) {
-            tb.innerHTML = `<tr><td colspan="7" class="no-data">${databaseJadwal.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran."}</td></tr>`;
+            tb.innerHTML = `<tr><td colspan="5" class="no-data">${databaseJadwal.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran."}</td></tr>`;
             counter.innerText = ""; return;
         }
         // Kelompokkan per jam (sel Jam & Waktu digabung)
@@ -10992,13 +11005,16 @@
         kelompok.forEach((g, gi) => {
             const jm = posisiJam(g.jam);
             const berlangsung = jamAktif && jm && jamAktif.nama === jm.nama;
+            // satu baris judul per jam (tanpa rowspan, sehingga susunan tabel tidak bisa bergeser), lalu baris-baris jadwal di bawahnya
+            html += `<tr class="jm-judul ${berlangsung ? 'jm-judul-now' : ''}"><td colspan="5"><span class="jm-judul-jam"><i class="fa-regular fa-clock"></i> ${escAa(g.jam)}</span>
+                <span class="jm-judul-waktu">${jm ? `${jm.mulai} - ${jm.selesai}` : 'waktu belum diatur'}</span>
+                ${berlangsung ? '<span class="badge-status badge-hadir" style="min-width:auto; font-size:11px;">Berlangsung</span>' : ''}
+                <span class="jm-judul-jml">${g.baris.length} kelas</span></td></tr>`;
             g.baris.forEach((j, i) => {
                 no++;
-                html += `<tr class="jm-row ${i === 0 ? 'jm-awal' : ''} ${gi % 2 ? 'jm-genap' : ''} ${berlangsung ? 'jm-now' : ''}" data-g="${gi}">
+                html += `<tr class="jm-row ${berlangsung ? 'jm-now' : ''}" data-g="${gi}">
                     <td><b>${no}</b></td>
-                    ${i === 0 ? `<td rowspan="${g.baris.length}"><strong>${g.jam}</strong>${berlangsung ? '<br><span class="badge-status badge-hadir" style="min-width:auto; font-size:11px;">Berlangsung</span>' : ''}</td>
-                    <td rowspan="${g.baris.length}" style="white-space:nowrap;">${jm ? `${jm.mulai} - ${jm.selesai}` : '<span style="color:var(--text-muted);">-</span>'}</td>` : ''}
-                    <td><strong>${j.kelas}${j.bagian}</strong></td><td>${j.mapel}</td><td>${j.guru || '-'}</td>
+                    <td><strong>${j.kelas}${j.bagian}</strong></td><td>${escAa(j.mapel)}</td><td>${escAa(j.guru || '-')}</td>
                     <td style="text-align:center;">${tombolAbsenJM(j)}</td>
                 </tr>`;
             });
@@ -14133,7 +14149,10 @@
     }
 
     // Jam / Minggu sebuah mapel di satu kelas = jumlah slot jadwalnya (menu Jadwal Pelajaran)
-    const jamPerMingguJadwal = j => databaseJadwal.filter(x => x.kelas === j.kelas && x.bagian === j.bagian && x.mapel === j.mapel).length;
+    // Bila diisi manual di form jadwal (berlaku untuk seluruh jadwal mapel itu di kelas tsb), dipakai nilai manual; jika tidak, jumlah slot jadwalnya
+    const grupJadwal = j => databaseJadwal.filter(x => x.kelas === j.kelas && x.bagian === j.bagian && x.mapel === j.mapel);
+    const jamMingguManual = j => { const m = grupJadwal(j).find(x => parseInt(x.jamMinggu) > 0); return m ? parseInt(m.jamMinggu) : 0; };
+    const jamPerMingguJadwal = j => jamMingguManual(j) || grupJadwal(j).length;
     // Total jam mengajar guru = jumlah slot jadwal yang diampu (Jadwal Pelajaran); jika belum ada jadwal, memakai data jam lama di Mata Pelajaran
     function totalJamGuru(nama) {
         const n = databaseJadwal.filter(j => j.guru && j.guru === nama).length;
