@@ -504,6 +504,14 @@
         .status-choice-kosongkan { background-color: #e5e7eb; color: #374151; }
 
         #tableBodyAbsenGuru .status-choice-btn { padding: 8px 14px; min-width: 42px; font-size: 14px; font-weight: 700; }
+        @media (max-width: 700px) {
+            #tableBodyAbsenGuru .status-choice-group { gap: 6px !important; }
+            #tableBodyAbsenGuru .status-choice-btn { padding: 7px 0; min-width: 36px; font-size: 13px; }
+            #tableBodyAbsenGuru .ag-ket-wrap { min-width: 130px; }
+            #tableBodyAbsenJM .status-choice-group { gap: 6px !important; }
+            #tableBodyAbsenJM .status-choice-btn { padding: 7px 0; min-width: 36px; font-size: 13px; }
+            #tableBodyAbsenJM .ag-ket-wrap { min-width: 130px; }
+        }
         .ag-ket-wrap { position: relative; display: flex; align-items: center; }
         .ag-ket-wrap i { position: absolute; left: 12px; color: var(--text-muted); font-size: 13px; pointer-events: none; }
         .ag-ket-wrap .ag-ket { width: 100%; padding: 10px 12px 10px 34px; border: 1.5px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 14px; font-family: inherit; transition: border-color .2s, box-shadow .2s, background .2s; }
@@ -723,6 +731,8 @@
         #tableBodyJadwalMengajar tr.jm-row, #tableBodyJadwalMengajar tr.jm-row:hover { background: transparent; }
         #tableBodyJadwalMengajar td { vertical-align: middle; background: #fff; }
         #tableBodyJadwalMengajar tr.jm-genap td { background: #fbfbfc; }
+        #tableBodyJadwalMengajar tr.jm-awal td { border-top: 2px solid #e2e8f0; }
+        #tableBodyJadwalMengajar td { vertical-align: middle; }
         #tableBodyJadwalMengajar tr.jm-now td { background: #eff6ff; }
         #tableBodyJadwalMengajar tr.jm-hover td { background: #f1f5f9; }
         #tableBodyJadwalMengajar tr.jm-now.jm-hover td { background: #dbeafe; }
@@ -3424,9 +3434,8 @@
                             <tr>
                                 <th style="width: 50px;">No</th>
                                 <th>NIS</th>
-                                <th>Nama Siswa</th>
-                                <th style="width: 290px; min-width: 290px;">Status</th>
-                                <th style="min-width: 240px;">Keterangan</th>
+                                <th>Nama Siswa &amp; Status</th>
+                                <th style="min-width: 150px;">Keterangan</th>
                             </tr>
                         </thead>
                         <tbody id="tableBodyAbsenGuru"></tbody>
@@ -4713,9 +4722,8 @@
                     <tr>
                         <th style="width: 50px;">No</th>
                         <th>NIS</th>
-                        <th>Nama Siswa</th>
-                        <th style="width: 330px; min-width: 330px;">Status</th>
-                        <th style="min-width: 200px;">Keterangan</th>
+                        <th>Nama Siswa &amp; Status</th>
+                        <th style="min-width: 150px;">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody id="tableBodyAbsenJM"></tbody>
@@ -5115,8 +5123,8 @@
                     <select id="jadwal_hari" required></select>
                 </div>
                 <div class="form-group">
-                    <label for="jadwal_jam">Jam</label>
-                    <select id="jadwal_jam" required></select>
+                    <label for="jadwal_jam">Jam <small style="font-weight:400; color:var(--text-muted);">(boleh lebih dari satu)</small></label>
+                    <div class="cek-dd" id="jadwal_jam"><button type="button" class="cek-dd-btn" onclick="cekBuka('jadwal_jam')"><span class="cek-dd-teks">Pilih...</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                 </div>
             </div>
             <div class="form-row">
@@ -8757,15 +8765,16 @@
         </tr>`).join("");
     }
 
-    function isiPilihanJamJadwal(nilai, kosong) {
-        const urut = [...databaseJam].sort((a, b) => a.mulai.localeCompare(b.mulai));
-        const sel = document.getElementById('jadwal_jam');
-        sel.innerHTML = urut.length
-            ? (kosong ? '<option value="">- Pilih Jam -</option>' : '') + urut.map(j => `<option value="${j.nama}">${j.nama} (${j.mulai}-${j.selesai})</option>`).join("")
-            : '<option value="">Belum ada Data Jam Mengajar</option>';
-        if (nilai && urut.some(j => j.nama === nilai)) sel.value = nilai;
-        else if (kosong) sel.value = "";
+    // Pilihan jam berupa dropdown centang: boleh memilih beberapa jam sekaligus (tiap jam menjadi satu baris jadwal)
+    function isiPilihanJamJadwal(nilai) {
+        const urut = [...databaseJam].sort((a, b) => a.mulai.localeCompare(b.mulai)), pilih = Array.isArray(nilai) ? nilai : (nilai ? [nilai] : []);
+        const el = document.getElementById('jadwal_jam');
+        el.querySelector('.cek-dd-list').innerHTML = urut.length
+            ? urut.map(j => `<label><input type="checkbox" value="${escAa(j.nama)}" ${pilih.includes(j.nama) ? 'checked' : ''} onchange="cekRingkas('jadwal_jam')"> ${escAa(j.nama)} <span style="color:var(--text-muted); font-size:12px;">(${j.mulai}-${j.selesai})</span></label>`).join("")
+            : '<div style="padding:8px; color:var(--text-muted);">Belum ada Data Jam Mengajar</div>';
+        el.classList.remove('buka'); cekRingkas('jadwal_jam');
     }
+    const jamJadwalDipilih = () => [...document.querySelectorAll('#jadwal_jam input:checked')].map(i => i.value);
 
     function isiPilihanMapelJadwal(nilai) {
         const kelas = document.getElementById('jadwal_kelas').value;
@@ -8825,13 +8834,13 @@
         document.getElementById('judulModalJadwal').innerHTML = '<i class="fa-solid fa-copy"></i> Duplikat Jadwal Pelajaran';
         isiPilihanHariJadwal();
         document.getElementById('jadwal_hari').value = j.hari;
-        isiPilihanJamJadwal("", true);
+        isiPilihanJamJadwal("");
         document.getElementById('jadwal_kelas').value = j.kelas;
         document.getElementById('jadwal_bagian').value = j.bagian;
         isiPilihanMapelJadwal(j.mapel);
         isiPilihanGuruJadwal(j.guru || "");
         document.getElementById('modalOverlayJadwal').style.display = 'flex';
-        document.getElementById('jadwal_jam').focus();
+        document.querySelector('#jadwal_jam .cek-dd-btn').focus();
     }
 
     function editJadwal(idx) {
@@ -8919,27 +8928,36 @@
 
     document.getElementById('formJadwal').addEventListener('submit', function(e) {
         e.preventDefault();
-        const data = {
+        const dasar = {
             hari: document.getElementById('jadwal_hari').value,
-            jam: document.getElementById('jadwal_jam').value,
             kelas: document.getElementById('jadwal_kelas').value,
             bagian: document.getElementById('jadwal_bagian').value,
             mapel: document.getElementById('jadwal_mapel').value,
             guru: document.getElementById('jadwal_guru').value
         };
-        const editIdx = document.getElementById('editIndexJadwal').value;
+        const editIdx = document.getElementById('editIndexJadwal').value, jams = jamJadwalDipilih();
         peringatanJadwal("");
-        if (!data.jam) return peringatanJadwal("Tambahkan waktu di menu Data Jam Mengajar terlebih dahulu!");
-        if (!data.mapel) return peringatanJadwal("Pilih mata pelajaran terlebih dahulu!");
-        const lain = databaseJadwal.filter((_, i) => String(i) !== String(editIdx));
-        const dobel = lain.find(j => j.hari === data.hari && j.jam === data.jam && j.kelas === data.kelas && j.bagian === data.bagian);
-        if (dobel) return peringatanJadwal(`Jadwal ditolak: Kelas ${data.kelas}${data.bagian} sudah punya pelajaran <b>${dobel.mapel}</b> pada hari ${data.hari}, ${data.jam}.`);
-        if (data.guru) {
-            const bentrok = lain.find(j => j.hari === data.hari && j.jam === data.jam && j.guru === data.guru);
-            if (bentrok) return peringatanJadwal(`Jadwal ditolak: <b>${data.guru}</b> sudah mengajar di Kelas ${bentrok.kelas}${bentrok.bagian} pada hari ${data.hari}, ${data.jam}.`);
+        if (!databaseJam.length) return peringatanJadwal("Tambahkan waktu di menu Data Jam Mengajar terlebih dahulu!");
+        if (!jams.length) return peringatanJadwal("Pilih minimal satu jam terlebih dahulu!");
+        if (!dasar.mapel) return peringatanJadwal("Pilih mata pelajaran terlebih dahulu!");
+        const lain = databaseJadwal.filter((_, i) => String(i) !== String(editIdx)), masalah = [];
+        jams.forEach(jam => {
+            const dobel = lain.find(j => j.hari === dasar.hari && j.jam === jam && j.kelas === dasar.kelas && j.bagian === dasar.bagian);
+            if (dobel) return masalah.push(`<b>${escAa(jam)}</b>: Kelas ${dasar.kelas}${dasar.bagian} sudah punya pelajaran <b>${escAa(dobel.mapel)}</b> pada hari ${dasar.hari}.`);
+            if (dasar.guru) {
+                const bentrok = lain.find(j => j.hari === dasar.hari && j.jam === jam && j.guru === dasar.guru);
+                if (bentrok) masalah.push(`<b>${escAa(jam)}</b>: <b>${escAa(dasar.guru)}</b> sudah mengajar di Kelas ${bentrok.kelas}${bentrok.bagian} pada hari ${dasar.hari}.`);
+            }
+        });
+        if (masalah.length) return peringatanJadwal("Jadwal ditolak (tidak ada yang disimpan):<br>" + masalah.join("<br>"));
+        if (editIdx === "") { jams.forEach(jam => databaseJadwal.push({ ...dasar, jam })); }
+        else {
+            // baris yang diedit tetap di posisinya (memakai jam aslinya bila masih dicentang); jam tambahan menjadi baris baru
+            const i = parseInt(editIdx), asal = databaseJadwal[i].jam, utama = jams.includes(asal) ? asal : jams[0];
+            databaseJadwal[i] = { ...dasar, jam: utama };
+            jams.filter(jam => jam !== utama).forEach(jam => databaseJadwal.push({ ...dasar, jam }));
         }
-        if (editIdx === "") { databaseJadwal.push(data); tampilkanNotifikasi(`✓ Jadwal ${data.mapel} ditambahkan.`); }
-        else { databaseJadwal[parseInt(editIdx)] = data; tampilkanNotifikasi(`✓ Jadwal ${data.mapel} diperbarui.`, "var(--warning-color)"); }
+        tampilkanNotifikasi(jams.length > 1 ? `✓ Jadwal ${dasar.mapel} disimpan untuk ${jams.length} jam.` : (editIdx === "" ? `✓ Jadwal ${dasar.mapel} ditambahkan.` : `✓ Jadwal ${dasar.mapel} diperbarui.`), editIdx === "" || jams.length > 1 ? undefined : "var(--warning-color)");
         simpanJadwal();
         tutupModalJadwal();
         tampilkanJadwal();
@@ -10956,7 +10974,10 @@
         const fk = document.getElementById('filterJMKelas').value, fb = document.getElementById('filterJMBagian').value, fgu = fg.value;
         const posisiJam = nama => databaseJam.find(j => j.nama === nama);
         const daftar = databaseJadwal.filter(j => j.hari === hariDipilihJM && (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fgu || j.guru === fgu))
-            .sort((a, b) => menitJM((posisiJam(a.jam) || {}).mulai) - menitJM((posisiJam(b.jam) || {}).mulai) || a.kelas.localeCompare(b.kelas) || a.bagian.localeCompare(b.bagian));
+            // urut: waktu mulai -> nama jam (agar baris satu jam selalu berkumpul, walau waktunya sama/belum diatur) -> kelas -> bagian -> mapel
+            .sort((a, b) => menitJM((posisiJam(a.jam) || {}).mulai) - menitJM((posisiJam(b.jam) || {}).mulai)
+                || String(a.jam).localeCompare(String(b.jam), undefined, { numeric: true }) || String(a.kelas).localeCompare(String(b.kelas), undefined, { numeric: true })
+                || String(a.bagian).localeCompare(String(b.bagian)) || String(a.mapel).localeCompare(String(b.mapel)));
         const tb = document.getElementById('tableBodyJadwalMengajar');
         const counter = document.getElementById('jadwalMengajarCounter');
         if (!daftar.length) {
@@ -10964,15 +10985,16 @@
             counter.innerText = ""; return;
         }
         // Kelompokkan per jam (sel Jam & Waktu digabung)
-        const kelompok = [];
-        daftar.forEach(j => { const g = kelompok[kelompok.length - 1]; if (g && g.jam === j.jam) g.baris.push(j); else kelompok.push({ jam: j.jam, baris: [j] }); });
+        const peta = new Map();   // satu kelompok per nama jam (tidak bergantung pada urutan baris)
+        daftar.forEach(j => { if (!peta.has(j.jam)) peta.set(j.jam, { jam: j.jam, baris: [] }); peta.get(j.jam).baris.push(j); });
+        const kelompok = [...peta.values()];
         let no = 0, html = "";
         kelompok.forEach((g, gi) => {
             const jm = posisiJam(g.jam);
             const berlangsung = jamAktif && jm && jamAktif.nama === jm.nama;
             g.baris.forEach((j, i) => {
                 no++;
-                html += `<tr class="jm-row ${gi % 2 ? 'jm-genap' : ''} ${berlangsung ? 'jm-now' : ''}" data-g="${gi}">
+                html += `<tr class="jm-row ${i === 0 ? 'jm-awal' : ''} ${gi % 2 ? 'jm-genap' : ''} ${berlangsung ? 'jm-now' : ''}" data-g="${gi}">
                     <td><b>${no}</b></td>
                     ${i === 0 ? `<td rowspan="${g.baris.length}"><strong>${g.jam}</strong>${berlangsung ? '<br><span class="badge-status badge-hadir" style="min-width:auto; font-size:11px;">Berlangsung</span>' : ''}</td>
                     <td rowspan="${g.baris.length}" style="white-space:nowrap;">${jm ? `${jm.mulai} - ${jm.selesai}` : '<span style="color:var(--text-muted);">-</span>'}</td>` : ''}
@@ -11044,14 +11066,13 @@
             banner.innerHTML = `<span><i class="fa-solid fa-circle-check"></i> Sudah dikumpulkan oleh <b>${rec.guru}</b> pada ${new Date(rec.waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span><button type="button" onclick="bukaKembaliAJM()">Buka Kembali</button>`;
         } else banner.style.display = 'none';
         const semua = siswaAJM();
-        if (!semua.length) { tb.innerHTML = `<tr><td colspan="5" class="no-data">Tidak ada siswa di Kelas ${ajm.kelas}${ajm.bagian}.</td></tr>`; document.getElementById('counterAbsenJM').innerText = ""; return; }
+        if (!semua.length) { tb.innerHTML = `<tr><td colspan="4" class="no-data">Tidak ada siswa di Kelas ${ajm.kelas}${ajm.bagian}.</td></tr>`; document.getElementById('counterAbsenJM').innerText = ""; return; }
         const dis = ajm.final ? 'disabled' : '';
         tb.innerHTML = semua.map((g, i) => {
             const r = ajm.kerja[g.NIS] || { s: '', k: '' };
             const enc = encodeURIComponent(g.NIS);
             const opsi = Object.keys(labelAbsenGuru).map(k => `<button type="button" ${dis} class="status-choice-btn ${kelasBadgeAbsenGuru[k]} ${r.s === k ? 'active' : ''}" title="${labelAbsenGuru[k]}" onclick="pilihStatusAJM(this,'${enc}','${k}')">${k}</button>`).join("");
-            return `<tr><td><b>${i+1}</b></td><td>${g.NIS}</td><td><strong>${g["Nama Lengkap"]}</strong></td>
-                <td style="white-space:nowrap;"><div class="status-choice-group" style="margin-top:0; flex-wrap:nowrap; gap:8px;">${opsi}</div></td>
+            return `<tr><td><b>${i+1}</b></td><td>${g.NIS}</td><td><strong>${g["Nama Lengkap"]}</strong><div class="status-choice-group" style="margin-top:8px; flex-wrap:wrap; gap:8px;">${opsi}</div></td>
                 <td><div class="ag-ket-wrap"><i class="fa-regular fa-pen-to-square"></i><input type="text" class="ag-ket" ${dis} value="${(r.k || '').replace(/"/g, '&quot;')}" placeholder="Tambah keterangan..." oninput="isiKetAJM('${enc}', this.value)"></div></td></tr>`;
         }).join("");
         hitungAJM();
@@ -13615,21 +13636,21 @@
         } else banner.style.display = 'none';
         renderRiwayatAbsenGuru();
 
-        if (!document.getElementById('absenGuruJam').value) { tb.innerHTML = `<tr><td colspan="5" class="no-data">Tambahkan waktu di menu Data Jam Mengajar terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
-        if (!kunciAbsenGuru()) { tb.innerHTML = `<tr><td colspan="5" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
+        if (!document.getElementById('absenGuruJam').value) { tb.innerHTML = `<tr><td colspan="4" class="no-data">Tambahkan waktu di menu Data Jam Mengajar terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
+        if (!kunciAbsenGuru()) { tb.innerHTML = `<tr><td colspan="4" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
         const semua = siswaAbsenGuruKelas();
-        if (!semua.length) { tb.innerHTML = `<tr><td colspan="5" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
+        if (!semua.length) { tb.innerHTML = `<tr><td colspan="4" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
         const cari = document.getElementById('searchAbsenGuru').value.trim().toUpperCase();
         const daftar = semua.filter(x => !cari || (x["Nama Lengkap"] || "").toUpperCase().includes(cari) || String(x.NIS).toUpperCase().includes(cari));
-        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="5" class="no-data">Siswa tidak ditemukan.</td></tr>`; hitungAbsenGuru(); return; }
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="4" class="no-data">Siswa tidak ditemukan.</td></tr>`; hitungAbsenGuru(); return; }
         const dis = final ? 'disabled' : '';
         tb.innerHTML = daftar.map((g, i) => {
             const r = kerjaAbsenGuru[g.NIS] || { s: '', k: '' };
             const nisEnc = encodeURIComponent(g.NIS);
             const opsi = Object.keys(labelAbsenGuru).map(k => `<button type="button" ${dis} class="status-choice-btn ${kelasBadgeAbsenGuru[k]} ${r.s === k ? 'active' : ''}" title="${labelAbsenGuru[k]}" onclick="pilihStatusAbsenGuru(this,'${nisEnc}','${k}')">${k}</button>`).join("");
             return `<tr data-nis="${nisEnc}">
-                <td><b>${i+1}</b></td><td>${g.NIS}</td><td><strong>${g["Nama Lengkap"]}</strong></td>
-                <td style="white-space: nowrap;"><div class="status-choice-group" style="margin-top:0; flex-wrap: nowrap; gap: 8px;">${opsi}</div></td>
+                <td><b>${i+1}</b></td><td>${g.NIS}</td>
+                <td><strong>${g["Nama Lengkap"]}</strong><div class="status-choice-group" style="margin-top:8px; flex-wrap: wrap; gap: 8px;">${opsi}</div></td>
                 <td><div class="ag-ket-wrap"><i class="fa-regular fa-pen-to-square"></i><input type="text" class="ag-ket" ${dis} value="${(r.k || '').replace(/"/g, '&quot;')}" placeholder="Tambah keterangan..." oninput="isiKetAbsenGuru('${nisEnc}', this.value)"></div></td>
             </tr>`;
         }).join("");
