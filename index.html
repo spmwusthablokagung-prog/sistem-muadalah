@@ -729,6 +729,11 @@
         tr:hover { background-color: #f1f5f9; }
         /* Jadwal Mengajar: sorotan & warna selang-seling per kelompok jam (sel Jam/Waktu digabung) */
         #tableBodyJadwalMengajar tr.jm-row, #tableBodyJadwalMengajar tr.jm-row:hover { background: transparent; }
+        .mapel-kriteria-opsi { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; cursor: pointer; font-weight: 600; font-size: 14px; margin: 0; }
+        .mapel-kriteria-opsi input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary-color); cursor: pointer; }
+        .mapel-kriteria-opsi:has(input:checked) { border-color: var(--primary-color); background: #eef2ff; color: var(--primary-color); }
+        .badge-kriteria { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+        .badge-kriteria.agama { background:#dcfce7; color:#166534; } .badge-kriteria.umum { background:#dbeafe; color:#1e40af; }
         #tableBodyJadwalMengajar td { vertical-align: middle; background: #fff; }
         #tableBodyJadwalMengajar tr.jm-genap td { background: #fbfbfc; }
         #tableBodyJadwalMengajar tr.jm-judul td { background: #eef2ff; border-top: 2px solid #c7d2fe; padding: 10px 14px; font-size: 14px; }
@@ -737,6 +742,24 @@
         #tableBodyJadwalMengajar .jm-judul-jam { font-weight: 700; color: var(--primary-color); margin-right: 12px; }
         #tableBodyJadwalMengajar .jm-judul-waktu { color: #475569; font-weight: 600; margin-right: 12px; }
         #tableBodyJadwalMengajar .jm-judul-jml { float: right; color: #64748b; font-size: 12px; font-weight: 600; }
+        /* Mode HP: susunan ke bawah (kartu), tanpa geser ke samping */
+        @media (max-width: 700px) {
+            #jadwalMengajarPage .table-wrapper { overflow-x: visible; }
+            #jadwalMengajarPage table { min-width: 0 !important; width: 100%; display: block; }
+            #jadwalMengajarPage table thead { display: none; }
+            #jadwalMengajarPage table tbody { display: block; }
+            #tableBodyJadwalMengajar tr.jm-judul, #tableBodyJadwalMengajar tr.jm-row, #tableBodyJadwalMengajar tr:has(.no-data) { display: block; }
+            #tableBodyJadwalMengajar tr.jm-judul td { display: block; padding: 10px 14px; }
+            #tableBodyJadwalMengajar tr.jm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mapel aksi" "guru aksi"; column-gap: 12px; row-gap: 3px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: #fff; }
+            #tableBodyJadwalMengajar tr.jm-row.jm-now { background: #eff6ff; }
+            #tableBodyJadwalMengajar tr.jm-row td { display: block; padding: 0; border: 0; background: transparent !important; text-align: left !important; }
+            #tableBodyJadwalMengajar tr.jm-row td:nth-child(1) { display: none; }
+            #tableBodyJadwalMengajar tr.jm-row td:nth-child(2) { grid-area: mapel; font-size: 15px; }
+            #tableBodyJadwalMengajar tr.jm-row td:nth-child(3) { grid-area: guru; color: var(--text-muted); font-size: 13px; }
+            #tableBodyJadwalMengajar tr.jm-row td:nth-child(4) { grid-area: aksi; text-align: center !important; }
+            #tableBodyJadwalMengajar .jm-judul-jml { float: none; display: block; margin-top: 2px; }
+            #tableBodyJadwalMengajar .btn-action .btn-text { display: inline !important; }
+        }
         #tableBodyJadwalMengajar td { vertical-align: middle; }
         #tableBodyJadwalMengajar tr.jm-now td { background: #eff6ff; }
         #tableBodyJadwalMengajar tr.jm-hover td { background: #f1f5f9; }
@@ -1305,7 +1328,7 @@
 
         /* ===== RAPORT SISWA ===== */
         .raport-lembar { background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:24px 28px; margin:0 auto 22px; max-width:820px; color:#0f172a; box-sizing:border-box; }
-        .raport-lembar .rp-judul { text-align:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:14px; }
+        .raport-lembar .rp-judul { text-align:center; border:none; padding-bottom:6px; margin-bottom:12px; }
         .raport-lembar .rp-judul b { display:block; font-size:18px; letter-spacing:.5px; }
         .raport-lembar .rp-judul span { font-size:13px; color:#475569; }
         .raport-lembar .rp-ident { display:grid; grid-template-columns:1fr 1fr; gap:3px 26px; font-size:13px; margin-bottom:14px; }
@@ -1313,6 +1336,7 @@
         .raport-lembar .rp-ident span:first-child { min-width:92px; color:#475569; }
         .raport-lembar .rp-ident span:nth-child(2) { }
         .raport-lembar h4 { margin:16px 0 6px; font-size:13.5px; text-transform:uppercase; letter-spacing:.3px; }
+        .raport-lembar .rp-kop { display:block; width:100%; height:auto; max-height:none; margin:0 0 8px; padding:0; border:none; }
         .raport-lembar .rp-tabel-wrap { overflow-x:auto; }
         .raport-lembar table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:0; }
         .raport-lembar th, .raport-lembar td { border:1px solid #94a3b8; padding:5px 7px; text-align:left; vertical-align:middle; }
@@ -1320,6 +1344,8 @@
         .raport-lembar td, .raport-lembar th { position:static !important; }
         .raport-lembar td.c, .raport-lembar th.c { text-align:center; }
         .raport-lembar tr.rp-total td { background:#f8fafc; font-weight:700; }
+        .raport-lembar tr.rp-grup td { background:#eef2ff; font-weight:700; font-size:12px; padding:5px 8px; letter-spacing:.2px; }
+        @media print { .raport-lembar tr.rp-grup td { background:#eef2ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
         .raport-lembar .rp-kosong { color:#94a3b8; }
         .raport-lembar .rp-ket { font-size:11.5px; color:#475569; margin-top:5px; }
         .raport-lembar .rp-hadir { display:grid; grid-template-columns:repeat(6,1fr); gap:0; }
@@ -1434,6 +1460,7 @@
             #hafalanPage.page { animation:none !important; opacity:1 !important; }
         }
         @media print {
+            #raportPage > .data-card { padding:0 !important; margin:0 !important; border:none !important; box-shadow:none !important; }
             #raportPage .raport-lembar { border:none !important; border-radius:0 !important; padding:0 !important; margin:0 !important; max-width:none !important; page-break-after:always; break-after:page; font-size:11px; }
             #raportPage .raport-lembar:last-child { page-break-after:auto; break-after:auto; }
             #raportPage .raport-lembar table { font-size:10.5px !important; }
@@ -1442,9 +1469,10 @@
             #raportPage .raport-lembar, #raportPage .raport-lembar * { color:#000 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
             #raportPage .raport-lembar .rp-catatan { border:1px solid #000 !important; resize:none; }
             #raportPage .raport-lembar .rp-tabel-wrap { overflow:visible !important; }
-            #raportPage .raport-lembar .rp-judul { border-bottom:3px double #000 !important; }
+            #raportPage .raport-lembar .rp-judul { border:none !important; }
             #raportPage .raport-lembar .rp-ttd { grid-template-columns:repeat(3,1fr) !important; }
             #raportPage .raport-lembar .rp-ident { grid-template-columns:1fr 1fr !important; }
+            #raportPage .raport-lembar .rp-kop { max-height:none !important; height:auto !important; margin:0 0 4px !important; padding:0 !important; border:none !important; }
             #raportPage .raport-lembar h4 { margin:9px 0 4px !important; font-size:11px !important; break-after:avoid; }
             #raportPage .raport-lembar .rp-ttd { break-inside:avoid; margin-top:12px !important; }
             #raportPage .raport-lembar .rp-ttd .garis { margin-top:38px !important; }
@@ -2071,6 +2099,8 @@
                                 <th>Kode</th>
                                 <th>Mata Pelajaran</th>
                                 <th>Kelas</th>
+                                <th>Kriteria</th>
+                                <th style="width: 130px; text-align: center;" title="Masuk ke Rapot dan Penilaian Ujian">Rapot &amp; Nilai</th>
                                 <th style="width: 130px; text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -3555,8 +3585,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 50px;">No</th>
-                                <th style="width: 90px;">Kelas</th>
-                                <th>Mata Pelajaran</th>
+                                <th>Kelas &amp; Mata Pelajaran</th>
                                 <th>Guru Pengajar</th>
                                 <th style="width: 170px; text-align:center;">Aksi</th>
                             </tr>
@@ -4227,6 +4256,9 @@
                     <div class="filter-group"><div class="counter" id="counterRaport" style="margin:0;"></div></div>
                     <div class="action-group">
                         <button type="button" class="btn-cancel" style="display:inline-flex; align-items:center; gap:6px;" onclick="bukaUrutMapelRaport()"><i class="fa-solid fa-arrow-down-short-wide"></i><span class="btn-text"> Atur Urutan Mapel</span></button>
+                        <button type="button" class="btn-cancel" style="display:inline-flex; align-items:center; gap:6px;" onclick="document.getElementById('rpKopFile').click()"><i class="fa-solid fa-image"></i><span class="btn-text"> Unggah Kop</span></button>
+                        <button type="button" id="rpKopHapus" class="btn-cancel" style="display:none; align-items:center; gap:6px;" onclick="hapusKopRaport()"><i class="fa-solid fa-trash"></i><span class="btn-text"> Hapus Kop</span></button>
+                        <input type="file" id="rpKopFile" accept="image/*" style="display:none;" onchange="unggahKopRaport(this)">
                         <button type="button" class="btn-submit" onclick="cetakRaport()"><i class="fa-solid fa-print"></i><span class="btn-text"> Cetak Raport</span></button>
                     </div>
                 </div>
@@ -4537,6 +4569,17 @@
             <div class="form-group">
                 <label for="mapel_nama">Nama Mata Pelajaran</label>
                 <input type="text" id="mapel_nama" class="uppercase-input" required placeholder="NAMA MATA PELAJARAN" oninput="convertToUpperCase(this)">
+            </div>
+            <div class="form-group">
+                <label>Kriteria</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <label class="mapel-kriteria-opsi"><input type="radio" name="mapel_kriteria" value="Keagamaan Islam"> <span>Keagamaan Islam</span></label>
+                    <label class="mapel-kriteria-opsi"><input type="radio" name="mapel_kriteria" value="Pendidikan Umum"> <span>Pendidikan Umum</span></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="mapel-kriteria-opsi" style="width:100%; box-sizing:border-box;"><input type="checkbox" id="mapel_rapot" checked> <span>Masuk Rapot &amp; Penilaian Ujian</span></label>
+                <small style="color:var(--text-muted); display:block; margin-top:6px;">Bila tidak dicentang, mapel ini tidak muncul di Input Nilai Siswa, Nilai Ujian, Data Nilai, dan Raport.</small>
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -5633,6 +5676,22 @@
     </div>
 </div>
 
+<!-- MODAL SHARE WA ABSEN GURU (POP-UP PRATINJAU TEKS) -->
+<div id="modalOverlayShareWaAa" class="modal-overlay" onclick="if(event.target===this)tutupPopupShareWaAa()">
+    <div class="modal-box" style="max-width: 520px; text-align: left;">
+        <h3 style="color: #128C7E; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 16px; font-size: 20px; font-weight: 700;">
+            <i class="fa-brands fa-whatsapp"></i> Share WA
+        </h3>
+        <label style="font-weight:600; font-size:13px; color:var(--text-muted);">Teks yang akan dikirim (boleh diedit)</label>
+        <textarea id="shareWaAaTeks" style="width:100%; height:45vh; max-height:380px; margin-top:6px; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit; font-size:14px; line-height:1.5; box-sizing:border-box; resize:vertical;"></textarea>
+        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button type="button" class="btn-submit" style="flex:1; min-width:140px; background:#475569;" onclick="salinTeksShareWaAa()"><i class="fa-regular fa-copy"></i> Salin Teks</button>
+            <button type="button" class="btn-submit" style="flex:1; min-width:140px; background:#25D366;" onclick="kirimWaShareWaAa()"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+        </div>
+        <button type="button" onclick="tutupPopupShareWaAa()" style="width:100%; margin-top:10px; padding:10px; background:#f1f5f9; border:none; border-radius:8px; color:#475569; font-weight:600; cursor:pointer;">Tutup</button>
+    </div>
+</div>
+
 <!-- MODAL EDIT KETERANGAN DARI SEL TANGGAL DI REKAP BULANAN (POP-UP) -->
 <div id="modalOverlayEditTanggalRekap" class="modal-overlay">
     <div class="modal-box" style="max-width: 420px; text-align: left;">
@@ -5702,7 +5761,7 @@
     // ---- SAMBUNG OTOMATIS: isi sekali, perangkat lain tidak perlu mengetik URL & token.
     // Cara 1 (permanen): isi SYNC_DEFAULT di bawah ini lalu simpan file (mis. di GitHub).
     // Cara 2 (tautan): buka tautan "...#sync=XXXX" yang disalin dari panel sinkronisasi (tombol "Salin tautan sambung otomatis").
-    var SYNC_DEFAULT = { url: '', token: '' };
+    var SYNC_DEFAULT = { url: 'https://script.google.com/macros/s/AKfycbzmev0GvT662sBPk25FIkNP4D03nS4yUo1Eu1RhoflEghUYjcxrFII2sFR60YTXWEGV/exec', token: 'SPMW2019' };
     (function () {
         var usul = null;
         try {
@@ -8199,7 +8258,7 @@
         if (!dataHarian.length) return tampilkanNotifikasi("Tidak ada data yang sesuai dengan filter ini.", "var(--warning-color)");
 
         // Format: judul, hari/tanggal hari ini, lalu per Kelas + Bagian ("7 A"); keterangan memakai ikon saja
-        const ikonStatus = { "Hadir": "✅", "Telat": "⏰", "Izin": "🅸", "Sakit": "🤒", "Bolos": "🅱️", "Alfa": "❌", "Belum Absen": "❔" };
+        const ikonStatus = { "Hadir": "✅", "Telat": "⏰", "Izin": "ℹ️", "Sakit": "🤒", "Bolos": "🅱️", "Alfa": "❌", "Belum Absen": "❔" };
         const perKelas = {};
         dataHarian.forEach(d => {
             const kelas = String(d.Jilid || "-").trim(), bagian = String(d.Kelompok || "").trim();
@@ -8217,8 +8276,7 @@
         });
         teks += `*Keterangan:*\n` + Object.keys(ikonStatus).map(k => `${ikonStatus[k]} = ${k}`).join("\n");
 
-        const urlWa = `https://wa.me/?text=${encodeURIComponent(teks.trim())}`;
-        window.open(urlWa, '_blank');
+        bukaPopupShareWaAa(teks.trim());
     }
 
     function downloadExcelRekapHarian() {
@@ -8654,6 +8712,11 @@
     try { databaseMapel = JSON.parse(localStorage.getItem('mapel_local') || "[]"); } catch (e) { databaseMapel = []; }
     function simpanMapel() { localStorage.setItem('mapel_local', JSON.stringify(databaseMapel)); }
 
+    // Mapel yang tidak dicentang "Masuk Rapot & Penilaian" tidak muncul di Input Nilai, Nilai Ujian, Data Nilai maupun Raport
+    const mapelPadanKelas = kelas => databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA");
+    const namaMapelDinilai = kelas => mapelPadanKelas(kelas).filter(m => m.rapot !== false).map(m => m.nama);
+    const mapelDikecualikan = (kelas, nama) => { const r = mapelPadanKelas(kelas).filter(m => m.nama === nama); return r.length > 0 && r.every(m => m.rapot === false); };
+    function ubahRapotMapel(idx, nilai) { if (!databaseMapel[idx]) return; databaseMapel[idx].rapot = !!nilai; simpanMapel(); }
     function labelKelasMapel(k) { return k === "SEMUA" ? "Semua Kelas" : `Kelas ${k}`; }
 
     function tampilkanMapel() {
@@ -8664,11 +8727,13 @@
             .filter(({ m }) => (!fk || m.kelas === fk) && (!kw || m.kode.toLowerCase().includes(kw) || m.nama.toLowerCase().includes(kw)));   // urutan = urutan input (tidak berpindah saat diedit)
         document.getElementById('mapelCounter').innerText = `Total: ${daftar.length} Mata Pelajaran`;
         if (!daftar.length) {
-            tb.innerHTML = `<tr><td colspan="5" class="no-data">${databaseMapel.length ? "Mata pelajaran tidak ditemukan." : "Belum ada mata pelajaran. Klik Tambah Mapel."}</td></tr>`;
+            tb.innerHTML = `<tr><td colspan="7" class="no-data">${databaseMapel.length ? "Mata pelajaran tidak ditemukan." : "Belum ada mata pelajaran. Klik Tambah Mapel."}</td></tr>`;
             return;
         }
         tb.innerHTML = daftar.map(({ m, idx }, n) => `<tr>
             <td><b>${n+1}</b></td><td>${m.kode}</td><td><strong>${m.nama}</strong></td><td>${labelKelasMapel(m.kelas)}</td>
+            <td>${m.kriteria ? `<span class="badge-kriteria ${m.kriteria === 'Keagamaan Islam' ? 'agama' : 'umum'}">${m.kriteria}</span>` : '<span style="color:#cbd5e1;">-</span>'}</td>
+            <td style="text-align:center;"><input type="checkbox" ${m.rapot === false ? '' : 'checked'} onchange="ubahRapotMapel(${idx}, this.checked)" title="Masuk rapot &amp; penilaian ujian" style="width:18px; height:18px; cursor:pointer; accent-color:var(--primary-color);"></td>
             <td style="text-align:center;">
                 <button class="btn-action btn-edit" onclick="editMapel(${idx})" title="Edit"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn-action btn-delete" onclick="hapusMapel(${idx})" title="Hapus"><i class="fa-solid fa-trash"></i></button>
@@ -8998,6 +9063,8 @@
         document.getElementById('judulModalMapel').innerHTML = '<i class="fa-solid fa-book-open"></i> Tambah Mata Pelajaran';
         document.getElementById('formMapel').reset();
         cekSet('mapel_kelas', '');
+        document.querySelectorAll('input[name="mapel_kriteria"]').forEach(r => r.checked = false);
+        document.getElementById('mapel_rapot').checked = true;
         isiPilihanGuruMapel("");
         document.getElementById('modalOverlayMapel').style.display = 'flex';
         document.getElementById('mapel_kode').focus();
@@ -9010,6 +9077,8 @@
         document.getElementById('mapel_kode').value = m.kode;
         document.getElementById('mapel_nama').value = m.nama;
         cekSet('mapel_kelas', m.kelas);
+        document.querySelectorAll('input[name="mapel_kriteria"]').forEach(r => r.checked = r.value === m.kriteria);
+        document.getElementById('mapel_rapot').checked = m.rapot !== false;
         isiPilihanGuruMapel(m.guru || "");
         document.getElementById('modalOverlayMapel').style.display = 'flex';
     }
@@ -9018,17 +9087,17 @@
     function downloadExcelMapel() {
         if (!databaseMapel.length) return tampilkanNotifikasi('Peringatan: Tidak ada data mata pelajaran!', 'var(--warning-color)');
         const data = [...databaseMapel].sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama)).map((m, i) => ({
-            "No": i + 1, "Kode": m.kode, "Nama Mata Pelajaran": m.nama, "Kelas": m.kelas === "SEMUA" ? "SEMUA" : m.kelas
+            "No": i + 1, "Kode": m.kode, "Nama Mata Pelajaran": m.nama, "Kelas": m.kelas === "SEMUA" ? "SEMUA" : m.kelas, "Kriteria": m.kriteria || "", "Masuk Rapot & Nilai": m.rapot === false ? "Tidak" : "Ya"
         }));
-        const ws = XLSX.utils.json_to_sheet(data); ws['!cols'] = [{wch:5},{wch:12},{wch:32},{wch:10}];
+        const ws = XLSX.utils.json_to_sheet(data); ws['!cols'] = [{wch:5},{wch:12},{wch:32},{wch:10},{wch:18},{wch:12}];
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Mata_Pelajaran");
         XLSX.writeFile(wb, `Mata_Pelajaran_${tanggalISOLokal()}.xlsx`);
         tampilkanNotifikasi('✓ Data mata pelajaran berhasil diexport.');
     }
     function downloadTemplateMapel() {
-        const data = [{ "Kode": "MTK", "Nama Mata Pelajaran": "MATEMATIKA", "Kelas": "7" },
-                      { "Kode": "ARB", "Nama Mata Pelajaran": "BAHASA ARAB", "Kelas": "SEMUA" }];
-        const ws = XLSX.utils.json_to_sheet(data); ws['!cols'] = [{wch:12},{wch:32},{wch:10}];
+        const data = [{ "Kode": "MTK", "Nama Mata Pelajaran": "MATEMATIKA", "Kelas": "7", "Kriteria": "Pendidikan Umum", "Masuk Rapot & Nilai": "Ya" },
+                      { "Kode": "ARB", "Nama Mata Pelajaran": "BAHASA ARAB", "Kelas": "SEMUA", "Kriteria": "Keagamaan Islam", "Masuk Rapot & Nilai": "Ya" }];
+        const ws = XLSX.utils.json_to_sheet(data); ws['!cols'] = [{wch:12},{wch:32},{wch:10},{wch:18},{wch:12}];
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Template");
         XLSX.writeFile(wb, "Template_Import_Mata_Pelajaran.xlsx");
     }
@@ -9050,7 +9119,10 @@
                     if (guru && !namaGuru.has(guru) && !databaseGuru.some(g => g.nama.toUpperCase() === guru)) { guru = ""; guruAsing++; }
                     else if (guru) guru = databaseGuru.find(g => g.nama.toUpperCase() === guru).nama;
                     const i = hasil.findIndex(m => m.kode === kode && m.kelas === kelas);
-                    const data = { kode, nama, kelas, jam: jam || (i !== -1 ? (hasil[i].jam || "") : ""), guru: guru || (i !== -1 ? (hasil[i].guru || "") : "") };   // kolom guru tidak lagi di Excel: guru lama dipertahankan
+                    const kr = ambil(r, 'kriteria').toLowerCase(), rp = ambil(r, 'masuk rapot & nilai', 'masuk rapot', 'masuk rapor', 'rapot', 'rapor').toLowerCase();
+                    const kriteria = /agama|islam/.test(kr) ? "Keagamaan Islam" : /umum/.test(kr) ? "Pendidikan Umum" : (i !== -1 ? (hasil[i].kriteria || "") : "");
+                    const rapot = rp ? !/^(tidak|no|n|0|false|x|-)/.test(rp) : (i !== -1 ? hasil[i].rapot !== false : true);
+                    const data = { kode, nama, kelas, jam: jam || (i !== -1 ? (hasil[i].jam || "") : ""), guru: guru || (i !== -1 ? (hasil[i].guru || "") : ""), kriteria, rapot };   // kolom guru tidak lagi di Excel: guru lama dipertahankan
                     if (i === -1) { hasil.push(data); baru++; } else { hasil[i] = data; ubah++; }
                 });
                 if (!baru && !ubah) { tampilkanNotifikasi(`⚠️ Tidak ada data valid pada file (${lewat} baris dilewati). Pastikan kolom: Kode, Nama Mata Pelajaran, Kelas (7/8/9/SEMUA).`, "var(--warning-color)"); return; }
@@ -9077,13 +9149,15 @@
         const editIdx = document.getElementById('editIndexMapel').value;
         if (!kode || !nama) return tampilkanNotifikasi("⚠️ Kode dan Nama Mata Pelajaran wajib diisi!", "var(--warning-color)");
         if (!daftarKelas.length) return tampilkanNotifikasi("⚠️ Pilih minimal satu kelas!", "var(--warning-color)");
+        const kriteria = (document.querySelector('input[name="mapel_kriteria"]:checked') || {}).value || "", rapot = document.getElementById('mapel_rapot').checked;
+        if (!kriteria) return tampilkanNotifikasi("⚠️ Pilih kriteria: Keagamaan Islam atau Pendidikan Umum!", "var(--warning-color)");
         // satu data mapel per kelas: jika dipilih beberapa kelas, dibuat satu data untuk tiap kelas
         const lama = editIdx === "" ? null : databaseMapel[parseInt(editIdx)];
         const tujuan = lama && daftarKelas.includes(lama.kelas) ? [lama.kelas, ...daftarKelas.filter(k => k !== lama.kelas)] : daftarKelas;
         const dobel = tujuan.find((k, n) => databaseMapel.some((m, i) => m.kode === kode && m.kelas === k && String(i) !== String(editIdx)) );
         if (dobel) return tampilkanNotifikasi(`⚠️ Kode ${kode} untuk ${labelKelasMapel(dobel)} sudah ada!`, "var(--warning-color)");
         tujuan.forEach((k, n) => {
-            const data = { kode, nama, kelas: k, jam: jamLama, guru };
+            const data = { kode, nama, kelas: k, jam: jamLama, guru, kriteria, rapot };
             if (editIdx !== "" && n === 0) databaseMapel[parseInt(editIdx)] = data; else databaseMapel.push(data);
         });
         tampilkanNotifikasi(editIdx === "" ? `✓ Mapel ${nama} ditambahkan${tujuan.length > 1 ? ' untuk ' + tujuan.length + ' kelas' : ''}.` : `✓ Mapel ${nama} diperbarui${tujuan.length > 1 ? ' (+' + (tujuan.length - 1) + ' kelas baru)' : ''}.`, editIdx === "" ? undefined : "var(--warning-color)");
@@ -9256,8 +9330,14 @@
         const editIdx = document.getElementById('editIndexHafalan').value;
         peringatanHafalan("");
         if (!nama) return peringatanHafalan("Nama hafalan wajib diisi!");
-        if (databaseHafalan.some((h, i) => h.nama === nama && String(i) !== String(editIdx)))
-            return peringatanHafalan(`Hafalan <b>${nama}</b> sudah ada!`);
+        // Nama boleh sama asal kelasnya berbeda; "SEMUA" dianggap bentrok dengan kelas mana pun
+        const bentrok = databaseHafalan.find((h, i) => h.nama === nama && String(i) !== String(editIdx)
+            && (((h.kelas || 'SEMUA') === 'SEMUA') || kelas === 'SEMUA' || h.kelas === kelas));
+        if (bentrok) {
+            const kb = bentrok.kelas || 'SEMUA';
+            return peringatanHafalan(kb === kelas ? `Hafalan <b>${nama}</b> untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b> sudah ada!`
+                : `Hafalan <b>${nama}</b> sudah ada untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b>, bentrok dengan kelas <b>${kelas === 'SEMUA' ? 'Semua' : kelas}</b>. Pilih kelas lain.`);
+        }
         const data = { kode, nama, kelas, tingkat, ket };
         if (editIdx === "") { databaseHafalan.push(data); tampilkanNotifikasi(`✓ Hafalan ${nama} ditambahkan.`); }
         else { databaseHafalan[parseInt(editIdx)] = data; tampilkanNotifikasi(`✓ Hafalan ${nama} diperbarui.`, "var(--warning-color)"); }
@@ -9323,6 +9403,7 @@
     const normJamAa = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const jamMalamAa = nm => /DM$/.test(normJamAa(nm)) || normJamAa(nm).includes('TAKROR');   // jam jadwal milik Diniyyah Malam
     // Guru yang mendapat jam (menurut Jadwal Pelajaran) pada hari tertentu. waktu '' = semua waktu pada sesi itu.
+    const guruKesiswaanMalamAa = g => [g.ketJab, g.kodeJab].some(v => String(v || '').toUpperCase().replace(/[^A-Z0-9,]/g, '').split(',').some(x => x.includes('KESISWAANMALAM')));
     function jadwalNamaAa(sesi, hari, waktu) {
         const nama = new Set(), n = waktu ? nomorWaktuAa(waktu) : 0, w = normJamAa(waktu);
         if (sesi !== 'pagi' && sesi !== 'malam') return nama;
@@ -9332,6 +9413,8 @@
             else { if (jamMalamAa(j.jam)) return; if (waktu && nomorJamAa(j.jam) !== n) return; }
             nama.add(String(j.guru).trim());
         });
+        // Guru berjabatan "WKM. KESISWAAN MALAM" selalu masuk daftar absen Diniyyah Malam di semua waktu & hari
+        if (sesi === 'malam' && hari) databaseGuru.forEach(g => { if (guruKesiswaanMalamAa(g)) nama.add(g.nama); });
         return nama;
     }
     function rosterAa(tgl) {
@@ -9489,24 +9572,43 @@
     }
     function shareWaPerGuruAsatidz() {
         const d = dataPerGuruAa(); if (!d.length) return tampilkanNotifikasi("⚠️ Tidak ada data untuk dibagikan.", "var(--warning-color)");
-        const ikon = { H: '✅', T: '⏰', I: '🅸', S: '🤒', A: '❌', B: '🔁' }, nmStatus = Object.fromEntries(statusAsatidz.map(([k, n]) => [k, n]));
-        const bln = document.getElementById('pgBulan'), thn = document.getElementById('pgTahun').value, guru = document.getElementById('pgGuru').value, sesiF = document.getElementById('pgSesi').value;
-        const tglF = document.getElementById('pgTanggalInput').value;
-        let teks = `*REKAP ABSEN GURU*\n${tglF ? formatTanggalIndo(tglF) : (bln.value ? bln.options[bln.selectedIndex].text + ' ' : '') + thn}`;
-        if (sesiF) teks += ` | ${namaSesiAa[sesiF]}`; if (guru) teks += ` | ${guru}`; teks += `\n`;
-        const perTgl = {}; d.forEach(x => { ((perTgl[x.t] = perTgl[x.t] || {})[`${x.sesi}|${x.w}`] = (perTgl[x.t][`${x.sesi}|${x.w}`] || [])).push(x); });
-        Object.keys(perTgl).sort().forEach(t => {
-            const [y, m, tg] = t.split('-').map(Number), hari = new Date(y, m - 1, tg).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            teks += `\n*${hari}*\n`;
-            Object.keys(perTgl[t]).forEach(k => {
-                const [sesi, w] = k.split('|'); teks += `_${namaSesiAa[sesi] || sesi} - ${w}_\n`;
-                perTgl[t][k].forEach(x => { teks += `${x.nama} ${ikon[x.s] || x.s}\n`; });
-            });
+        const ikon = { H: '✅', T: '⏰', I: 'ℹ️', S: '🤒', A: '❌', B: '🔁' }, nmStatus = Object.fromEntries(statusAsatidz.map(([k, n]) => [k, n]));
+        // Format: satu blok per tanggal + sesi + waktu. Guru berjabatan WKM. KESISWAAN MALAM dipisah di bawah daftar Diniyyah Malam.
+        const namaWkm = new Set(databaseGuru.filter(guruKesiswaanMalamAa).map(g => g.nama));
+        const adalahWkm = x => x.sesi === 'malam' && namaWkm.has(x.nama);
+        const blok = {}, urutBlok = [];
+        d.forEach(x => { const kk = `${x.t}|${x.sesi}|${x.w}`; if (!blok[kk]) { blok[kk] = { t: x.t, sesi: x.sesi, w: x.w, biasa: [], wkm: [] }; urutBlok.push(kk); } blok[kk][adalahWkm(x) ? 'wkm' : 'biasa'].push(x); });
+        const judulBlok = b => b.sesi === 'malam' ? (normJamAa(b.w).includes('TAKROR') ? 'TAKROR' : 'DINIYYAH MALAM') : b.sesi === 'pagi' ? `DINIYYAH PAGI - ${b.w.toUpperCase()}` : (namaSesiAa[b.sesi] || b.sesi).toUpperCase();
+        const labelBiasa = b => b.sesi === 'malam' ? (normJamAa(b.w).includes('TAKROR') ? 'ABSEN MUSTAHIQ' : 'ABSEN GURU') : b.sesi === 'konsorsium' ? 'ABSEN MUSTAHIQ' : 'ABSEN GURU';
+        const daftarBernomor = arr => arr.map((x, i) => `${i + 1}. ${x.nama} ${ikon[x.s] || x.s}`).join('\n');
+        const bagian = urutBlok.map(kk => {
+            const b = blok[kk];
+            let t = `*ABSEN GURU MUADALAH WUSTHA (${judulBlok(b)})*\n${formatTanggalIndo(b.t)}\n`;
+            if (b.biasa.length) t += `\n_${labelBiasa(b)}_\n${daftarBernomor(b.biasa)}\n`;
+            if (b.wkm.length) t += `\n*ABSEN WKM. KESISWAAN MALAM*\n${daftarBernomor(b.wkm)}\n`;
+            return t;
         });
+        let teks = bagian.join('\n\n');
         const dipakai = [...new Set(d.map(x => x.s))];
-        teks += `\n*Keterangan:*\n` + statusAsatidz.filter(([k]) => dipakai.includes(k)).map(([k, n]) => `${ikon[k]} = ${n}`).join("\n");
-        const url = `https://wa.me/?text=${encodeURIComponent(teks.trim())}`;
-        if (url.length > 7500) return tampilkanNotifikasi("⚠️ Data terlalu banyak untuk satu pesan WA. Persempit filter Tanggal, Waktu, Guru, atau Sesi.", "var(--warning-color)");
+        teks += `\n\n*Keterangan:*\n` + statusAsatidz.filter(([k]) => dipakai.includes(k)).map(([k, n]) => `${ikon[k]} = ${n}`).join("\n");
+        bukaPopupShareWaAa(teks.trim());
+    }
+    // Popup pratinjau teks Share WA (Absen Guru): Salin Teks & Kirim WA
+    function bukaPopupShareWaAa(teks) {
+        document.getElementById('shareWaAaTeks').value = teks;
+        document.getElementById('modalOverlayShareWaAa').style.display = 'flex';
+    }
+    function tutupPopupShareWaAa() { document.getElementById('modalOverlayShareWaAa').style.display = 'none'; }
+    function salinTeksShareWaAa() {
+        const ta = document.getElementById('shareWaAaTeks'), teks = ta.value;
+        const ok = () => tampilkanNotifikasi("✓ Teks berhasil disalin.");
+        const cadangan = () => { try { ta.focus(); ta.select(); ta.setSelectionRange(0, teks.length); document.execCommand('copy') ? ok() : tampilkanNotifikasi("⚠️ Gagal menyalin, salin manual dari kotak teks.", "var(--warning-color)"); } catch (e) { tampilkanNotifikasi("⚠️ Gagal menyalin, salin manual dari kotak teks.", "var(--warning-color)"); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(ok, cadangan); else cadangan();
+    }
+    function kirimWaShareWaAa() {
+        const teks = document.getElementById('shareWaAaTeks').value.trim(); if (!teks) return;
+        const url = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+        if (url.length > 7500) return tampilkanNotifikasi("⚠️ Teks terlalu panjang untuk dikirim langsung ke WA. Gunakan Salin Teks lalu tempel di WA, atau persempit filter.", "var(--warning-color)");
         window.open(url, '_blank');
     }
     function exportPerGuruAsatidz() {
@@ -9582,14 +9684,29 @@
         const nm = String(nama).trim().toUpperCase(), f = role === 'wali' ? 'wali' : 'mustahiq';
         return Object.keys(rombelPengampu).filter(k => String((rombelPengampu[k] || {})[f] || '').trim().toUpperCase() === nm).map(k => { const [, kl, bg] = k.split('|||'); return `${kl || ''}${bg || ''}`; }).filter(Boolean).sort().join(', ');
     }
-    // Prosentase hafalan kelas yang diampu Mustahiq/Qoh: siswa yang sudah setor / siswa yang wajib mengikuti hafalan (s.d. akhir periode)
-    function hafalanKelasRg(nama, sampai) {
-        const nm = String(nama).trim().toUpperCase(), setoran = new Set(databaseInputHafalan.filter(r => !sampai || !r.tanggal || r.tanggal <= sampai).map(r => r.nis + '|' + r.kode));
+    // Rentang tahun ajaran untuk aspek hafalan: tidak mengikuti bulan/semester yang dipilih, selalu satu tahun ajaran penuh
+    function rentangHafalanRg(sampaiPeriode) {
+        const jenis = document.getElementById('rgJenis').value, per = document.getElementById('rgPeriode').value;
+        let tahun = '';
+        if (jenis === 'tahun') tahun = per;
+        else if (jenis === 'semester') { const t = daftarTahunAjaran[parseInt(per)]; tahun = t ? t.tahun : ''; }
+        else {
+            const bl = document.getElementById('rgBulanPil').value, th = document.getElementById('rgTahunPil').value, tg = `${th}-${bl}-15`;
+            const t = daftarTahunAjaran.find(x => x.mulai && x.selesai && tg >= x.mulai && tg <= x.selesai); tahun = t ? t.tahun : '';
+        }
+        if (!tahun) { const a = daftarTahunAjaran.find(x => x.aktif); tahun = a ? a.tahun : ''; }
+        const ts = daftarTahunAjaran.filter(x => x.tahun === tahun);
+        return { tahun, dari: ts.map(x => x.mulai).filter(Boolean).sort()[0] || '', sampai: ts.map(x => x.selesai).filter(Boolean).sort().pop() || '' };
+    }
+    // Prosentase hafalan kelas yang diampu Mustahiq/Qoh: siswa yang sudah setor / siswa yang wajib mengikuti hafalan WAJIB, direkap satu tahun ajaran penuh (tanpa melihat bulan)
+    function hafalanKelasRg(nama) {
+        const { dari, sampai } = rentangHafalanRg();
+        const nm = String(nama).trim().toUpperCase(), setoran = new Set(databaseInputHafalan.filter(r => !r.tanggal || ((!dari || r.tanggal >= dari) && (!sampai || r.tanggal <= sampai))).map(r => r.nis + '|' + r.kode));
         let setor = 0, total = 0;
         Object.keys(rombelPengampu).filter(k => String((rombelPengampu[k] || {}).mustahiq || '').trim().toUpperCase() === nm).forEach(k => {
             const [, kl, bg] = k.split('|||');
             databasePendaftar.filter(x => x.NIS && String(x["Jilid"] || '').trim() === String(kl) && String(x["Kelompok"] || '') === String(bg || '')).forEach(sw => {
-                hafalanBerlakuUntuk(sw).forEach(h => { total++; if (setoran.has(sw.NIS + '|' + h.kode)) setor++; });
+                hafalanBerlakuUntuk(sw).filter(h => h.ket === 'Wajib').forEach(h => { total++; if (setoran.has(sw.NIS + '|' + h.kode)) setor++; });
             });
         });
         return { setor, total };
@@ -9646,7 +9763,7 @@
             const c = hit[n] || { H: 0, T: 0, I: 0, S: 0, A: 0, B: 0 }, tot = c.H + c.T + c.I + c.S + c.A + c.B;
             const b = { nama: n, kelas: roleRg === 'guru' ? '' : kelasPengampuRg(n, roleRg), ...c, tot, persen: tot ? Math.round((c.H + c.T) / tot * 1000) / 10 : null };
             if (roleRg === 'mustahiq') {   // 3 aspek: absen malam, absen konsorsium, hafalan kelas; nilai akhir = rata-rata aspek yang punya data
-                const pc = (a, t) => t ? Math.round(a / t * 1000) / 10 : null, m = c.malam || [0, 0], k = c.konsorsium || [0, 0], h = hafalanKelasRg(n, sampai);
+                const pc = (a, t) => t ? Math.round(a / t * 1000) / 10 : null, m = c.malam || [0, 0], k = c.konsorsium || [0, 0], h = hafalanKelasRg(n);
                 b.malamP = pc(m[0], m[1]); b.malamD = m; b.konsP = pc(k[0], k[1]); b.konsD = k; b.hafP = pc(h.setor, h.total); b.hafD = h;
                 const ada = [b.malamP, b.konsP, b.hafP].filter(x => x !== null);
                 b.persen = ada.length ? Math.round(ada.reduce((a, x) => a + x, 0) / ada.length * 10) / 10 : null;
@@ -9675,7 +9792,7 @@
             const sel = (p, a, b) => `<td style="text-align:center;">${p === null ? '<span style="color:#94a3b8;">-</span>' : `<b style="color:${w(p)};">${p}%</b><br><span style="font-size:12px; color:var(--text-muted);">${a} / ${b}</span>`}</td>`;
             tb.innerHTML = baris.length ? baris.map((b, i) => `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(b.nama)}</strong></td><td>${escAa(b.kelas || '-')}</td>${sel(b.malamP, b.malamD[0], b.malamD[1])}${sel(b.konsP, b.konsD[0], b.konsD[1])}${sel(b.hafP, b.hafD.setor, b.hafD.total)}<td style="text-align:center; font-weight:700;">${b.persen === null ? '-' : b.persen + '%'}</td><td style="text-align:center; font-weight:700;">${b.rank === null ? '-' : b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] + ' ' + b.rank : b.rank}</td></tr>`).join("")
                 : `<tr><td colspan="8" class="no-data">Belum ada guru dengan kode jabatan MUSTAHIQ/QOH (atur di Rombongan Belajar).</td></tr>`;
-            document.getElementById('rgCounter').innerText = `${baris.length} guru | Nilai Akhir = rata-rata dari aspek yang punya data (absen malam, absen konsorsium, hafalan kelas). Absen = (Hadir + Telat) ÷ tercatat; Hafalan = siswa sudah setor ÷ siswa wajib setor, s.d. akhir periode.`;
+            document.getElementById('rgCounter').innerText = `${baris.length} guru | Nilai Akhir = rata-rata dari aspek yang punya data (absen malam, absen konsorsium, hafalan kelas). Absen = (Hadir + Telat) ÷ tercatat; Hafalan = siswa sudah setor ÷ siswa wajib setor, hanya hafalan Wajib, direkap satu tahun ajaran penuh (tidak mengikuti bulan yang dipilih).`;
             return;
         }
         tb.innerHTML = baris.length ? baris.map((b, i) => `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(b.nama)}</strong></td>${roleRg === 'guru' ? '' : `<td>${escAa(b.kelas || '-')}</td>`}${['H', 'T', 'I', 'S', 'A', 'B'].map(k => `<td style="text-align:center;">${b[k]}</td>`).join("")}<td style="text-align:center;">${b.tot}</td><td style="text-align:center; font-weight:700;">${b.persen === null ? '-' : b.persen + '%'}</td><td style="text-align:center; font-weight:700;">${b.rank === null ? '-' : b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] + ' ' + b.rank : b.rank}</td></tr>`).join("")
@@ -10994,7 +11111,7 @@
         const tb = document.getElementById('tableBodyJadwalMengajar');
         const counter = document.getElementById('jadwalMengajarCounter');
         if (!daftar.length) {
-            tb.innerHTML = `<tr><td colspan="5" class="no-data">${databaseJadwal.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran."}</td></tr>`;
+            tb.innerHTML = `<tr><td colspan="4" class="no-data">${databaseJadwal.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran."}</td></tr>`;
             counter.innerText = ""; return;
         }
         // Kelompokkan per jam (sel Jam & Waktu digabung)
@@ -11006,7 +11123,7 @@
             const jm = posisiJam(g.jam);
             const berlangsung = jamAktif && jm && jamAktif.nama === jm.nama;
             // satu baris judul per jam (tanpa rowspan, sehingga susunan tabel tidak bisa bergeser), lalu baris-baris jadwal di bawahnya
-            html += `<tr class="jm-judul ${berlangsung ? 'jm-judul-now' : ''}"><td colspan="5"><span class="jm-judul-jam"><i class="fa-regular fa-clock"></i> ${escAa(g.jam)}</span>
+            html += `<tr class="jm-judul ${berlangsung ? 'jm-judul-now' : ''}"><td colspan="4"><span class="jm-judul-jam"><i class="fa-regular fa-clock"></i> ${escAa(g.jam)}</span>
                 <span class="jm-judul-waktu">${jm ? `${jm.mulai} - ${jm.selesai}` : 'waktu belum diatur'}</span>
                 ${berlangsung ? '<span class="badge-status badge-hadir" style="min-width:auto; font-size:11px;">Berlangsung</span>' : ''}
                 <span class="jm-judul-jml">${g.baris.length} kelas</span></td></tr>`;
@@ -11014,7 +11131,7 @@
                 no++;
                 html += `<tr class="jm-row ${berlangsung ? 'jm-now' : ''}" data-g="${gi}">
                     <td><b>${no}</b></td>
-                    <td><strong>${j.kelas}${j.bagian}</strong></td><td>${escAa(j.mapel)}</td><td>${escAa(j.guru || '-')}</td>
+                    <td><strong>${j.kelas}${j.bagian} - ${escAa(j.mapel)}</strong></td><td>${escAa(j.guru || '-')}</td>
                     <td style="text-align:center;">${tombolAbsenJM(j)}</td>
                 </tr>`;
             });
@@ -11297,7 +11414,7 @@
         const cr = (o, t) => kalLewat(o) ? `~${t}~` : t;
         const blok = o => `📌 : ${cr(o, o.k.nama)}\n📅 : ${cr(o, rentangKal(o.mulai, o.selesai))}\n⏰ : ${cr(o, waktuKal(o.k))}\n👤 : ${cr(o, o.k.pj || '-')}\n📝 : ${cr(o, o.k.ket || '-')}`;
         const kepala = semua ? `*KALENDER PENDIDIKAN*\n*MUADALAH WUSTHA AL-AMIRIYYAH*\n${namaBulanKalender[kalBulan]} ${kalTahun}\n\n` : '';
-        window.open(`https://wa.me/?text=${encodeURIComponent(kepala + pilih.map(blok).join('\n\n'))}`, '_blank');
+        bukaPopupShareWaAa(kepala + pilih.map(blok).join('\n\n'));
     }
 
     // Daftar kejadian yang bersinggungan dengan bulan yang ditampilkan
@@ -12233,6 +12350,7 @@
     const nRp = n => (n === null || n === undefined) ? '<span class="rp-kosong">-</span>' : fmtNilai(Math.round(n * 100) / 100);
 
     function bukaRaport() {
+        tombolKopRaport();
         const t = document.getElementById('rpTahun'), lama = t.value;
         const tahun = [...new Set([tahunAjaran, ...daftarTahunAjaran.map(x => x.tahun)])].filter(Boolean).sort();
         t.innerHTML = tahun.map(x => `<option value="${x}">${x}</option>`).join("");
@@ -12296,7 +12414,7 @@
     function tutupUrutMapelRaport() { document.getElementById('modalOverlayUrutMapel').style.display = 'none'; }
     function isiUrutMapelRaport() {
         const kelas = document.getElementById('umKelas').value;
-        const nama = [...new Set(databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama))];
+        const nama = [...new Set(namaMapelDinilai(kelas))];
         umDraf = urutMapelRaport(kelas, nama);
         gambarUrutMapelRaport();
     }
@@ -12328,7 +12446,7 @@
         if (modeRaport === 'semester') {
             // Nilai Akhir = STS 10% + SAS/SAT 30% + Tugas 20% + Praktek 15% + Sikap 10% + Keaktifan 15% (sama dengan Input Nilai Siswa)
             const sem = v('rpSemester'), gen = sem === 'Genap', kS = gen ? ['PTS Genap', 'SAT'] : ['PTS Ganjil', 'SAS'];
-            const nm = urutMapelRaport(kelas, [...new Set(databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama))]);
+            const nm = urutMapelRaport(kelas, [...new Set(namaMapelDinilai(kelas))]);
             const mapelS = nm.map(n => ({
                 nama: n,
                 sts: nilaiUjianData[[tahun, kS[0], kelas, bagian, n].join('|')] || {},
@@ -12340,7 +12458,7 @@
         }
         const jenis = v('rpUjian');
         const semester = (jenis === 'PTS Genap' || jenis === 'SAT') ? 'Genap' : 'Ganjil';
-        const namaMapel = [...new Set(databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama))];
+        const namaMapel = [...new Set(namaMapelDinilai(kelas))];
         const prefix = [tahun, jenis, kelas, bagian].join('|') + '|';
         Object.keys(nilaiUjianData).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)).forEach(nm => { if (!namaMapel.includes(nm)) namaMapel.push(nm); });
         const mapel = urutMapelRaport(kelas, namaMapel).map(nm => ({ nama: nm, nilai: nilaiUjianData[prefix + nm] || {} }));
@@ -12355,6 +12473,34 @@
     }
     const rataRp = a => { const x = a.filter(n => n !== null && n !== undefined); return x.length ? x.reduce((p, q) => p + q, 0) / x.length : null; };
 
+    // ---- Kop raport (gambar unggahan, tampil di atas setiap lembar raport) ----
+    let kopRaport = '';
+    try { kopRaport = localStorage.getItem('kop_raport_local') || ''; } catch (e) {}
+    function tombolKopRaport() { const h = document.getElementById('rpKopHapus'); if (h) h.style.display = kopRaport ? 'inline-flex' : 'none'; }
+    function unggahKopRaport(inp) {
+        const f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (!/^image\//.test(f.type)) return tampilkanNotifikasi("⚠️ File harus berupa gambar (PNG/JPG).", "var(--warning-color)");
+        const rd = new FileReader();
+        rd.onload = () => {
+            const img = new Image();
+            img.onload = () => {   // diperkecil agar ringan disimpan & disinkronkan
+                const sk = Math.min(1, 1400 / img.width), c = document.createElement('canvas');
+                c.width = Math.round(img.width * sk); c.height = Math.round(img.height * sk);
+                const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+                kopRaport = c.toDataURL('image/jpeg', 0.9);
+                try { localStorage.setItem('kop_raport_local', kopRaport); } catch (e) { tampilkanNotifikasi("⚠️ Kop gagal disimpan (penyimpanan penuh), hanya berlaku sampai halaman ditutup.", "var(--warning-color)"); }
+                tombolKopRaport(); tampilkanRaport(); tampilkanNotifikasi("✓ Kop raport dipasang.");
+            };
+            img.onerror = () => tampilkanNotifikasi("⚠️ Gambar tidak bisa dibaca.", "var(--warning-color)");
+            img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+    }
+    function hapusKopRaport() {
+        kopRaport = ''; try { localStorage.removeItem('kop_raport_local'); } catch (e) {}
+        tombolKopRaport(); tampilkanRaport(); tampilkanNotifikasi("✓ Kop raport dihapus.", "var(--warning-color)");
+    }
     function raportHtml(sw, ctx, rank, jml) {
         const nis = String(sw.NIS), baris = barisMapelRaport(ctx, nis), rata = rataRp(baris.map(b => b.nilai));
         const kls = `${ctx.kelas}${ctx.bagian}`, catKey = [ctx.tahun, ctx.jenis, nis].join('|');
@@ -12371,16 +12517,23 @@
         databaseRiwayatAbsensi.forEach(a => { if (String(a.NIS) === nis && a.Tanggal >= ctx.per.mulai && a.Tanggal <= ctx.per.selesai && h[a.Status] !== undefined) h[a.Status]++; });
         const wali = waliKelasRaport(sw, ctx.kelas, ctx.bagian);
         const smt = ctx.mode === 'semester';
-        const tabelMapel = baris.length ? baris.map((b, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(b.nama)}</td>${smt ? `<td class="c">${nRp(b.sts)}</td><td class="c">${nRp(b.akh)}</td><td class="c">${nRp(b.th)}</td><td class="c">${nRp(b.pr)}</td><td class="c">${nRp(b.sk)}</td><td class="c">${nRp(b.kea)}</td>` : ''}<td class="c"><b>${nRp(b.nilai)}</b></td><td class="c"><b>${predRp(b.nilai)}</b></td></tr>`).join("")
+        // Dipisah menurut Kriteria di menu Mata Pelajaran: Keagamaan Islam di atas, Pendidikan Umum di bawah (yang belum diatur kriterianya di bagian terakhir)
+        const barisMp = b => `<td>${escRp(b.nama)}</td>${smt ? `<td class="c">${nRp(b.sts)}</td><td class="c">${nRp(b.akh)}</td><td class="c">${nRp(b.th)}</td><td class="c">${nRp(b.pr)}</td><td class="c">${nRp(b.sk)}</td><td class="c">${nRp(b.kea)}</td>` : ''}<td class="c"><b>${nRp(b.nilai)}</b></td><td class="c"><b>${predRp(b.nilai)}</b></td>`;
+        const kriteriaMp = nama => { const r = databaseMapel.filter(m => m.nama === nama && (m.kelas === ctx.kelas || m.kelas === "SEMUA")); return (r.find(m => m.kelas === ctx.kelas && m.kriteria) || r.find(m => m.kriteria) || {}).kriteria || ''; };
+        const grupMp = [['Keagamaan Islam', 'Keagamaan Islam'], ['Pendidikan Umum', 'Pendidikan Umum'], ['', 'Lainnya (kriteria belum diatur)']]
+            .map(([k, label]) => ({ label, isi: baris.filter(b => kriteriaMp(b.nama) === k) })).filter(g => g.isi.length);
+        const tabelMapel = baris.length ? grupMp.map(g => `<tr class="rp-grup"><td colspan="${smt ? 10 : 4}">${escRp(g.label)}</td></tr>`
+                + g.isi.map((b, i) => `<tr><td class="c">${i + 1}</td>${barisMp(b)}</tr>`).join("")).join("")
             : `<tr><td colspan="${smt ? 10 : 4}" class="c rp-kosong">Belum ada mata pelajaran untuk kelas ini.</td></tr>`;
         const headMapel = smt ? `<th class="c">STS</th><th class="c">${ctx.lAkhir}</th><th class="c">Tugas</th><th class="c">Praktek</th><th class="c">Sikap</th><th class="c">Keaktifan</th><th class="c">Nilai Akhir</th><th class="c">Predikat</th>` : `<th class="c" style="width:90px;">Nilai</th><th class="c" style="width:90px;">Predikat</th>`;
         const namaKompRp = [...new Set(ev.flatMap(x => x.komp.map(k => k.nama)))];
-        const tabelEv = ev.length ? ev.map(x => `<tr><td class="c">Evaluasi ${x.ke}</td>${namaKompRp.map(n => { const k = x.komp.find(z => z.nama === n); return `<td class="c">${k ? nRp(x.r[k.id]) : '-'}</td>`; }).join("")}<td class="c"><b>${nRp(rataEval(x.r, x.komp))}</b></td></tr>`).join("") : `<tr><td colspan="${2 + namaKompRp.length}" class="c rp-kosong">Belum ada nilai evaluasi.</td></tr>`;
+        const tabelEv = ev.length ? ev.map(x => `<tr><td class="c">Evaluasi ${x.ke}</td>${namaKompRp.map(n => { const k = x.komp.find(z => z.nama === n); return `<td class="c">${k ? nRp(x.r[k.id]) : '-'}</td>`; }).join("")}<td class="c"><b>${nRp(rataEval(x.r, x.komp))}</b></td></tr>`).join("") : `<tr><td colspan="${2 + Math.max(namaKompRp.length, 1)}" class="c rp-kosong">Belum ada nilai evaluasi.</td></tr>`;
         const tabelEks = eks.length ? eks.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${nRp(x.nilai)}</td><td class="c"><b>${predRp(x.nilai === undefined ? null : x.nilai)}</b></td><td>${escRp(x.ket)}</td></tr>`).join("") : `<tr><td colspan="5" class="c rp-kosong">Tidak mengikuti ekstrakurikuler.</td></tr>`;
         const totalHadir = h.Hadir + h.Telat + h.Izin + h.Sakit + h.Alfa + h.Bolos;
         const tglCetak = formatTanggalIndo(tanggalISOLokal());
         return `<div class="raport-lembar">
-            <div class="rp-judul"><b>LAPORAN HASIL BELAJAR (RAPORT)</b><span>${escRp(ctx.ujian)} &bull; Tahun Ajaran ${escRp(ctx.tahun)}</span></div>
+            ${kopRaport ? `<img class="rp-kop" src="${kopRaport}" alt="Kop">` : ''}
+            <div class="rp-judul"><b>LAPORAN HASIL BELAJAR</b><span>Tahun Ajaran ${escRp(ctx.tahun)}</span></div>
             <div class="rp-ident">
                 <div><span>Nama</span><span>: <b>${escRp(sw["Nama Lengkap"])}</b></span></div><div><span>Kelas / Bagian</span><span>: ${escRp(kls)}</span></div>
                 <div><span>NIS</span><span>: ${escRp(nis)}</span></div><div><span>Pondok</span><span>: ${escRp(sw["Pondok"] || "-")}</span></div>
@@ -12462,6 +12615,8 @@
     function cetakRaport() {
         if (!document.querySelector('#areaRaport .raport-lembar')) return tampilkanNotifikasi("⚠️ Pilih Kelas dan Bagian terlebih dahulu!", "var(--warning-color)");
         setUkuranCetak('a4-portrait');
+        // Dengan kop: kop menempel 1 mm dari tepi atas, kiri, dan kanan kertas; isi lainnya tetap berjarak 12 mm dari tepi
+        if (kopRaport) document.getElementById('dynamicPageSize').innerHTML = '@media print { @page { size: A4 portrait; margin: 1mm; } #raportPage .raport-lembar { padding: 0 11mm 11mm 11mm !important; box-sizing: border-box; } #raportPage .raport-lembar .rp-kop { margin: 0 -10mm 4px -10mm !important; width: calc(100% + 20mm) !important; max-width: none !important; } }';
         window.print();
         setUkuranCetak('');
     }
@@ -12514,7 +12669,7 @@
     function isiMapelNilaiKomp() {
         const sel = document.getElementById('nkMapel'), kelas = document.getElementById('nkKelas').value, lama = sel.value;
         if (!kelas) { sel.innerHTML = '<option value="" disabled selected>Pilih kelas dulu...</option>'; return; }
-        const nama = [...new Set(databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama))].sort();
+        const nama = [...new Set(namaMapelDinilai(kelas))].sort();
         sel.innerHTML = nama.length
             ? '<option value="" disabled selected>Pilih Mata Pelajaran...</option>' + nama.map(n => `<option value="${n}">${n}</option>`).join("")
             : '<option value="" disabled selected>Belum ada mapel untuk kelas ini</option>';
@@ -13289,7 +13444,7 @@
         const mapelNilai = Object.keys(nilaiUjianData).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length));
         if (akhirMode) Object.keys(nilaiKompData).filter(k => k.startsWith(prefKomp) && (semester === 'Genap' ? k.endsWith('|Genap') : !k.endsWith('|Genap')))
             .forEach(k => mapelNilai.push(k.slice(prefKomp.length, k.length - sufKomp.length)));
-        const mapel = [...new Set([...databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama), ...mapelNilai])].sort();
+        const mapel = [...new Set([...namaMapelDinilai(kelas), ...mapelNilai.filter(n => !mapelDikecualikan(kelas, n))])].sort();
         const dasarAkhir = {};
         if (akhirMode) mapel.forEach(m => dasarAkhir[m] = {
             sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bagian, m].join('|')] || {},
@@ -13339,7 +13494,7 @@
         const kelas = document.getElementById('nilaiKelas').value;
         const lama = sel.value;
         if (!kelas) { sel.innerHTML = '<option value="" disabled selected>Pilih kelas dulu...</option>'; return; }
-        const nama = [...new Set(databaseMapel.filter(m => m.kelas === kelas || m.kelas === "SEMUA").map(m => m.nama))].sort();
+        const nama = [...new Set(namaMapelDinilai(kelas))].sort();
         sel.innerHTML = nama.length
             ? '<option value="" disabled selected>Pilih Mata Pelajaran...</option>' + nama.map(n => `<option value="${n}">${n}</option>`).join("")
             : '<option value="" disabled selected>Belum ada mapel untuk kelas ini</option>';
@@ -13925,7 +14080,7 @@
         tampilkanRekapAg();
         if (!dataExportRekapAg.length) return tampilkanNotifikasi('Peringatan: Tidak ada data rekap untuk dibagikan!', 'var(--warning-color)');
         const r = hitungRekapAg(), mode = document.getElementById('rekapAgMode').value;
-        const ikon = { H: '✅', T: '⏰', I: '🅸', S: '🤒', B: '🅱️', A: '❌' }, nama = { H: 'Hadir', T: 'Telat', I: 'Izin', S: 'Sakit', B: 'Bolos', A: 'Alfa' };
+        const ikon = { H: '✅', T: '⏰', I: 'ℹ️', S: '🤒', B: '🅱️', A: '❌' }, nama = { H: 'Hadir', T: 'Telat', I: 'Izin', S: 'Sakit', B: 'Bolos', A: 'Alfa' };
         const ringkas = d => Object.keys(ikon).filter(k => d[k] > 0).map(k => `${ikon[k]}${d[k]}`).join(' ') || '-';
         const periode = r.mulai === r.selesai ? new Date(r.mulai + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()
             : `${formatTanggalIndo(r.mulai)} S/D ${formatTanggalIndo(r.selesai)}`.toUpperCase();
@@ -13948,7 +14103,7 @@
             });
         }
         teks = teks.replace(/\n+$/, '\n') + `\n*Keterangan:*\n` + Object.keys(ikon).map(k => `${ikon[k]} = ${nama[k]}`).join('\n') + `\n(angka = ${mode === 'siswa' ? 'jumlah pertemuan' : 'jumlah siswa'})`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(teks.trim())}`, '_blank');
+        bukaPopupShareWaAa(teks.trim());
     }
     function downloadExcelRekapAg() {
         tampilkanRekapAg();
@@ -15182,6 +15337,7 @@ function toggleLayarPenuh() {
         pasang('maqro_eval_local', function (v) { maqroEvalData = obj(v); });
         pasang('penguji_eval_local', function (v) { daftarPengujiEval = arr(v).filter(function (x) { return x && x.nama; }); });
         pasang('kop_lembar_eval_local', function () { kopLembarEval = localStorage.getItem('kop_lembar_eval_local') || ''; });
+        pasang('kop_raport_local', function () { kopRaport = localStorage.getItem('kop_raport_local') || ''; tombolKopRaport(); if (document.getElementById('areaRaport').innerHTML) tampilkanRaport(); });
         pasang('rombel_manual_local', function (v) { rombelManual = arr(v); });
         pasang('rombel_pengampu_local', function (v) { rombelPengampu = obj(v); });
         pasang('jabatan_local', function (v) { if (Array.isArray(v)) daftarJabatan = v; });
