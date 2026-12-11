@@ -964,9 +964,10 @@
             @page { size: A4 landscape; margin: 8mm; }
             html { zoom: 1 !important; }   /* abaikan zoom tampilan saat dicetak */
             #tabelGridJadwal { table-layout: fixed; min-width: 0 !important; font-size: 10px !important; }
+            #sectionMapelGrid, #sectionMapelGrid *, #ketCetakGridJadwal, #ketCetakGridJadwal *, #ttdCetakGridJadwal, #ttdCetakGridJadwal * { color: #000 !important; opacity: 1 !important; }
             #tabelGridJadwal { border-collapse: collapse !important; border: 2px solid #0f172a !important; }
             #tabelGridJadwal th, #tabelGridJadwal td { border: 1.5px solid #1e293b !important; }
-            #tabelGridJadwal thead th { border-bottom: 2px solid #0f172a !important; background: #e2e8f0 !important; color: #0f172a !important; }
+            #tabelGridJadwal thead th { border-bottom: 2px solid #0f172a !important; background: #e2e8f0 !important; color: #000 !important; }
             #tabelGridJadwal tbody td:first-child { border-right: 2px solid #0f172a !important; }
             #tabelGridJadwal td, #tabelGridJadwal th, #tabelGridJadwal div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .table-wrapper {
@@ -1405,8 +1406,8 @@
             #bodyNilaiEval td.ne-in { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0 !important; border-top:1px dashed #e2e8f0 !important; }
             #bodyNilaiEval td.ne-in::before { content:attr(data-label); font-weight:600; font-size:13px; flex:1; }
             #bodyNilaiEval td.ne-in .ne-input { box-sizing:border-box; width:min(140px,45%) !important; max-width:none; flex:0 0 auto; }
-            #bodyNilaiEval td.ne-rata { display:grid; grid-template-columns:minmax(0,1fr) min(140px,45%); column-gap:12px; align-items:center; text-align:center !important; padding:8px 0 0 !important; margin-top:4px; border-top:2px solid #e2e8f0 !important; }
-            #bodyNilaiEval td.ne-rata::before { content:attr(data-label); font-weight:600; font-size:13px; text-align:left; justify-self:start; }
+            #bodyNilaiEval td.ne-rata, #bodyNilaiEval td.ne-jumlah { display:grid; grid-template-columns:minmax(0,1fr) min(140px,45%); column-gap:12px; align-items:center; text-align:center !important; padding:8px 0 0 !important; margin-top:4px; border-top:2px solid #e2e8f0 !important; }
+            #bodyNilaiEval td.ne-rata::before, #bodyNilaiEval td.ne-jumlah::before { content:attr(data-label); font-weight:600; font-size:13px; text-align:left; justify-self:start; }
         }
         /* Input Maqro' - dasar (HP/tablet): materi & maqro' bertumpuk */
         #mqDaftar { display:flex; flex-direction:column; gap:12px; max-width:640px; }
@@ -1666,6 +1667,10 @@
                 <span class="icon"><i class="fa-solid fa-chalkboard-user"></i></span>
                 <span class="text">Jadwal Mengajar</span>
             </button></li>
+                <li><button class="nav-btn nav-sub" id="tabSilabus" onclick="pindahHalaman('silabusPage', 'tabSilabus')">
+                <span class="icon"><i class="fa-solid fa-list-check"></i></span>
+                <span class="text">Silabus</span>
+            </button></li>
                 <li><button class="nav-btn nav-sub" id="tabKalender" onclick="pindahHalaman('kalenderPage', 'tabKalender')">
                 <span class="icon"><i class="fa-solid fa-calendar-days"></i></span>
                 <span class="text">Kalender Pendidikan</span>
@@ -1726,7 +1731,7 @@
             </button></li>
                 <li><button class="nav-btn nav-sub" id="tabHafalan" onclick="pindahHalaman('hafalanPage', 'tabHafalan')">
                 <span class="icon"><i class="fa-solid fa-book-quran"></i></span>
-                <span class="text">Data Hafalan</span>
+                <span class="text">Data Muhafadzoh</span>
             </button></li>
                 <li><button class="nav-btn nav-sub" id="tabEkskul" onclick="pindahHalaman('ekskulPage', 'tabEkskul')">
                 <span class="icon"><i class="fa-solid fa-futbol"></i></span>
@@ -2132,6 +2137,7 @@
                         <select id="gridKelas" class="filter-select" onchange="tampilkanGridJadwal()"></select>
                         <select id="gridBagian" class="filter-select" onchange="tampilkanGridJadwal()"></select>
                         <select id="gridGuru" class="filter-select" onchange="tampilkanGridJadwal()"></select>
+                        <div class="cek-dd" id="gridHari" data-opsi="Sabtu|Minggu|Senin|Selasa|Rabu|Kamis|Jumat" data-semua="Semua Hari" data-saat-ubah="tampilkanGridJadwal" style="min-width:150px;"><button type="button" class="cek-dd-btn" onclick="cekBuka('gridHari')"><span class="cek-dd-teks">Semua Hari</span><span>▾</span></button><div class="cek-dd-list"></div></div>
                     </div>
                     <div class="action-group">
                         <button type="button" class="btn-submit" onclick="cetakGridJadwal()" style="font-weight: bold;"><i class="fa-solid fa-print"></i><span class="btn-text"> Print</span></button>
@@ -2144,13 +2150,15 @@
                         <tbody id="bodyGridJadwal"></tbody>
                     </table>
                 </div>
-                <div class="counter" id="counterGridJadwal" style="margin-top:10px;"></div>
+                <div class="counter hide-on-print" id="counterGridJadwal" style="margin-top:10px;"></div>
+                <div id="ttdCetakGridJadwal" class="show-on-print" style="margin-top:28px; page-break-inside:avoid;"></div>
                 </div>
 
                 <div id="sectionMapelJadwal" style="display:none;">
                 <p style="color:var(--text-muted); font-size:14px; margin-bottom:20px;">
                     Jadwal pelajaran per kelas dan bagian: hari, jam (dari Data Jam Mengajar), mata pelajaran, dan guru pengajar.
                 </p>
+                <div id="alertDuplikatJadwal" style="display:none; background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; border-radius:10px; padding:12px 16px; font-size:13px; margin-bottom:14px;"></div>
                 <div class="table-controls">
                     <div class="filter-group">
                         <select id="filterJadwalKelas" class="filter-select" onchange="tampilkanJadwal()">
@@ -2161,8 +2169,9 @@
                             <option value="">Semua Bagian</option>
                             <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
                         </select>
-                        <select id="filterJadwalHari" class="filter-select" onchange="tampilkanJadwal()">
-                            <option value="">Semua Hari</option>
+                        <div class="cek-dd" id="filterJadwalHari" data-opsi="Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu" data-semua="Semua Hari" data-saat-ubah="tampilkanJadwal" style="min-width:150px;"><button type="button" class="cek-dd-btn" onclick="cekBuka('filterJadwalHari')"><span class="cek-dd-teks">Semua Hari</span><span>▾</span></button><div class="cek-dd-list"></div></div>
+                        <select id="filterJadwalGuru" class="filter-select" style="min-width:190px;" onchange="tampilkanJadwal()">
+                            <option value="">Semua Guru</option>
                         </select>
                     </div>
                     <div class="action-group">
@@ -2197,26 +2206,26 @@
             </div>
         </div>
 
-        <!-- HALAMAN: DATA HAFALAN -->
+        <!-- HALAMAN: DATA MUHAFADZOH -->
         <div id="hafalanPage" class="page">
             <div class="data-card">
-                <h3 class="hide-on-print"><i class="fa-solid fa-book-quran"></i> Data Hafalan</h3>
+                <h3 class="hide-on-print"><i class="fa-solid fa-book-quran"></i> Data Muhafadzoh</h3>
 
                 <div class="rekap-tab-group hide-on-print">
-                    <button type="button" id="tabHafalanData" class="rekap-tab-btn active" onclick="pindahTabHafalan('data')"><i class="fa-solid fa-book-quran"></i> Data Hafalan</button>
-                    <button type="button" id="tabHafalanInput" class="rekap-tab-btn" onclick="pindahTabHafalan('input')"><i class="fa-solid fa-microphone-lines"></i> Input Hafalan</button>
-                    <button type="button" id="tabHafalanMonitor" class="rekap-tab-btn" onclick="pindahTabHafalan('monitor')"><i class="fa-solid fa-list-check"></i> Monitoring Hafalan</button>
+                    <button type="button" id="tabHafalanData" class="rekap-tab-btn active" onclick="pindahTabHafalan('data')"><i class="fa-solid fa-book-quran"></i> Data Muhafadzoh</button>
+                    <button type="button" id="tabHafalanInput" class="rekap-tab-btn" onclick="pindahTabHafalan('input')"><i class="fa-solid fa-microphone-lines"></i> Input Muhafadzoh</button>
+                    <button type="button" id="tabHafalanMonitor" class="rekap-tab-btn" onclick="pindahTabHafalan('monitor')"><i class="fa-solid fa-list-check"></i> Monitoring Muhafadzoh</button>
                     <button type="button" id="tabHafalanRekap" class="rekap-tab-btn" onclick="pindahTabHafalan('rekap')"><i class="fa-solid fa-ranking-star"></i> Rekapitulasi</button>
                 </div>
 
-                <!-- ==== TAB: DATA HAFALAN ==== -->
+                <!-- ==== TAB: DATA MUHAFADZOH ==== -->
                 <div id="sectionHafalanData">
-                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Daftar hafalan yang diajarkan, beserta keterangan wajib atau sunnah.</p>
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Daftar Muhafadzoh yang diajarkan, beserta keterangan wajib atau sunnah.</p>
                 <div class="table-controls">
                     <div class="filter-group">
                         <div class="search-wrapper">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                            <input type="text" id="searchHafalan" class="search-box" style="padding-left: 38px;" placeholder="Cari Kode / Nama Hafalan..." oninput="tampilkanHafalan()">
+                            <input type="text" id="searchHafalan" class="search-box" style="padding-left: 38px;" placeholder="Cari Kode / Nama Muhafadzoh..." oninput="tampilkanHafalan()">
                         </div>
                         <select id="filterHafalanKelas" class="filter-select" style="min-width:150px;" onchange="tampilkanHafalan()">
                             <option value="">Semua Kelas</option>
@@ -2233,7 +2242,7 @@
                         </select>
                     </div>
                     <div class="action-group">
-                        <button type="button" class="btn-submit" onclick="bukaModalHafalan()" style="font-weight: bold;"><i class="fa-solid fa-plus"></i><span class="btn-text"> Tambah Hafalan</span></button>
+                        <button type="button" class="btn-submit" onclick="bukaModalHafalan()" style="font-weight: bold;"><i class="fa-solid fa-plus"></i><span class="btn-text"> Tambah Muhafadzoh</span></button>
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -2242,7 +2251,7 @@
                             <tr>
                                 <th style="width: 50px;">No</th>
                                 <th style="width: 130px;">Kode</th>
-                                <th>Nama Hafalan</th>
+                                <th>Nama Muhafadzoh</th>
                                 <th style="width: 100px;">Kelas</th>
                                 <th style="width: 120px;">Tingkat</th>
                                 <th style="width: 160px;">Keterangan</th>
@@ -2252,12 +2261,12 @@
                         <tbody id="tableBodyHafalan" data-kolom-kunci="1"></tbody>
                     </table>
                 </div>
-                <div class="counter" id="hafalanCounter">Total: 0 Hafalan</div>
+                <div class="counter" id="hafalanCounter">Total: 0 Muhafadzoh</div>
                 </div>
 
-                <!-- ==== TAB: INPUT HAFALAN ==== -->
+                <!-- ==== TAB: INPUT MUHAFADZOH ==== -->
                 <div id="sectionHafalanMonitor" style="display:none;">
-                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;"><b>Klik ikon</b> untuk mengubah status setoran (otomatis tercatat di Input Hafalan dengan tanggal hari ini dan penjaga yang diisi di kolom Penjaga); gunakan kotak <b>Semua</b> di bawah nama hafalan untuk mencentang satu kolom sekaligus. Pantau hafalan setiap siswa: <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> sudah disetorkan, <i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> hafalan wajib yang belum disetorkan, <i class="fa-solid fa-minus" style="color:#94a3b8;"></i> hafalan sunnah yang belum disetorkan. Arahkan kursor ke ikon untuk melihat tanggal dan penjaga.</p>
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;"><b>Klik ikon</b> untuk mengubah status setoran (otomatis tercatat di Input Muhafadzoh dengan tanggal hari ini dan penjaga yang diisi di kolom Penjaga); gunakan kotak <b>Semua</b> di bawah nama Muhafadzoh untuk mencentang satu kolom sekaligus. Pantau Muhafadzoh setiap siswa: <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> sudah disetorkan, <i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> Muhafadzoh wajib yang belum disetorkan, <i class="fa-solid fa-minus" style="color:#94a3b8;"></i> Muhafadzoh sunnah yang belum disetorkan. Arahkan kursor ke ikon untuk melihat tanggal dan penjaga.</p>
                 <div class="table-controls">
                     <div class="filter-group">
                         <div class="search-wrapper">
@@ -2272,7 +2281,7 @@
                         <select id="filterMonitorStatus" class="filter-select" style="min-width:190px;" onchange="tampilkanMonitorHafalan()">
                             <option value="">Semua Status</option><option value="selesai">Wajib Selesai</option><option value="belum">Wajib Belum Selesai</option>
                         </select>
-                        <input type="text" id="mhPenjaga" class="filter-select" list="daftarPenjagaHafalan" autocomplete="off" style="min-width:220px;" placeholder="Penjaga (untuk centang)..." title="Nama penjaga yang dicatat saat Anda mencentang hafalan di tabel ini" oninput="convertToUpperCase(this)">
+                        <input type="text" id="mhPenjaga" class="filter-select" list="daftarPenjagaHafalan" autocomplete="off" style="min-width:220px;" placeholder="Penjaga (untuk centang)..." title="Nama penjaga yang dicatat saat Anda mencentang Muhafadzoh di tabel ini" oninput="convertToUpperCase(this)">
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -2285,7 +2294,7 @@
                 </div>
 
                 <div id="sectionHafalanRekap" style="display:none;">
-                <p class="hide-on-print" style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekapitulasi setoran hafalan dalam tiga tabel (Kelas 7, 8, dan 9) dengan hafalan sesuai tingkatannya dan kolom yang sejajar antar tabel: jumlah siswa yang <b>sudah setor</b> tiap hafalan beserta <b>persentasenya</b>, diurutkan menjadi <b>peringkat kelas</b> yang digabung dari semua tingkat (7, 8, dan 9).</p>
+                <p class="hide-on-print" style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekapitulasi setoran Muhafadzoh dalam tiga tabel (Kelas 7, 8, dan 9) dengan Muhafadzoh sesuai tingkatannya dan kolom yang sejajar antar tabel: jumlah siswa yang <b>sudah setor</b> tiap Muhafadzoh beserta <b>persentasenya</b>, diurutkan menjadi <b>peringkat kelas</b> yang digabung dari semua tingkat (7, 8, dan 9).</p>
                 <div class="table-controls">
                     <div class="filter-group">
                         <select id="filterRekapHafalanJenis" class="filter-select" style="min-width:190px;" onchange="tampilkanRekapHafalan()">
@@ -2302,7 +2311,7 @@
                 </div>
 
                 <div id="sectionHafalanInput" style="display:none;">
-                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Ketik <b>NIS</b> siswa, pilih <b>hafalan</b>, isi <b>penjaga</b>, lalu tekan <b>Enter</b> atau klik Simpan. Tanggal tercatat otomatis hari ini.</p>
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Ketik <b>NIS</b> siswa, pilih <b>Muhafadzoh</b>, isi <b>penjaga</b>, lalu tekan <b>Enter</b> atau klik Simpan. Tanggal tercatat otomatis hari ini.</p>
                 <div id="alertInputHafalan" class="alert-modal-jadwal" role="alert" style="display:none; margin-top:0;"></div>
                 <div class="form-row" style="margin-bottom: 10px; flex-wrap: wrap; align-items: flex-end;">
                     <div class="form-group">
@@ -2310,7 +2319,7 @@
                         <input type="text" id="ihNis" inputmode="numeric" autocomplete="off" placeholder="Ketik / scan NIS..." oninput="cekNisInputHafalan()" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('ihHafalan').focus();}">
                     </div>
                     <div class="form-group">
-                        <label for="ihHafalan">Hafalan</label>
+                        <label for="ihHafalan">Muhafadzoh</label>
                         <select id="ihHafalan" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('ihPenjaga').focus();}"></select>
                     </div>
                     <div class="form-group">
@@ -2328,7 +2337,7 @@
                     <div class="filter-group">
                         <div class="search-wrapper">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                            <input type="text" id="searchInputHafalan" class="search-box" style="padding-left: 38px;" placeholder="Cari NIS / Nama / Hafalan / Penjaga..." oninput="tampilkanInputHafalan()">
+                            <input type="text" id="searchInputHafalan" class="search-box" style="padding-left: 38px;" placeholder="Cari NIS / Nama / Muhafadzoh / Penjaga..." oninput="tampilkanInputHafalan()">
                         </div>
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                             <input type="date" id="filterInputHafalanDari" class="filter-select" style="width:auto;" onchange="ubahTanggalInputHafalan()" title="Dari tanggal">
@@ -2348,7 +2357,7 @@
                                 <th>NIS</th>
                                 <th>Nama Siswa</th>
                                 <th>Kelas</th>
-                                <th>Hafalan</th>
+                                <th>Muhafadzoh</th>
                                 <th>Penjaga</th>
                                 <th style="width: 90px; text-align: center;">Aksi</th>
                             </tr>
@@ -2781,7 +2790,7 @@
                         <select id="filterMasalahKelas" class="filter-select" onchange="tampilkanMasalah()"><option value="">Semua Kelas</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select>
                         <select id="filterMasalahBagian" class="filter-select" onchange="tampilkanMasalah()"><option value="">Semua Bagian</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
                         <select id="filterMasalahKategori" class="filter-select" style="min-width:180px;" onchange="tampilkanMasalah()"></select>
-                        <select id="filterMasalahTingkat" class="filter-select" style="min-width:160px;" onchange="tampilkanMasalah()"><option value="">Semua Tingkat</option><option value="Ringan">Ringan</option><option value="Sedang">Sedang</option><option value="Berat">Berat</option></select>
+                        <select id="filterMasalahTingkat" class="filter-select" style="min-width:160px;" onchange="tampilkanMasalah()"><option value="">Semua Tingkat</option></select>
                         <select id="filterMasalahStatus" class="filter-select" style="min-width:190px;" onchange="tampilkanMasalah()"><option value="">Semua Status</option><option value="Dalam Penanganan">Dalam Penanganan</option><option value="Selesai">Selesai</option></select>
                     </div>
                     <div class="action-group">
@@ -2814,6 +2823,38 @@
         </div>
 
         <!-- HALAMAN: KALENDER PENDIDIKAN -->
+        <div id="silabusPage" class="page">
+            <style>@media print { #silabusPage th:last-child, #silabusPage td:last-child { display:none !important; } #silabusPage tr { break-inside:avoid; } #silabusPage .table-wrapper { max-height:none !important; overflow:visible !important; } }</style>
+            <div class="data-card">
+                <h3><i class="fa-solid fa-list-check"></i> Silabus</h3>
+                <p class="hide-on-print" style="color: var(--text-muted); font-size:14px; margin: -5px 0 16px;">Rencana materi per mata pelajaran, kelas, dan semester: urutan pertemuan, materi pokok, kitab/referensi, dan alokasi jam.</p>
+                <div class="form-row hide-on-print" style="margin-bottom: 12px; flex-wrap: wrap;">
+                    <div class="form-group"><label for="silTahun">Tahun Ajaran</label><select id="silTahun" onchange="tampilkanSilabus()"></select></div>
+                    <div class="form-group"><label for="silSemester">Semester</label><select id="silSemester" onchange="tampilkanSilabus()"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+                    <div class="form-group"><label for="silKelas">Kelas</label><select id="silKelas" onchange="isiMapelSilabus(); tampilkanSilabus()"><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
+                    <div class="form-group"><label for="silMapel">Mata Pelajaran</label><select id="silMapel" onchange="tampilkanSilabus()"></select></div>
+                </div>
+                <div id="silJudulCetak" class="show-on-print" style="text-align:center; font-size:15px; margin-bottom:10px;"></div>
+                <div class="table-controls hide-on-print">
+                    <div class="filter-group">
+                        <div class="search-wrapper"><i class="fa-solid fa-magnifying-glass search-icon"></i><input type="text" id="searchSilabus" class="search-box" style="padding-left: 38px;" placeholder="Cari materi / referensi..." oninput="tampilkanSilabus()"></div>
+                    </div>
+                    <div class="action-group">
+                        <button type="button" class="btn-submit" onclick="bukaModalSilabus()"><i class="fa-solid fa-plus"></i><span class="btn-text"> Tambah Materi</span></button>
+                        <button type="button" class="btn-download" onclick="exportSilabus()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
+                        <button type="button" class="btn-download" onclick="cetakSilabus()"><i class="fa-solid fa-print"></i><span class="btn-text"> Cetak</span></button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table style="min-width: 760px;">
+                        <thead><tr><th style="width:50px;">No</th><th style="width:90px; text-align:center;">Pertemuan Ke-</th><th>Materi Pokok</th><th>Kitab / Referensi</th><th style="width:80px; text-align:center;">Jam</th><th>Keterangan</th><th style="width:110px; text-align:center;">Aksi</th></tr></thead>
+                        <tbody id="tableBodySilabus"></tbody>
+                    </table>
+                </div>
+                <div class="counter" id="counterSilabus"></div>
+            </div>
+        </div>
+
         <div id="kalenderPage" class="page">
             <div class="data-card">
                 <h3><i class="fa-solid fa-calendar-days"></i> Kalender Pendidikan</h3>
@@ -2857,6 +2898,7 @@
                                 <th>Waktu</th>
                                 <th>Kegiatan</th>
                                 <th>Kategori</th>
+                                <th>Kelas</th>
                                 <th>PJ</th>
                                 <th>Keterangan</th>
                                 <th style="width: 120px; text-align: center;">Aksi</th>
@@ -3413,7 +3455,7 @@
                     <div class="form-group"><label for="dnKelas">Kelas</label>
                         <select id="dnKelas" onchange="tampilkanDataNilai()"><option value="" disabled selected>Pilih Kelas...</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
                     <div class="form-group"><label for="dnBagian">Bagian</label>
-                        <select id="dnBagian" onchange="tampilkanDataNilai()"><option value="" disabled selected>Pilih Bagian...</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+                        <select id="dnBagian" onchange="tampilkanDataNilai()"><option value="" disabled selected>Pilih Bagian...</option><option value="SEMUA">Semua</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
                 </div>
                 <div class="table-controls">
                     <div class="filter-group">
@@ -4863,38 +4905,12 @@
                 <input type="text" id="kal_pj" list="daftarGuruKalender" class="uppercase-input" autocomplete="off" placeholder="Pilih guru atau ketik nama / panitia" oninput="convertToUpperCase(this)">
                 <datalist id="daftarGuruKalender"></datalist>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="kal_mulai">Tanggal Mulai</label>
-                    <input type="date" id="kal_mulai" required onchange="if(!document.getElementById('kal_selesai').value || document.getElementById('kal_selesai').value < this.value) document.getElementById('kal_selesai').value = this.value;">
-                </div>
-                <div class="form-group">
-                    <label for="kal_selesai">Tanggal Selesai</label>
-                    <input type="date" id="kal_selesai" required>
-                </div>
-            </div>
-            <div class="form-group" id="groupKalKecuali">
-                <label>Kecualikan tanggal <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
-                <div class="form-row" style="margin-bottom:6px;">
-                    <div class="form-group" style="margin-bottom:0;"><input type="date" id="kal_kec_dari" title="Dari tanggal"></div>
-                    <div class="form-group" style="margin-bottom:0;"><input type="date" id="kal_kec_sampai" title="Sampai tanggal (kosongkan jika hanya satu hari)"></div>
-                </div>
-                <button type="button" class="btn-cancel" style="display:block; width:100%; margin-bottom:6px;" onclick="tambahKecualiKalender()"><i class="fa-solid fa-ban"></i> Tambah Pengecualian</button>
-                <small style="color:var(--text-muted);">Isi satu tanggal, atau dua tanggal (dari &ndash; sampai) untuk beberapa hari. Tanggal ini tidak dicantumkan di kalender.</small>
-                <div id="daftarKecualiKalender" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="kal_jam_mulai">Jam Mulai <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
-                    <input type="time" id="kal_jam_mulai">
-                </div>
-                <div class="form-group">
-                    <label for="kal_jam_selesai">Jam Selesai <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
-                    <input type="time" id="kal_jam_selesai">
-                </div>
+            <div class="form-group">
+                <label>Kelas <span style="font-weight:400; color:var(--text-muted);">(tidak dipilih = Umum)</span></label>
+                <div class="cek-dd" id="kal_kelas" data-opsi="Semua|7|8|9" data-semua="Umum (tidak dipilih)" data-saat-ubah="kalKelasUbah"><button type="button" class="cek-dd-btn" onclick="cekBuka('kal_kelas')"><span class="cek-dd-teks">Umum (tidak dipilih)</span><span>▾</span></button><div class="cek-dd-list"></div></div>
             </div>
             <div class="form-group">
-                <label for="kal_ulang">Ulangi</label>
+                <label for="kal_ulang">Pengulangan</label>
                 <select id="kal_ulang" onchange="ubahUlangKalender()">
                     <option value="none">Tidak berulang</option>
                     <option value="mingguan">Setiap minggu</option>
@@ -4914,10 +4930,40 @@
                     <label style="font-weight:500;"><input type="checkbox" class="kal-hari" value="0"> Minggu</label>
                 </div>
             </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kal_mulai" id="lblKalMulai">Tanggal Mulai</label>
+                    <input type="date" id="kal_mulai" required onchange="if(!document.getElementById('kal_selesai').value || document.getElementById('kal_selesai').value < this.value || document.getElementById('kal_ulang').value !== 'none') document.getElementById('kal_selesai').value = this.value; ubahUlangKalender();">
+                </div>
+                <div class="form-group" id="groupKalSelesai">
+                    <label for="kal_selesai">Tanggal Selesai</label>
+                    <input type="date" id="kal_selesai" required onchange="ubahUlangKalender()">
+                </div>
+            </div>
+            <div class="form-group" id="groupKalKecuali">
+                <label>Kecualikan tanggal <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
+                <div class="form-row" style="margin-bottom:6px;">
+                    <div class="form-group" style="margin-bottom:0;"><input type="date" id="kal_kec_dari" title="Dari tanggal"></div>
+                    <div class="form-group" style="margin-bottom:0;"><input type="date" id="kal_kec_sampai" title="Sampai tanggal (kosongkan jika hanya satu hari)"></div>
+                </div>
+                <button type="button" class="btn-cancel" style="display:block; width:100%; margin-bottom:6px;" onclick="tambahKecualiKalender()"><i class="fa-solid fa-ban"></i> Tambah Pengecualian</button>
+                <small style="color:var(--text-muted);">Isi satu tanggal, atau dua tanggal (dari &ndash; sampai) untuk beberapa hari. Tanggal ini tidak dicantumkan di kalender.</small>
+                <div id="daftarKecualiKalender" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+            </div>
             <div class="form-group" id="groupKalSampai" style="display:none;">
                 <label for="kal_sampai">Berulang sampai <span style="font-weight:400; color:var(--text-muted);">(kosongkan = tanpa batas waktu)</span></label>
                 <input type="date" id="kal_sampai">
                 <small style="color:var(--text-muted);">Tanggal mulai/selesai di atas adalah kejadian pertama.</small>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kal_jam_mulai">Jam Mulai <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
+                    <input type="time" id="kal_jam_mulai">
+                </div>
+                <div class="form-group">
+                    <label for="kal_jam_selesai">Jam Selesai <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
+                    <input type="time" id="kal_jam_selesai">
+                </div>
             </div>
             <div class="form-group">
                 <label for="kal_ket">Keterangan <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label>
@@ -4932,7 +4978,7 @@
     </div>
 </div>
 
-<!-- MODAL DATA HAFALAN (POP-UP) -->
+<!-- MODAL DATA MUHAFADZOH (POP-UP) -->
 <div id="modalOverlayHafalan" class="modal-overlay">
     <div class="modal-box" style="max-width: 440px; text-align: left;">
         <h3 id="judulModalHafalan" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 20px; font-size: 20px; font-weight: 700;"></h3>
@@ -4944,7 +4990,7 @@
                 <input type="text" id="hafalan_kode" readonly style="background:#f1f5f9; color:#64748b; font-weight:700;">
             </div>
             <div class="form-group">
-                <label for="hafalan_nama">Nama Hafalan</label>
+                <label for="hafalan_nama">Nama Muhafadzoh</label>
                 <input type="text" id="hafalan_nama" class="uppercase-input" required placeholder="Cth: JUZ 30 / ALFIYAH / DOA SEHARI-HARI" oninput="convertToUpperCase(this)">
             </div>
             <div class="form-row">
@@ -5171,7 +5217,7 @@
                 </div>
                 <div class="form-group">
                     <label for="masalah_tingkat">Tingkat</label>
-                    <select id="masalah_tingkat" required><option value="Ringan">Ringan</option><option value="Sedang">Sedang</option><option value="Berat">Berat</option></select>
+                    <select id="masalah_tingkat" required></select>
                 </div>
             </div>
             <div class="form-group">
@@ -5247,6 +5293,27 @@
             <div class="btn-group" style="margin-top: 25px;">
                 <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
                 <button type="button" class="btn-cancel" style="display: block;" onclick="tutupModalJadwal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL SILABUS (POP-UP) -->
+<div id="modalOverlaySilabus" class="modal-overlay">
+    <div class="modal-box" style="max-width: 520px; text-align: left;">
+        <h3 id="judulModalSilabus" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 20px; font-size: 20px; font-weight: 700;"></h3>
+        <form id="formSilabus" novalidate>
+            <input type="hidden" id="silEditId" value="">
+            <div class="form-row">
+                <div class="form-group"><label for="sil_ke">Pertemuan Ke-</label><input type="number" id="sil_ke" min="1" max="200" step="1" required></div>
+                <div class="form-group"><label for="sil_jam">Alokasi Jam <small style="font-weight:400; color:var(--text-muted);">(opsional)</small></label><input type="number" id="sil_jam" min="0" max="100" step="1"></div>
+            </div>
+            <div class="form-group"><label for="sil_materi">Materi Pokok</label><textarea id="sil_materi" rows="3" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:14px;"></textarea></div>
+            <div class="form-group"><label for="sil_ref">Kitab / Referensi <small style="font-weight:400; color:var(--text-muted);">(opsional)</small></label><input type="text" id="sil_ref" placeholder="Contoh: Fathul Qorib, Bab Thaharah hal. 1-5"></div>
+            <div class="form-group"><label for="sil_ket">Keterangan <small style="font-weight:400; color:var(--text-muted);">(opsional)</small></label><input type="text" id="sil_ket"></div>
+            <div class="btn-group" style="margin-top: 25px;">
+                <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                <button type="button" class="btn-cancel" style="display: block;" onclick="tutupModalSilabus()">Batal</button>
             </div>
         </form>
     </div>
@@ -5586,7 +5653,7 @@
 
             <div class="form-group">
                 <label for="nipy_guru">NIPY</label>
-                <input type="text" id="nipy_guru" placeholder="Nomor Induk Pegawai Yayasan (opsional)">
+                <input type="text" id="nipy_guru" placeholder="Nomor Induk Pegawai Yayasan (wajib, tidak boleh sama)">
             </div>
 
             <div class="form-group">
@@ -6033,7 +6100,7 @@
             var baru = false, panasBaru = [];
             Object.keys(r.daftar || {}).forEach(function (k) {
                 if (!sinkron(k) || !(r.daftar[k] > (S.ver[k] || 0))) return;
-                if (window.sinkronPanas && window.sinkronPanas[k] && !S.pend[k]) panasBaru.push(k); else { S.remote[k] = 1; baru = true; }
+                if (window.sinkronPanas && window.sinkronPanas[k]) { if (!S.pend[k]) panasBaru.push(k); /* ada simpanan lokal tertunda: akan digabung otomatis saat terkirim, tanpa spanduk */ } else { S.remote[k] = 1; baru = true; }
             });
             if (panasBaru.length && !S.sibuk) {
                 var versi = {}; Object.keys(r.daftar).forEach(function (k) { versi[k] = panasBaru.indexOf(k) >= 0 ? (S.ver[k] || 0) : r.daftar[k]; });
@@ -6042,7 +6109,7 @@
                     panasBaru.forEach(function (k) {
                         var d = r2.data && r2.data[k]; if (!d || S.pend[k]) return;
                         S.terapkan = true; rawSet(k, d.nilai); S.terapkan = false; S.ver[k] = d.v; S.base[k] = d.nilai;
-                        if (!panas(k)) { S.remote[k] = 1; }
+                        if (!panas(k)) { S.remote[k] = 1; } else delete S.remote[k];
                     });
                     simpanVer(); tampilBanner();
                 }).catch(function () { panasBaru.forEach(function (k) { S.remote[k] = 1; }); tampilBanner(); });
@@ -6288,7 +6355,7 @@
     // seluruh kode lain yang membaca/menulis .value tetap berfungsi normal.
     const comboRegistry = {};
 
-    function buatSearchableSelect(selectId, placeholder) {
+    function buatSearchableSelect(selectId, placeholder, bolehKosong) {
         const select = document.getElementById(selectId);
         if (!select || select.dataset.comboReady) return;
         select.dataset.comboReady = "1";
@@ -6339,7 +6406,7 @@
         }
 
         input.addEventListener('focus', () => renderList(""));
-        input.addEventListener('input', () => renderList(input.value));
+        input.addEventListener('input', () => { if (bolehKosong && !input.value.trim()) select.value = ""; renderList(input.value); });
         input.addEventListener('blur', () => {
             setTimeout(() => {
                 list.classList.remove('show');
@@ -6375,6 +6442,7 @@
     buatSearchableSelect('dob_tanggal', 'Tanggal');
     buatSearchableSelect('dob_bulan', 'Bulan');
     buatSearchableSelect('dob_tahun', 'Cari Tahun...');
+    buatSearchableSelect('jadwal_guru', 'Cari / pilih guru (kosongkan = belum ditentukan)...', true);
 
     function toggleSidebar() {
         document.getElementById('sidebarMenu').classList.toggle('collapsed');
@@ -6544,6 +6612,7 @@
         else if(pageId === 'aksesPage') bukaAkses();
         else if(pageId === 'rombelPage') tampilkanRombel();
         else if(pageId === 'mapelPage') tampilkanMapel();
+        else if(pageId === 'silabusPage') bukaHalamanSilabus();
         else if(pageId === 'jamPage') tampilkanJamMengajar();
         else if(pageId === 'jadwalMengajarPage') bukaHalamanJadwalMengajar();
         else if(pageId === 'absenGuruPage') bukaHalamanAbsenGuru();
@@ -8668,20 +8737,27 @@
                 const workbook = XLSX.read(dataBytes, { type: 'array' });
                 const dataJson = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
                 if (dataJson.length === 0) { tampilkanNotifikasi("Gagal: File Excel kosong atau format tidak sesuai.", "var(--danger-color)"); inputElement.value = ""; return; }
-                let baru = 0, diperbarui = 0;
+                let baru = 0, diperbarui = 0; const ditolak = [];
+                const kunci = x => String(x || '').trim().toUpperCase();
                 dataJson.forEach(item => {
                     const b = bacaBarisGuru(item);
                     if (!b.nama) return;
                     if (b.serdik !== 'PNS') b.serdikPns = b.serdikPns || "-";
-                    const ada = databaseGuru.findIndex(g => (g.nama || "").toUpperCase() === b.nama);
-                    if (ada >= 0) { // nama sama: perbarui data lama, kolom kosong di Excel tidak menimpa data yang sudah ada
-                        const lama = databaseGuru[ada];
+                    // NIPY = kunci utama: cocokkan lewat NIPY dulu; bila NIPY kosong di Excel, cocokkan lewat nama (data lama)
+                    let ada = b.nipy ? databaseGuru.findIndex(g => kunci(g.nipy) === kunci(b.nipy)) : databaseGuru.findIndex(g => kunci(g.nama) === kunci(b.nama));
+                    if (ada < 0 && b.nipy) { // NIPY baru; bila nama sama dengan guru lama yang belum ber-NIPY, lengkapi NIPY-nya
+                        const poNama = databaseGuru.findIndex(g => kunci(g.nama) === kunci(b.nama) && !kunci(g.nipy)); if (poNama >= 0) ada = poNama;
+                    }
+                    if (ada >= 0) { // perbarui data lama, kolom kosong di Excel tidak menimpa data yang sudah ada
+                        const lama = databaseGuru[ada], namaLama = lama.nama;
                         Object.keys(b).forEach(k => { if (b[k] !== "") lama[k] = b[k]; });
+                        if (namaLama !== lama.nama) { try { databaseMapel.forEach(m => { if (m.guru === namaLama) m.guru = lama.nama; }); simpanMapel(); sinkronNamaGuruTerkait(namaLama, lama.nama); } catch (er) { console.error(er); } }
                         diperbarui++;
-                    } else { databaseGuru.push(b); baru++; }
+                    } else if (!b.nipy) { ditolak.push(`${b.nama} (NIPY kosong)`); }
+                    else { databaseGuru.push(b); baru++; }
                 });
                 simpanKeLokal(); tampilkanDataGuru(); tampilkanRekapStatistik();
-                tampilkanNotifikasi(`✓ Import asatidz selesai: ${baru} baru, ${diperbarui} diperbarui.`);
+                tampilkanNotifikasi(`✓ Import asatidz selesai: ${baru} baru, ${diperbarui} diperbarui.` + (ditolak.length ? ` ${ditolak.length} baris dilewati karena NIPY kosong: ${ditolak.slice(0, 3).join(', ')}${ditolak.length > 3 ? ', ...' : ''}` : ''), ditolak.length ? "var(--warning-color)" : undefined);
             } catch (error) {
                 console.error(error);
                 tampilkanNotifikasi("Terjadi kesalahan teknis saat membaca file Excel ini.", "var(--danger-color)");
@@ -8738,6 +8814,17 @@
         resetFormGuru();
     }
 
+    // Nama guru diubah di Data Asatidz -> semua data yang menyimpan nama itu ikut diperbarui
+    function sinkronNamaGuruTerkait(lama, baru) {
+        const sama = x => String(x || '').trim().toUpperCase() === String(lama).trim().toUpperCase();
+        databaseJadwal.forEach(j => { if (j.guru === lama) j.guru = baru; }); simpanJadwal();
+        Object.values(rombelPengampu).forEach(r => { if (r.wali === lama) r.wali = baru; if (r.mustahiq === lama) r.mustahiq = baru; }); simpanRombelPengampu();
+        Object.values(khususAa).forEach(tg => Object.values(tg || {}).forEach(k => Object.keys((k && k.extra) || {}).forEach(w => { k.extra[w] = (k.extra[w] || []).map(n => n === lama ? baru : n); })));
+        localStorage.setItem('aa_khusus_local', JSON.stringify(khususAa));
+        databaseUser.forEach(u => { if (u.guruNama === lama) u.guruNama = baru; }); simpanUser();
+        databaseEkskul.forEach(e => { if (sama(e.pembina)) e.pembina = baru.toUpperCase(); }); simpanEkskul();
+        databaseMasalah.forEach(m => { if (sama(m.pj)) m.pj = baru.toUpperCase(); }); simpanMasalah();
+    }
     document.getElementById('formGuru').addEventListener('submit', function(e) {
         e.preventDefault();
         const v = id => document.getElementById(id).value.trim();
@@ -8749,6 +8836,10 @@
         };
         if (!data.nama) return tampilkanNotifikasi("⚠️ Nama wajib diisi!", "var(--warning-color)");
         const idx = document.getElementById('editIndexGuru').value;
+        // NIPY = kunci utama asatidz: wajib diisi dan tidak boleh sama dengan guru lain
+        if (!data.nipy) return tampilkanNotifikasi("⚠️ NIPY wajib diisi (sebagai kunci utama asatidz)!", "var(--warning-color)");
+        const kembar = databaseGuru.findIndex((g, i) => String(g.nipy || '').trim().toUpperCase() === data.nipy.toUpperCase() && String(i) !== String(idx));
+        if (kembar >= 0) return tampilkanNotifikasi(`⚠️ NIPY ${data.nipy} sudah dipakai oleh ${databaseGuru[kembar].nama}. NIPY tidak boleh sama!`, "var(--danger-color)");
 
         if (idx === "") { databaseGuru.push(data); tampilkanNotifikasi("✓ Guru tersimpan!"); }
         else {
@@ -8761,6 +8852,7 @@
                     Object.values(absenAsatidzData).forEach(tg => Object.values(tg).forEach(sg => Object.values(sg).forEach(h => { if (h[namaLama] && !h[data.nama]) { h[data.nama] = h[namaLama]; } delete h[namaLama]; })));
                     simpanAbsenAsatidz();
                 }
+                try { sinkronNamaGuruTerkait(namaLama, data.nama); } catch (er) { console.error(er); }
             }
             tampilkanNotifikasi("✓ Diperbarui!", "var(--warning-color)");
         }
@@ -8830,7 +8922,10 @@
         const bagian = [`Tahun Ajaran ${tahunAjaran || "-"}`];
         if (v('gridKelas') || v('gridBagian')) bagian.push(`Kelas ${v('gridKelas') || "Semua"}${v('gridBagian') || ""}`); else bagian.push("Semua Kelas");
         if (v('gridGuru')) bagian.push(`Guru: ${v('gridGuru')}`);
-        document.getElementById('ketCetakGridJadwal').innerHTML = `<b style="font-size:18px;">JADWAL PELAJARAN MINGGUAN</b><br>${bagian.join(" &nbsp;|&nbsp; ")}`;
+        document.getElementById('ketCetakGridJadwal').innerHTML = `<b style="font-size:18px;">JADWAL PELAJARAN</b><br><b style="font-size:18px;">MUADALAH WUSTHA AL-AMIRIYYAH</b><br>${bagian.join(" &nbsp;|&nbsp; ")}`;
+        const kepala = kepalaMadrasahRaport(), wkm = wkmKurikulumPagi();
+        const blok = (jab, o) => `<div style="width:42%; text-align:center;"><div style="min-height:20px;">${jab === 'Kepala Madrasah' ? 'Mengetahui,' : 'Blokagung, ' + formatTanggalIndo(tanggalISOLokal())}</div><div style="font-weight:600;">${jab}</div><div style="height:70px;"></div><div style="font-weight:700; text-decoration:underline;">${escAa(o.nama || '................................')}</div>${o.nipy ? `<div style="font-size:12px;">NIPY. ${escAa(o.nipy)}</div>` : ''}</div>`;
+        document.getElementById('ttdCetakGridJadwal').innerHTML = `<div style="display:flex; justify-content:space-between; font-size:14px;">${blok('Kepala Madrasah', kepala)}${blok('WKM. Kurikulum', wkm)}</div>`;
         window.print();
     }
     function tampilkanGridJadwal() {
@@ -8839,18 +8934,19 @@
         const fb = sel('gridBagian', 'Semua Bagian', [...new Set([...document.querySelectorAll('#filterJadwalBagian option')].map(o => o.value).filter(Boolean).concat(databaseJadwal.map(j => j.bagian)))].sort());
         const fg = sel('gridGuru', 'Semua Guru', [...new Set(databaseJadwal.map(j => j.guru).filter(Boolean))].sort());
         const data = databaseJadwal.filter(j => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fg || j.guru === fg));
+        const hariTampil = hariGrid.filter(h => !cekDaftar('gridHari').length || cekDaftar('gridHari').includes(h));
         const satuKelas = !!(fk && fb);
         const jamUrut = databaseJam.slice().sort((a, b) => (a.mulai || "").localeCompare(b.mulai || ""));
         const namaJam = jamUrut.map(j => j.nama);
         data.forEach(j => { if (!namaJam.includes(j.jam)) namaJam.push(j.jam); }); // jam yang waktunya sudah dihapus
-        document.getElementById('headGridJadwal').innerHTML = `<tr><th style="width:150px; text-align:center;">Jam</th>${hariGrid.map(h => `<th style="text-align:center;">${h}</th>`).join("")}</tr>`;
+        document.getElementById('headGridJadwal').innerHTML = `<tr><th style="width:150px; text-align:center;">Jam</th>${hariTampil.map(h => `<th style="text-align:center; text-transform:uppercase;">${h}</th>`).join("")}</tr>`;
         const tb = document.getElementById('bodyGridJadwal');
-        if (!namaJam.length) { tb.innerHTML = `<tr><td colspan="${hariGrid.length + 1}" class="no-data">Belum ada Data Jam Mengajar.</td></tr>`; document.getElementById('counterGridJadwal').innerText = ""; return; }
+        if (!namaJam.length) { tb.innerHTML = `<tr><td colspan="${hariTampil.length + 1}" class="no-data">Belum ada Data Jam Mengajar.</td></tr>`; document.getElementById('counterGridJadwal').innerText = ""; return; }
         let terisi = 0, kosong = 0;
         tb.innerHTML = namaJam.map(nj => {
             const jm = databaseJam.find(x => x.nama === nj);
             const sel0 = `<td style="background:#f8fafc; text-align:center;"><strong>${nj}</strong><br><span style="color:var(--text-muted); font-size:12px;">${jm ? `${jm.mulai} - ${jm.selesai}` : '(waktu dihapus)'}</span></td>`;
-            const sel1 = hariGrid.map(h => {
+            const sel1 = hariTampil.map(h => {
                 const isi = data.filter(j => j.hari === h && j.jam === nj).sort((a, b) => a.kelas.localeCompare(b.kelas) || a.bagian.localeCompare(b.bagian));
                 if (!isi.length) { kosong++; return `<td style="background:#fecaca; border:1px solid #fca5a5; height:64px;"></td>`; }
                 terisi++;
@@ -8862,8 +8958,6 @@
     }
 
     function isiPilihanHariJadwal() {
-        const f = document.getElementById('filterJadwalHari');
-        if (f.options.length <= 1) f.innerHTML = '<option value="">Semua Hari</option>' + daftarHariJadwal.map(h => `<option value="${h}">${h}</option>`).join("");
         document.getElementById('jadwal_hari').innerHTML = daftarHariJadwal.map(h => `<option value="${h}">${h}</option>`).join("");
     }
 
@@ -8878,19 +8972,36 @@
         isiPilihanHariJadwal();
         const fk = document.getElementById('filterJadwalKelas').value;
         const fb = document.getElementById('filterJadwalBagian').value;
-        const fh = document.getElementById('filterJadwalHari').value;
+        const fh = cekDaftar('filterJadwalHari');
+        const eg = document.getElementById('filterJadwalGuru'), guruLama = eg.value;
+        const namaGuru = [...new Set(databaseJadwal.map(j => j.guru).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        eg.innerHTML = '<option value="">Semua Guru</option>' + namaGuru.map(n => `<option value="${escAa(n)}">${escAa(n)}</option>`).join("");
+        eg.value = namaGuru.includes(guruLama) ? guruLama : "";
+        const fg = eg.value;
         const tb = document.getElementById('tableBodyJadwal');
         const mulai = nama => { const j = databaseJam.find(x => x.nama === nama); return j ? j.mulai : "99:99"; };
         const daftar = databaseJadwal.map((j, idx) => ({ j, idx }))
-            .filter(({ j }) => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fh || j.hari === fh))
+            .filter(({ j }) => (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fh.length || fh.includes(j.hari)) && (!fg || j.guru === fg))
             .sort((a, b) => a.j.kelas.localeCompare(b.j.kelas) || a.j.bagian.localeCompare(b.j.bagian)
                 || daftarHariJadwal.indexOf(a.j.hari) - daftarHariJadwal.indexOf(b.j.hari) || mulai(a.j.jam).localeCompare(mulai(b.j.jam)));
         document.getElementById('jadwalCounter').innerText = `Total: ${daftar.length} Jadwal`;
+        // peringatan data kembar (mis. dari data lama / dua pengguna menyimpan bersamaan): satu kelas 2 pelajaran di jam yang sama, atau satu guru di 2 kelas di jam yang sama
+        const kembarKelas = {}, kembarGuru = {}, idxKembar = new Set();
+        databaseJadwal.forEach((j, i) => {
+            const k1 = [j.hari, j.jam, j.kelas, j.bagian].join('|'); (kembarKelas[k1] = kembarKelas[k1] || []).push(i);
+            if (j.guru) { const k2 = [j.hari, j.jam, j.guru].join('|'); (kembarGuru[k2] = kembarGuru[k2] || []).push(i); }
+        });
+        const pesanKembar = [];
+        Object.values(kembarKelas).filter(a => a.length > 1).forEach(a => { a.forEach(i => idxKembar.add(i)); const j = databaseJadwal[a[0]]; pesanKembar.push(`Kelas ${escAa(j.kelas + j.bagian)} hari ${escAa(j.hari)} jam ${escAa(j.jam)} terisi ${a.length}x: ${a.map(i => escAa(databaseJadwal[i].mapel)).join(' / ')}`); });
+        Object.values(kembarGuru).filter(a => a.length > 1).forEach(a => { a.forEach(i => idxKembar.add(i)); const j = databaseJadwal[a[0]]; pesanKembar.push(`${escAa(j.guru)} mengajar ${a.length} kelas sekaligus pada hari ${escAa(j.hari)} jam ${escAa(j.jam)}: ${a.map(i => escAa(databaseJadwal[i].kelas + databaseJadwal[i].bagian)).join(', ')}`); });
+        const al = document.getElementById('alertDuplikatJadwal');
+        al.style.display = pesanKembar.length ? 'block' : 'none';
+        al.innerHTML = pesanKembar.length ? `<b><i class="fa-solid fa-triangle-exclamation"></i> Ada ${pesanKembar.length} jadwal sama / bentrok (baris merah di tabel), mohon diperbaiki:</b><ul style="margin:6px 0 0 18px;">${pesanKembar.slice(0, 15).map(m => `<li>${m}</li>`).join('')}</ul>${pesanKembar.length > 15 ? `<div>... dan ${pesanKembar.length - 15} lainnya</div>` : ''}` : '';
         if (!daftar.length) {
             tb.innerHTML = `<tr><td colspan="8" class="no-data">${databaseJadwal.length ? "Jadwal tidak ditemukan." : "Belum ada jadwal pelajaran. Klik Tambah Jadwal."}</td></tr>`;
             return;
         }
-        tb.innerHTML = daftar.map(({ j, idx }, n) => `<tr>
+        tb.innerHTML = daftar.map(({ j, idx }, n) => `<tr${idxKembar.has(idx) ? ' style="background:#fee2e2;"' : ''}>
             <td><b>${n+1}</b></td><td>${j.hari}</td><td style="text-align:center;">${labelJamJadwal(j.jam)}</td><td><strong>${j.kelas}${j.bagian}</strong></td>
             <td><strong title="${escAa(j.mapel)}">${escAa(kodeMapelJadwal(j))}</strong></td><td style="text-align:center;"><b>${jamPerMingguJadwal(j)}</b></td><td>${j.guru || "-"}</td>
             <td style="text-align:center;">
@@ -8931,6 +9042,7 @@
         const sel = document.getElementById('jadwal_guru');
         sel.innerHTML = '<option value="">- Belum ditentukan -</option>' + nama.map(n => `<option value="${n}">${n}</option>`).join("");
         sel.value = nilai || "";
+        sinkronkanTampilan('jadwal_guru');
     }
     function isiGuruDariMapelJadwal(_, lewati) {
         if (lewati) return;
@@ -9060,6 +9172,90 @@
         };
         reader.readAsArrayBuffer(file);
     }
+
+    // ==== SILABUS: { id, tahun, semester, kelas, mapel, ke, materi, referensi, jam, ket } ====
+    let databaseSilabus = [];
+    try { databaseSilabus = JSON.parse(localStorage.getItem('silabus_local') || "[]"); if (!Array.isArray(databaseSilabus)) databaseSilabus = []; } catch (e) { databaseSilabus = []; }
+    function simpanSilabusLokal() { localStorage.setItem('silabus_local', JSON.stringify(databaseSilabus)); }
+    function isiMapelSilabus() {
+        const sel = document.getElementById('silMapel'), lama = sel.value, kelas = document.getElementById('silKelas').value;
+        const nama = [...new Set(mapelPadanKelas(kelas).map(m => m.nama))].sort((a, b) => a.localeCompare(b));
+        sel.innerHTML = nama.length ? nama.map(n => `<option value="${escAa(n)}">${escAa(n)}</option>`).join("") : '<option value="">(Belum ada mata pelajaran)</option>';
+        sel.value = nama.includes(lama) ? lama : (nama[0] || "");
+    }
+    function bukaHalamanSilabus() {
+        const st = document.getElementById('silTahun'), lama = st.value;
+        const tahun = [...new Set([tahunAjaran, ...daftarTahunAjaran.map(t => t.tahun)])].filter(Boolean).sort();
+        st.innerHTML = tahun.map(t => `<option value="${t}">${t}</option>`).join("");
+        st.value = (lama && tahun.includes(lama)) ? lama : (tahunAjaran || tahun[tahun.length - 1] || "");
+        isiMapelSilabus(); tampilkanSilabus();
+    }
+    function pilihanSilabus() { const v = id => document.getElementById(id).value; return { tahun: v('silTahun'), semester: v('silSemester'), kelas: v('silKelas'), mapel: v('silMapel') }; }
+    function daftarSilabusAktif() {
+        const p = pilihanSilabus();
+        return databaseSilabus.filter(x => x.tahun === p.tahun && x.semester === p.semester && x.kelas === p.kelas && x.mapel === p.mapel).sort((a, b) => (Number(a.ke) || 0) - (Number(b.ke) || 0));
+    }
+    function tampilkanSilabus() {
+        const tb = document.getElementById('tableBodySilabus'), p = pilihanSilabus(), kw = (document.getElementById('searchSilabus').value || '').trim().toLowerCase();
+        document.getElementById('silJudulCetak').innerHTML = `<b style="font-size:18px;">SILABUS ${escAa(p.mapel).toUpperCase()}</b><br>Kelas ${escAa(p.kelas)} &nbsp;|&nbsp; Semester ${escAa(p.semester)} &nbsp;|&nbsp; Tahun Ajaran ${escAa(p.tahun)}`;
+        const semua = daftarSilabusAktif();
+        const daftar = semua.filter(x => !kw || [x.materi, x.referensi, x.ket].some(t => String(t || '').toLowerCase().includes(kw)));
+        const total = semua.reduce((a, x) => a + (Number(x.jam) || 0), 0);
+        document.getElementById('counterSilabus').innerText = `Total: ${semua.length} pertemuan${total ? ` | Total alokasi: ${total} jam` : ''}`;
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="7" class="no-data">${semua.length ? 'Materi tidak ditemukan.' : 'Belum ada silabus untuk pilihan ini. Klik Tambah Materi.'}</td></tr>`; return; }
+        tb.innerHTML = daftar.map((x, n) => `<tr>
+            <td>${n + 1}</td><td style="text-align:center;">${escAa(x.ke)}</td><td style="white-space:pre-line;">${escAa(x.materi)}</td><td>${escAa(x.referensi) || '-'}</td>
+            <td style="text-align:center;">${x.jam !== "" && x.jam !== undefined ? escAa(x.jam) : '-'}</td><td>${escAa(x.ket) || '-'}</td>
+            <td style="text-align:center;"><div class="action-buttons" style="display:flex; gap:6px; justify-content:center;">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="editSilabus('${x.id}')"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="hapusSilabus('${x.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div></td></tr>`).join("");
+    }
+    function bukaModalSilabus() {
+        const p = pilihanSilabus(); if (!p.mapel) return tampilkanNotifikasi("⚠️ Pilih Mata Pelajaran terlebih dahulu.", "var(--warning-color)");
+        document.getElementById('formSilabus').reset(); document.getElementById('silEditId').value = "";
+        document.getElementById('judulModalSilabus').innerHTML = `<i class="fa-solid fa-list-check"></i> Tambah Materi — ${escAa(p.mapel)} (Kelas ${escAa(p.kelas)})`;
+        const ada = daftarSilabusAktif(); document.getElementById('sil_ke').value = ada.length ? Math.max(...ada.map(x => Number(x.ke) || 0)) + 1 : 1;
+        document.getElementById('modalOverlaySilabus').style.display = 'flex';
+    }
+    function editSilabus(id) {
+        const x = databaseSilabus.find(r => r.id === id); if (!x) return;
+        document.getElementById('formSilabus').reset(); document.getElementById('silEditId').value = id;
+        document.getElementById('judulModalSilabus').innerHTML = `<i class="fa-solid fa-pen"></i> Edit Materi — ${escAa(x.mapel)} (Kelas ${escAa(x.kelas)})`;
+        document.getElementById('sil_ke').value = x.ke; document.getElementById('sil_jam').value = x.jam === undefined ? "" : x.jam;
+        document.getElementById('sil_materi').value = x.materi || ""; document.getElementById('sil_ref').value = x.referensi || ""; document.getElementById('sil_ket').value = x.ket || "";
+        document.getElementById('modalOverlaySilabus').style.display = 'flex';
+    }
+    function tutupModalSilabus() { document.getElementById('modalOverlaySilabus').style.display = 'none'; }
+    function hapusSilabus(id) {
+        const x = databaseSilabus.find(r => r.id === id); if (!x) return;
+        showConfirm(`Hapus materi pertemuan ke-${x.ke} (${x.mapel})?`, () => {
+            databaseSilabus = databaseSilabus.filter(r => r.id !== id); simpanSilabusLokal(); tampilkanSilabus();
+            tampilkanNotifikasi("🗑 Materi silabus dihapus.", "var(--warning-color)");
+        });
+    }
+    document.getElementById('formSilabus').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const p = pilihanSilabus(), v = id => document.getElementById(id).value.trim(), editId = v('silEditId');
+        const ke = parseInt(v('sil_ke'), 10), materi = v('sil_materi');
+        if (!ke || ke < 1) return tampilkanNotifikasi("⚠️ Isi Pertemuan Ke- dengan angka minimal 1.", "var(--warning-color)");
+        if (!materi) return tampilkanNotifikasi("⚠️ Materi Pokok wajib diisi.", "var(--warning-color)");
+        const dasar = editId ? databaseSilabus.find(r => r.id === editId) : null, t = dasar || p;
+        if (databaseSilabus.some(r => r.id !== editId && r.tahun === t.tahun && r.semester === t.semester && r.kelas === t.kelas && r.mapel === t.mapel && Number(r.ke) === ke))
+            return tampilkanNotifikasi(`⚠️ Pertemuan ke-${ke} sudah ada untuk mata pelajaran ini. Tidak boleh sama.`, "var(--danger-color)");
+        const jam = v('sil_jam'), data = { ke, materi, referensi: v('sil_ref'), jam: jam === "" ? "" : Number(jam), ket: v('sil_ket') };
+        if (dasar) Object.assign(dasar, data);
+        else databaseSilabus.push({ id: 'sl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tahun: p.tahun, semester: p.semester, kelas: p.kelas, mapel: p.mapel, ...data });
+        simpanSilabusLokal(); tutupModalSilabus(); tampilkanSilabus(); tampilkanNotifikasi("✓ Materi silabus disimpan.");
+    });
+    function exportSilabus() {
+        const p = pilihanSilabus(), d = daftarSilabusAktif();
+        if (!d.length) return tampilkanNotifikasi("⚠️ Belum ada data silabus untuk diexport.", "var(--warning-color)");
+        const baris = d.map((x, i) => ({ "No": i + 1, "Pertemuan Ke-": x.ke, "Materi Pokok": x.materi, "Kitab / Referensi": x.referensi || "", "Jam": x.jam === undefined ? "" : x.jam, "Keterangan": x.ket || "" }));
+        tulisExcelNilai(baris, [5, 14, 50, 32, 8, 26], bersihNamaFile(`Silabus_${p.mapel}_Kelas${p.kelas}_${p.semester}_${p.tahun}`), "Silabus");
+        tampilkanNotifikasi("✓ Silabus berhasil diexport.");
+    }
+    function cetakSilabus() { window.print(); }
 
     function tutupModalJadwal() {
         document.getElementById('modalOverlayJadwal').style.display = 'none';
@@ -9312,7 +9508,7 @@
         tampilkanJamMengajar();
     });
 
-    // ==== DATA HAFALAN (daftar hafalan: Kode otomatis, Nama Hafalan, Keterangan Wajib/Sunnah) ====
+    // ==== DATA MUHAFADZOH (daftar hafalan: Kode otomatis, Nama Muhafadzoh, Keterangan Wajib/Sunnah) ====
     let databaseHafalan = []; // {kode, nama, kelas (7/8/9/SEMUA), tingkat (WUSTHA/ULYA/SEMUA), ket}
     const labelSemuaHafalan = v => (!v || v === 'SEMUA') ? 'Semua' : v;
     try { databaseHafalan = JSON.parse(localStorage.getItem('hafalan_master_local') || "[]"); } catch (e) { databaseHafalan = []; }
@@ -9338,14 +9534,14 @@
         const fkelas = document.getElementById('filterHafalanKelas').value;
         const ftingkat = document.getElementById('filterHafalanTingkat').value;
         const tb = document.getElementById('tableBodyHafalan');
-        // Hafalan berkelas/bertingkat "SEMUA" ikut tampil saat filter kelas/tingkat dipilih
+        // Muhafadzoh berkelas/bertingkat "SEMUA" ikut tampil saat filter kelas/tingkat dipilih
         const daftar = databaseHafalan.map((h, idx) => ({ h, idx }))
             .filter(({ h }) => (!fk || h.ket === fk) && (!fkelas || !h.kelas || h.kelas === 'SEMUA' || h.kelas === fkelas)
                 && (!ftingkat || !h.tingkat || h.tingkat === 'SEMUA' || h.tingkat === ftingkat) && (!kw || h.kode.toUpperCase().includes(kw) || h.nama.toUpperCase().includes(kw)))
             .sort((a, b) => a.h.kode.localeCompare(b.h.kode));
-        document.getElementById('hafalanCounter').innerText = `Total: ${daftar.length} Hafalan`;
+        document.getElementById('hafalanCounter').innerText = `Total: ${daftar.length} Muhafadzoh`;
         if (!daftar.length) {
-            tb.innerHTML = `<tr><td colspan="7" class="no-data">${databaseHafalan.length ? "Data hafalan tidak ditemukan." : "Belum ada data hafalan. Klik Tambah Hafalan."}</td></tr>`;
+            tb.innerHTML = `<tr><td colspan="7" class="no-data">${databaseHafalan.length ? "Data Muhafadzoh tidak ditemukan." : "Belum ada data Muhafadzoh. Klik Tambah Muhafadzoh."}</td></tr>`;
             return;
         }
         tb.innerHTML = daftar.map(({ h, idx }, n) => `<tr>
@@ -9362,7 +9558,7 @@
     function bukaModalHafalan() {
         peringatanHafalan("");
         document.getElementById('editIndexHafalan').value = "";
-        document.getElementById('judulModalHafalan').innerHTML = '<i class="fa-solid fa-book-quran"></i> Tambah Hafalan';
+        document.getElementById('judulModalHafalan').innerHTML = '<i class="fa-solid fa-book-quran"></i> Tambah Muhafadzoh';
         document.getElementById('formHafalan').reset();
         document.getElementById('hafalan_kode').value = kodeHafalanBerikutnya();
         document.getElementById('modalOverlayHafalan').style.display = 'flex';
@@ -9373,7 +9569,7 @@
         peringatanHafalan("");
         const h = databaseHafalan[idx];
         document.getElementById('editIndexHafalan').value = idx;
-        document.getElementById('judulModalHafalan').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Hafalan';
+        document.getElementById('judulModalHafalan').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Muhafadzoh';
         document.getElementById('hafalan_kode').value = h.kode;
         document.getElementById('hafalan_nama').value = h.nama;
         document.getElementById('hafalan_kelas').value = h.kelas || "SEMUA";
@@ -9393,18 +9589,18 @@
         const tingkat = document.getElementById('hafalan_tingkat').value;
         const editIdx = document.getElementById('editIndexHafalan').value;
         peringatanHafalan("");
-        if (!nama) return peringatanHafalan("Nama hafalan wajib diisi!");
+        if (!nama) return peringatanHafalan("Nama Muhafadzoh wajib diisi!");
         // Nama boleh sama asal kelasnya berbeda; "SEMUA" dianggap bentrok dengan kelas mana pun
         const bentrok = databaseHafalan.find((h, i) => h.nama === nama && String(i) !== String(editIdx)
             && (((h.kelas || 'SEMUA') === 'SEMUA') || kelas === 'SEMUA' || h.kelas === kelas));
         if (bentrok) {
             const kb = bentrok.kelas || 'SEMUA';
-            return peringatanHafalan(kb === kelas ? `Hafalan <b>${nama}</b> untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b> sudah ada!`
-                : `Hafalan <b>${nama}</b> sudah ada untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b>, bentrok dengan kelas <b>${kelas === 'SEMUA' ? 'Semua' : kelas}</b>. Pilih kelas lain.`);
+            return peringatanHafalan(kb === kelas ? `Muhafadzoh <b>${nama}</b> untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b> sudah ada!`
+                : `Muhafadzoh <b>${nama}</b> sudah ada untuk kelas <b>${kb === 'SEMUA' ? 'Semua' : kb}</b>, bentrok dengan kelas <b>${kelas === 'SEMUA' ? 'Semua' : kelas}</b>. Pilih kelas lain.`);
         }
         const data = { kode, nama, kelas, tingkat, ket };
-        if (editIdx === "") { databaseHafalan.push(data); tampilkanNotifikasi(`✓ Hafalan ${nama} ditambahkan.`); }
-        else { databaseHafalan[parseInt(editIdx)] = data; tampilkanNotifikasi(`✓ Hafalan ${nama} diperbarui.`, "var(--warning-color)"); }
+        if (editIdx === "") { databaseHafalan.push(data); tampilkanNotifikasi(`✓ Muhafadzoh ${nama} ditambahkan.`); }
+        else { databaseHafalan[parseInt(editIdx)] = data; tampilkanNotifikasi(`✓ Muhafadzoh ${nama} diperbarui.`, "var(--warning-color)"); }
         simpanHafalan();
         tutupModalHafalan();
         tampilkanHafalan();
@@ -9412,11 +9608,11 @@
 
     function hapusHafalan(idx) {
         const h = databaseHafalan[idx];
-        showConfirm(`Hapus hafalan ${h.nama} (${h.kode})?`, () => {
+        showConfirm(`Hapus Muhafadzoh ${h.nama} (${h.kode})?`, () => {
             databaseHafalan.splice(idx, 1);
             simpanHafalan();
             tampilkanHafalan();
-            tampilkanNotifikasi("🗑 Data hafalan dihapus.", "var(--warning-color)");
+            tampilkanNotifikasi("🗑 Data Muhafadzoh dihapus.", "var(--warning-color)");
         });
     }
 
@@ -9592,7 +9788,7 @@
         if (!semua.length) { tb.innerHTML = `<tr><td colspan="5" class="no-data">${kk && kk.libur ? 'Tanggal khusus: tidak ada KBM. Tambahkan guru pengawas lewat tombol Tanggal Khusus.' : (sesiAa === 'pagi' || sesiAa === 'malam') ? 'Tidak ada guru yang terjadwal mengajar pada hari dan jam ini (cek menu Jadwal Pelajaran).' : sesiAa === 'konsorsium' ? 'Belum ada guru berkode jabatan MUSTAHIQ/QOH. Tetapkan di menu Rombongan Belajar (kolom Mustahiq/Qoh).' : 'Belum ada data guru. Tambahkan di menu Data Asatidz.'}</td></tr>`; return; }
         const daftar = semua.filter(g => !cari || g.nama.toUpperCase().includes(cari));
         tb.innerHTML = daftar.length ? daftar.map((g, i) => {
-            const r = hari[g.nama] || {}, enc = encodeURIComponent(g.nama);
+            const r = hari[g.nama] || {}, enc = encodeURIComponent(g.nama).replace(/'/g, '%27');
             const tombol = statusAsatidz.map(([k, n, c]) => `<button type="button" class="status-choice-btn ${c} ${r.s === k ? 'active' : ''}" title="${n}" style="padding:7px 13px; min-width:40px; font-weight:700;" onclick="setStatusAsatidz('${enc}', '${k}')">${k}</button>`).join(" ");
             return `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(g.nama)}</strong>${ekstraW.has(g.nama) ? ' <span style="font-size:11px; background:#ffedd5; color:#9a3412; padding:2px 8px; border-radius:20px; font-weight:600;">Pengawas / Tambahan</span>' : ''}</td><td style="white-space:nowrap;">${tombol}</td>
                 <td style="text-align:center;"><input type="time" class="aa-input aa-jam" value="${escAa(r.jam || "")}" title="Jam kedatangan" ${r.s === 'H' || r.s === 'T' ? '' : 'disabled'} onchange="setIsianAsatidz('${enc}', 'jam', this.value)"></td>
@@ -9794,8 +9990,8 @@
             let sel = "";
             for (let d = 1; d <= jumlahHari; d++) {
                 const recs = b.hari[d], jam = b.jadwal[d], bg = jam ? 'background:#e0e7ff;' : '';
-                if (recs) sel += `<td class="${jam ? 'sel-jam' : ''}" onclick="editSelRekapAa('${encodeURIComponent(b.nama)}', ${d})" style="text-align:center; padding:3px 1px; cursor:pointer; ${bg}" title="${recs.map(r => escAa(r.w) + ': ' + info[r.s][0]).join(' | ')}${jam ? ' (mendapat jam)' : ' (tidak terjadwal)'} - klik untuk mengubah"><div style="display:flex; flex-direction:column; align-items:center; gap:1px;">${recs.map(r => `<span class="badge-status ${info[r.s][2]}" style="min-width:22px; padding:2px 4px; font-size:11px;">${r.s}</span>`).join("")}</div></td>`;
-                else sel += `<td class="${jam ? 'sel-jam' : ''}" onclick="editSelRekapAa('${encodeURIComponent(b.nama)}', ${d})" style="text-align:center; cursor:pointer; ${bg} color:${jam ? '#6366f1' : '#cbd5e1'};" title="${jam ? 'Mendapat jam, belum diabsen. ' : ''}Klik untuk mengisi/mengubah">${jam ? '&bull;' : '&mdash;'}</td>`;
+                if (recs) sel += `<td class="${jam ? 'sel-jam' : ''}" onclick="editSelRekapAa('${encodeURIComponent(b.nama).replace(/'/g, '%27')}', ${d})" style="text-align:center; padding:3px 1px; cursor:pointer; ${bg}" title="${recs.map(r => escAa(r.w) + ': ' + info[r.s][0]).join(' | ')}${jam ? ' (mendapat jam)' : ' (tidak terjadwal)'} - klik untuk mengubah"><div style="display:flex; flex-direction:column; align-items:center; gap:1px;">${recs.map(r => `<span class="badge-status ${info[r.s][2]}" style="min-width:22px; padding:2px 4px; font-size:11px;">${r.s}</span>`).join("")}</div></td>`;
+                else sel += `<td class="${jam ? 'sel-jam' : ''}" onclick="editSelRekapAa('${encodeURIComponent(b.nama).replace(/'/g, '%27')}', ${d})" style="text-align:center; cursor:pointer; ${bg} color:${jam ? '#6366f1' : '#cbd5e1'};" title="${jam ? 'Mendapat jam, belum diabsen. ' : ''}Klik untuk mengisi/mengubah">${jam ? '&bull;' : '&mdash;'}</td>`;
             }
             return `<tr><td><b>${i + 1}</b></td><td style="white-space:nowrap;"><strong>${escAa(b.nama)}</strong></td>${sel}${ringkas.map(([k, , fg]) => `<td style="text-align:center; font-weight:bold; color:${fg};">${b[k]}</td>`).join("")}<td style="text-align:center;">${b.nJadwal || '-'}</td><td style="text-align:center; font-weight:700;">${b.persen === null ? '-' : b.persen + '%'}</td></tr>`;
         }).join("") : `<tr><td colspan="${jumlahHari + 10}" class="no-data">${sesi === 'konsorsium' ? 'Belum ada guru berkode jabatan MUSTAHIQ/QOH.' : 'Belum ada guru yang mendapat jam atau diabsen pada bulan ini.'}</td></tr>`;
@@ -9830,7 +10026,7 @@
         const ts = daftarTahunAjaran.filter(x => x.tahun === tahun);
         return { tahun, dari: ts.map(x => x.mulai).filter(Boolean).sort()[0] || '', sampai: ts.map(x => x.selesai).filter(Boolean).sort().pop() || '' };
     }
-    // Prosentase hafalan kelas yang diampu Mustahiq/Qoh: siswa yang sudah setor / siswa yang wajib mengikuti hafalan WAJIB, direkap satu tahun ajaran penuh (tanpa melihat bulan)
+    // Prosentase Muhafadzoh kelas yang diampu Mustahiq/Qoh: siswa yang sudah setor / siswa yang wajib mengikuti Muhafadzoh WAJIB, direkap satu tahun ajaran penuh (tanpa melihat bulan)
     function hafalanKelasRg(nama) {
         const { dari, sampai } = rentangHafalanRg();
         const nm = String(nama).trim().toUpperCase(), setoran = new Set(databaseInputHafalan.filter(r => !r.tanggal || ((!dari || r.tanggal >= dari) && (!sampai || r.tanggal <= sampai))).map(r => r.nis + '|' + r.kode));
@@ -9894,7 +10090,7 @@
         const baris = [...nama].filter(n => !cari || n.toUpperCase().includes(cari)).sort((a, b) => a.localeCompare(b)).map(n => {
             const c = hit[n] || { H: 0, T: 0, I: 0, S: 0, A: 0, B: 0 }, tot = c.H + c.T + c.I + c.S + c.A + c.B;
             const b = { nama: n, kelas: roleRg === 'guru' ? '' : kelasPengampuRg(n, roleRg), ...c, tot, persen: tot ? Math.round((c.H + c.T) / tot * 1000) / 10 : null };
-            if (roleRg === 'mustahiq') {   // 3 aspek: absen malam, absen konsorsium, hafalan kelas; nilai akhir = rata-rata aspek yang punya data
+            if (roleRg === 'mustahiq') {   // 3 aspek: absen malam, absen konsorsium, Muhafadzoh kelas; nilai akhir = rata-rata aspek yang punya data
                 const pc = (a, t) => t ? Math.round(a / t * 1000) / 10 : null, m = c.malam || [0, 0], k = c.konsorsium || [0, 0], h = hafalanKelasRg(n);
                 b.malamP = pc(m[0], m[1]); b.malamD = m; b.konsP = pc(k[0], k[1]); b.konsD = k; b.hafP = pc(h.setor, h.total); b.hafD = h;
                 const ada = [b.malamP, b.konsP, b.hafP].filter(x => x !== null);
@@ -9916,7 +10112,7 @@
         const mus = roleRg === 'mustahiq', thead = document.querySelector('#tableBodyRaportGuru').parentElement.querySelector('thead tr');
         if (!thead.dataset.asli) thead.dataset.asli = thead.innerHTML;
         const tc = t => `<th style="text-align:center;">${t}</th>`;
-        thead.innerHTML = mus ? `<th style="width:50px;">No</th><th>Nama Guru</th><th>Kelas</th>${tc('Absen Diniyyah Malam')}${tc('Absen Konsorsium')}${tc('Hafalan Kelas')}${tc('Nilai Akhir')}${tc('Peringkat')}` : thead.dataset.asli;
+        thead.innerHTML = mus ? `<th style="width:50px;">No</th><th>Nama Guru</th><th>Kelas</th>${tc('Absen Diniyyah Malam')}${tc('Absen Konsorsium')}${tc('Muhafadzoh Kelas')}${tc('Nilai Akhir')}${tc('Peringkat')}` : thead.dataset.asli;
         document.getElementById('rgSesiPil').style.display = mus ? 'none' : '';
         if (!mus) document.getElementById('rgThKelas').style.display = roleRg === 'guru' ? 'none' : '';
         if (mus) {
@@ -9924,7 +10120,7 @@
             const sel = (p, a, b) => `<td style="text-align:center;">${p === null ? '<span style="color:#94a3b8;">-</span>' : `<b style="color:${w(p)};">${p}%</b><br><span style="font-size:12px; color:var(--text-muted);">${a} / ${b}</span>`}</td>`;
             tb.innerHTML = baris.length ? baris.map((b, i) => `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(b.nama)}</strong></td><td>${escAa(b.kelas || '-')}</td>${sel(b.malamP, b.malamD[0], b.malamD[1])}${sel(b.konsP, b.konsD[0], b.konsD[1])}${sel(b.hafP, b.hafD.setor, b.hafD.total)}<td style="text-align:center; font-weight:700;">${b.persen === null ? '-' : b.persen + '%'}</td><td style="text-align:center; font-weight:700;">${b.rank === null ? '-' : b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] + ' ' + b.rank : b.rank}</td></tr>`).join("")
                 : `<tr><td colspan="8" class="no-data">Belum ada guru dengan kode jabatan MUSTAHIQ/QOH (atur di Rombongan Belajar).</td></tr>`;
-            document.getElementById('rgCounter').innerText = `${baris.length} guru | Nilai Akhir = rata-rata dari aspek yang punya data (absen malam, absen konsorsium, hafalan kelas). Absen = (Hadir + Telat) ÷ tercatat; Hafalan = siswa sudah setor ÷ siswa wajib setor, hanya hafalan Wajib, direkap satu tahun ajaran penuh (tidak mengikuti bulan yang dipilih).`;
+            document.getElementById('rgCounter').innerText = `${baris.length} guru | Nilai Akhir = rata-rata dari aspek yang punya data (absen malam, absen konsorsium, Muhafadzoh kelas). Absen = (Hadir + Telat) ÷ tercatat; Muhafadzoh = siswa sudah setor ÷ siswa wajib setor, hanya Muhafadzoh Wajib, direkap satu tahun ajaran penuh (tidak mengikuti bulan yang dipilih).`;
             return;
         }
         tb.innerHTML = baris.length ? baris.map((b, i) => `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(b.nama)}</strong></td>${roleRg === 'guru' ? '' : `<td>${escAa(b.kelas || '-')}</td>`}${['H', 'T', 'I', 'S', 'A', 'B'].map(k => `<td style="text-align:center;">${b[k]}</td>`).join("")}<td style="text-align:center;">${b.tot}</td><td style="text-align:center; font-weight:700;">${b.persen === null ? '-' : b.persen + '%'}</td><td style="text-align:center; font-weight:700;">${b.rank === null ? '-' : b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] + ' ' + b.rank : b.rank}</td></tr>`).join("")
@@ -9937,7 +10133,7 @@
     }
     function exportRaportGuru() {
         const { label, baris } = dataRaportGuru(); if (!baris.length) return tampilkanNotifikasi("⚠️ Tidak ada data untuk diexport.", "var(--warning-color)");
-        const data = roleRg === 'mustahiq' ? baris.map((b, i) => ({ "No": i + 1, "Nama Guru": b.nama, "Kelas": b.kelas, "Absen Malam (%)": b.malamP === null ? "" : b.malamP, "Absen Konsorsium (%)": b.konsP === null ? "" : b.konsP, "Hafalan Kelas (%)": b.hafP === null ? "" : b.hafP, "Nilai Akhir (%)": b.persen === null ? "" : b.persen, "Peringkat": b.rank === null ? "" : b.rank })) : baris.map((b, i) => ({ "No": i + 1, "Nama Guru": b.nama, ...(roleRg === 'guru' ? {} : { "Kelas": b.kelas }), "Hadir": b.H, "Telat": b.T, "Izin": b.I, "Sakit": b.S, "Alfa": b.A, "Badal": b.B, "Tercatat": b.tot, "Kehadiran (%)": b.persen === null ? "" : b.persen, "Peringkat": b.rank === null ? "" : b.rank }));
+        const data = roleRg === 'mustahiq' ? baris.map((b, i) => ({ "No": i + 1, "Nama Guru": b.nama, "Kelas": b.kelas, "Absen Malam (%)": b.malamP === null ? "" : b.malamP, "Absen Konsorsium (%)": b.konsP === null ? "" : b.konsP, "Muhafadzoh Kelas (%)": b.hafP === null ? "" : b.hafP, "Nilai Akhir (%)": b.persen === null ? "" : b.persen, "Peringkat": b.rank === null ? "" : b.rank })) : baris.map((b, i) => ({ "No": i + 1, "Nama Guru": b.nama, ...(roleRg === 'guru' ? {} : { "Kelas": b.kelas }), "Hadir": b.H, "Telat": b.T, "Izin": b.I, "Sakit": b.S, "Alfa": b.A, "Badal": b.B, "Tercatat": b.tot, "Kehadiran (%)": b.persen === null ? "" : b.persen, "Peringkat": b.rank === null ? "" : b.rank }));
         const ws = XLSX.utils.json_to_sheet(data); ws['!cols'] = [{wch:5},{wch:34},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8},{wch:10},{wch:14},{wch:10}];
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Raport_Guru");
         XLSX.writeFile(wb, `Raport_${roleRg === 'guru' ? 'Guru' : roleRg === 'wali' ? 'WaliKelas' : 'Mustahiq'}_${label.replace(/[^A-Za-z0-9]+/g, '_')}.xlsx`);
@@ -10101,18 +10297,18 @@
     const flagDari = s => { const o = kosongFlag(); String(s || '').split('').forEach(k => { if (k in o) o[k] = 1; }); return o; };
     const GRUP_TAB = {
         induk: ['tabData', 'tabGuru', 'tabJabatan', 'tabRombel', 'tabKenaikan', 'tabKelulusan', 'tabTrash'],
-        akademik: ['tabMapel', 'tabJamMengajar', 'tabJadwalMengajar', 'tabKalender', 'tabTahunAjaran'],
+        akademik: ['tabMapel', 'tabJamMengajar', 'tabJadwalMengajar', 'tabSilabus', 'tabKalender', 'tabTahunAjaran'],
         absensi: ['tabAbsensi', 'tabAbsenGuru', 'tabAbsenAsatidz', 'tabStat'],
         nilai: ['tabNilaiUjian', 'tabNilaiEvalMenu', 'tabRaport', 'tabRaportGuru', 'tabCatatanWali', 'tabHafalan', 'tabEkskul', 'tabMasalah']
     };
     const petakan = (tabs, s, hasil) => { tabs.forEach(t => hasil[t] = s); return hasil; };
     const DEF_ROLE = {
-        'Guru': { tabData: 'l', tabJadwalMengajar: 'l', tabKalender: 'l', tabMapel: 'l', tabAbsenGuru: 'ltec', tabAbsensi: 'ltec', tabNilaiUjian: 'ltec', tabNilaiEvalMenu: 'ltec', tabRaport: 'lc', tabHafalan: 'ltec', tabEkskul: 'l', tabMasalah: 'lte' },
+        'Guru': { tabData: 'l', tabJadwalMengajar: 'l', tabSilabus: 'ltec', tabKalender: 'l', tabMapel: 'l', tabAbsenGuru: 'ltec', tabAbsensi: 'ltec', tabNilaiUjian: 'ltec', tabNilaiEvalMenu: 'ltec', tabRaport: 'lc', tabHafalan: 'ltec', tabEkskul: 'l', tabMasalah: 'lte' },
         'Operator': petakan(['tabBlangko', 'tabSarpras', ...GRUP_TAB.induk, ...GRUP_TAB.akademik, ...GRUP_TAB.absensi], 'ltec', petakan(GRUP_TAB.nilai, 'lc', {}))
     };
     const DEF_JABATAN = {
         'KEPALA SEKOLAH': petakan([...GRUP_TAB.induk, ...GRUP_TAB.akademik, ...GRUP_TAB.absensi, ...GRUP_TAB.nilai, 'tabBlangko', 'tabSarpras'], 'lc', {}),
-        'KURIKULUM': { tabData: 'l', tabGuru: 'l', tabRombel: 'l', tabMapel: 'ltehc', tabJamMengajar: 'ltehc', tabJadwalMengajar: 'ltehc', tabKalender: 'ltehc', tabTahunAjaran: 'ltehc', tabNilaiUjian: 'ltec', tabNilaiEvalMenu: 'ltec', tabRaport: 'lec', tabRaportGuru: 'lc', tabCatatanWali: 'lec', tabHafalan: 'l', tabAbsensi: 'lc', tabStat: 'lc' },
+        'KURIKULUM': { tabData: 'l', tabGuru: 'l', tabRombel: 'l', tabMapel: 'ltehc', tabJamMengajar: 'ltehc', tabJadwalMengajar: 'ltehc', tabSilabus: 'ltehc', tabKalender: 'ltehc', tabTahunAjaran: 'ltehc', tabNilaiUjian: 'ltec', tabNilaiEvalMenu: 'ltec', tabRaport: 'lec', tabRaportGuru: 'lc', tabCatatanWali: 'lec', tabHafalan: 'l', tabAbsensi: 'lc', tabStat: 'lc' },
         'KESISWAAN': petakan(['tabData', 'tabRombel', 'tabKenaikan', 'tabKelulusan', 'tabTrash', ...GRUP_TAB.absensi, 'tabHafalan', 'tabEkskul'], 'ltec', { tabMasalah: 'ltehc', tabBlangko: 'lc' }),
         'WALI KELAS': { tabData: 'lc', tabAbsenGuru: 'ltec', tabAbsensi: 'ltec', tabRaport: 'lc', tabCatatanWali: 'ltec', tabNilaiUjian: 'l', tabHafalan: 'l', tabMasalah: 'lte', tabStat: 'lc' },
         'BENDAHARA': { tabSarpras: 'lc' },
@@ -11093,11 +11289,17 @@
     }
 
     // ==== SISWA BERMASALAH ====
-    const kategoriMasalah = ["Kedisiplinan", "Akhlak / Perilaku", "Akademik", "Kesehatan", "Hafalan", "Absensi", "Lainnya"];
+    const kelompokKategoriMasalah = {
+        "Aspek Lingkungan": ["Tekanan Senioritas", "Bullying (Perundungan)", "Bercanda di luar batas", "Klik/Geng eksklusif"],
+        "Aspek Akademis": ["Tekanan Mental dari Target Muhafadzoh", "Stres akibat Beban Belajar Ganda", "Kehilangan motivasi belajar", "Kesulitan memahami pelajaran tertentu"],
+        "Masalah Pribadi": ["Homesickness (Rindu rumah)", "Stres akibat jadwal yang padat", "Krisis kepercayaan diri", "Sulit mengendalikan emosi", "Terlambat dikirim orangtua (SPP & uang saku)"]
+    };
+    const kategoriMasalah = Object.values(kelompokKategoriMasalah).flat();
     let databaseMasalah = []; // {tanggal, nis, nama, kelas, bagian, kategori, tingkat, ket, tindakan, pj, status}
     try { databaseMasalah = JSON.parse(localStorage.getItem('siswa_bermasalah_local') || "[]"); } catch (e) { databaseMasalah = []; }
     function simpanMasalah() { localStorage.setItem('siswa_bermasalah_local', JSON.stringify(databaseMasalah)); }
-    const badgeTingkatMasalah = { Ringan: 'badge-izin', Sedang: 'badge-telat', Berat: 'badge-alfa' };
+    const tingkatMasalah = Array.from({ length: 10 }, (_, i) => 'SP ' + (i + 1));
+    const badgeTingkatMasalah = {}; // tanpa pembedaan ringan/berat: semua SP satu gaya
     const badgeStatusMasalah = { 'Dalam Penanganan': 'badge-telat', 'Selesai': 'badge-hadir' };
     const escMasalah = t => String(t || "").replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -11107,11 +11309,14 @@
         el.style.display = pesan ? 'block' : 'none';
     }
     function bukaHalamanMasalah() {
-        const opsi = n => kategoriMasalah.map(k => `<option value="${k}">${k}</option>`).join("");
+        const opsi = n => Object.entries(kelompokKategoriMasalah).map(([g, arr]) => `<optgroup label="${g}">${arr.map(k => `<option value="${escMasalah(k)}">${escMasalah(k)}</option>`).join("")}</optgroup>`).join("");
         const f = document.getElementById('filterMasalahKategori');
         if (f.options.length <= 1) f.innerHTML = '<option value="">Semua Kategori</option>' + opsi();
         const m = document.getElementById('masalah_kategori');
         if (!m.options.length) m.innerHTML = opsi();
+        const ot = tingkatMasalah.map(t => `<option value="${t}">${t}</option>`).join("");
+        const ft = document.getElementById('filterMasalahTingkat'); if (ft.options.length <= 1) ft.insertAdjacentHTML('beforeend', ot);
+        const mt = document.getElementById('masalah_tingkat'); if (!mt.options.length) mt.innerHTML = ot;
         document.getElementById('daftarPJMasalah').innerHTML = [...new Set(databaseGuru.map(g => g.nama).filter(Boolean))].sort().map(n => `<option value="${n}">`).join("");
         tampilkanMasalah();
     }
@@ -11143,8 +11348,8 @@
         document.getElementById('judulModalMasalah').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Kasus Siswa';
         document.getElementById('masalah_tanggal').value = r.tanggal;
         document.getElementById('masalah_nis').value = r.nis;
-        document.getElementById('masalah_kategori').value = r.kategori;
-        document.getElementById('masalah_tingkat').value = r.tingkat;
+        { const sk = document.getElementById('masalah_kategori'); if (r.kategori && ![...sk.options].some(o => o.value === r.kategori)) sk.insertAdjacentHTML('afterbegin', `<option value="${escMasalah(r.kategori)}">${escMasalah(r.kategori)} (kategori lama)</option>`); sk.value = r.kategori; }
+        { const st = document.getElementById('masalah_tingkat'); if (r.tingkat && ![...st.options].some(o => o.value === r.tingkat)) st.insertAdjacentHTML('afterbegin', `<option value="${escMasalah(r.tingkat)}">${escMasalah(r.tingkat)} (lama)</option>`); st.value = r.tingkat; }
         document.getElementById('masalah_ket').value = r.ket || "";
         document.getElementById('masalah_tindakan').value = r.tindakan || "";
         document.getElementById('masalah_pj').value = r.pj || "";
@@ -11190,7 +11395,7 @@
         tb.innerHTML = daftar.map((d, n) => `<tr>
             <td><b>${n+1}</b></td><td style="white-space:nowrap;">${formatTanggalIndo(d.r.tanggal)}</td><td>${escMasalah(d.r.nis)}</td><td><strong>${escMasalah(d.nama)}</strong></td><td>${escMasalah(d.kelas)}${escMasalah(d.bagian)}</td>
             <td>${escMasalah(d.r.kategori)}</td>
-            <td><span class="badge-status ${badgeTingkatMasalah[d.r.tingkat] || ''}" style="min-width:auto;">${escMasalah(d.r.tingkat)}</span></td>
+            <td><span class="badge-status" style="min-width:auto; background:#eef2ff; color:var(--primary-color);">${escMasalah(d.r.tingkat)}</span></td>
             <td>${ringkas(d.r.ket)}</td><td>${ringkas(d.r.tindakan)}</td><td>${escMasalah(d.r.pj || "-")}</td>
             <td><span class="badge-status ${badgeStatusMasalah[d.r.status] || ''}" style="min-width:auto; white-space:nowrap;">${escMasalah(d.r.status)}</span></td>
             <td style="text-align:center; white-space:nowrap;">
@@ -11559,12 +11764,21 @@
         const pilih = semua ? daftarKalenderTampil : [daftarKalenderTampil[i]].filter(Boolean);
         if (!pilih.length) return tampilkanNotifikasi('Peringatan: Tidak ada kegiatan untuk dibagikan!', 'var(--warning-color)');
         const cr = (o, t) => kalLewat(o) ? `~${t}~` : t;
-        const blok = o => `📌 : ${cr(o, o.k.nama)}\n📅 : ${cr(o, rentangKal(o.mulai, o.selesai))}\n⏰ : ${cr(o, waktuKal(o.k))}\n👤 : ${cr(o, o.k.pj || '-')}\n📝 : ${cr(o, o.k.ket || '-')}`;
+        const blok = o => `📌 : ${cr(o, o.k.nama)}\n📅 : ${cr(o, rentangKal(o.mulai, o.selesai))}\n⏰ : ${cr(o, waktuKal(o.k))}\n🏫 : ${cr(o, labelKelasKal(o.k))}\n👤 : ${cr(o, o.k.pj || '-')}\n📝 : ${cr(o, o.k.ket || '-')}`;
         const kepala = semua ? `*KALENDER PENDIDIKAN*\n*MUADALAH WUSTHA AL-AMIRIYYAH*\n${namaBulanKalender[kalBulan]} ${kalTahun}\n\n` : '';
         bukaPopupShareWaAa(kepala + pilih.map(blok).join('\n\n'));
     }
 
     // Daftar kejadian yang bersinggungan dengan bulan yang ditampilkan
+    // Kelas kegiatan: [] = Umum, ["Semua"] = semua kelas, atau daftar kelas ["7","8"]
+    function labelKelasKal(k) { const a = Array.isArray(k.kelas) ? k.kelas : []; return !a.length ? 'Umum' : a.includes('Semua') ? 'Semua Kelas' : 'Kelas ' + a.join(', '); }
+    function kalKelasUbah() { // "Semua" tidak digabung dengan kelas tertentu
+        const sem = document.querySelector('#kal_kelas input[value="Semua"]'); if (!sem) return;
+        const lain = [...document.querySelectorAll('#kal_kelas input:not([value="Semua"]):checked')];
+        if (sem.checked && lain.length) { if (kalKelasTerakhirSemua) sem.checked = false; else lain.forEach(c => c.checked = false); }
+        kalKelasTerakhirSemua = sem.checked; cekRingkas('kal_kelas');
+    }
+    let kalKelasTerakhirSemua = false;
     function tampilkanDaftarKalender() {
         const awalBln = isoTanggalKal(kalTahun, kalBulan, 1), akhirBln = isoTanggalKal(kalTahun, kalBulan, new Date(kalTahun, kalBulan + 1, 0).getDate());
         const fk = cekDaftar('filterKalenderKategori');
@@ -11573,7 +11787,7 @@
         const tb = document.getElementById('tableBodyKalender');
         daftarKalenderTampil = daftar;
         document.getElementById('kalenderCounter').innerText = `Total: ${daftar.length} Kegiatan`;
-        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="8" class="no-data">Tidak ada kegiatan pada bulan ini.</td></tr>`; return; }
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="9" class="no-data">Tidak ada kegiatan pada bulan ini.</td></tr>`; return; }
         tb.innerHTML = daftar.map((o, n) => {
             const k = o.k, w = kategoriKalender[k.kategori] || kategoriKalender["Kegiatan"], ul = labelUlangKal(k);
             const lewat = kalLewat(o);
@@ -11581,6 +11795,7 @@
                 <td><b>${n+1}</b></td><td>${rentangKal(o.mulai, o.selesai)}</td><td style="white-space:nowrap;">${waktuKal(k)}</td>
                 <td><strong>${k.nama}</strong>${ul ? `<br><span style="font-size:12px; color:var(--text-muted);">↻ ${ul}</span>` : ''}${(k.tglKecuali || []).some(d => d >= o.kejadian && d <= tambahHariKal(o.kejadian, selisihHariKal(k.mulai, k.selesai))) ? `<br><span style="font-size:12px; color:#b45309;">Kecuali: ${rentangKecualiKal((k.tglKecuali || []).filter(d => d >= o.kejadian && d <= tambahHariKal(o.kejadian, selisihHariKal(k.mulai, k.selesai)))).map(r => r.a === r.b ? formatTanggalIndo(r.a) : formatTanggalIndo(r.a) + ' - ' + formatTanggalIndo(r.b)).join(', ')}</span>` : ''}</td>
                 <td><span class="badge-status" style="min-width:auto; background:${w.latar}; color:${w.teks};">${k.kategori}</span></td>
+                <td>${labelKelasKal(k)}</td>
                 <td>${k.pj || '-'}</td>
                 <td>${k.ket || '-'}</td>
                 <td style="text-align:center; white-space:nowrap;">
@@ -11627,12 +11842,17 @@
     }
 
     // Tampilkan/sembunyikan pilihan hari & batas pengulangan sesuai jenis ulangi
+    // Form menyesuaikan pilihan "Pengulangan": tidak berulang -> rentang tanggal; berulang -> tanggal mulai saja (+ hari / batas ulang)
     function ubahUlangKalender() {
-        const u = document.getElementById('kal_ulang').value;
-        document.getElementById('groupKalHari').style.display = u === 'mingguan' ? '' : 'none';
-        document.getElementById('groupKalSampai').style.display = u === 'none' ? 'none' : '';
+        const u = document.getElementById('kal_ulang').value, ulang = u !== 'none', el = id => document.getElementById(id);
+        const m = el('kal_mulai').value, sel = el('kal_selesai').value;
+        const panjang = !!(m && sel && sel > m); // kegiatan lebih dari satu hari (mis. data lama)
+        el('groupKalHari').style.display = u === 'mingguan' ? '' : 'none';
+        el('groupKalSampai').style.display = ulang ? '' : 'none';
+        el('groupKalSelesai').style.display = (!ulang || panjang) ? '' : 'none'; // berulang: selesai disembunyikan (otomatis = mulai) kecuali kegiatan lama multi-hari
+        el('lblKalMulai').innerText = u === 'none' ? 'Tanggal Mulai' : u === 'mingguan' ? 'Mulai Tanggal' : u === 'bulanan' ? 'Mulai Tanggal (diulang tiap bulan di tanggal yang sama)' : 'Mulai Tanggal (diulang tiap tahun di tanggal yang sama)';
+        el('groupKalKecuali').style.display = (!ulang && !panjang) ? 'none' : ''; // pengecualian hanya masuk akal untuk rentang beberapa hari atau kegiatan berulang
         if (u === 'mingguan' && ![...document.querySelectorAll('.kal-hari')].some(c => c.checked)) {
-            const m = document.getElementById('kal_mulai').value;
             if (m) document.querySelectorAll('.kal-hari').forEach(c => c.checked = parseInt(c.value) === hariMingguKal(m));
         }
     }
@@ -11648,6 +11868,7 @@
         document.getElementById('judulModalKalender').innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Tambah Kegiatan';
         document.getElementById('btnHapusKalender').style.display = 'none';
         kalKecuali = []; gambarKecualiKalender();
+        cekSet('kal_kelas', ''); kalKelasTerakhirSemua = false;
         const tgl = iso || isoTanggalKal(kalTahun, kalBulan, (kalTahun === new Date().getFullYear() && kalBulan === new Date().getMonth()) ? new Date().getDate() : 1);
         document.getElementById('kal_mulai').value = tgl;
         document.getElementById('kal_selesai').value = tgl;
@@ -11674,6 +11895,7 @@
         document.querySelectorAll('.kal-hari').forEach(c => c.checked = (k.hari || []).includes(parseInt(c.value)));
         document.getElementById('kal_sampai').value = k.sampai || "";
         document.getElementById('kal_ket').value = k.ket || "";
+        cekSet('kal_kelas', (k.kelas || []).join(',')); kalKelasTerakhirSemua = (k.kelas || []).includes('Semua');
         kalKecuali = [...(k.tglKecuali || [])]; gambarKecualiKalender();
         ubahUlangKalender();
         document.getElementById('btnHapusKalender').style.display = 'block';
@@ -11686,9 +11908,10 @@
         e.preventDefault();
         const v = id => document.getElementById(id).value.trim();
         const ulang = v('kal_ulang');
+        if (ulang !== 'none' && document.getElementById('groupKalSelesai').style.display === 'none') document.getElementById('kal_selesai').value = document.getElementById('kal_mulai').value;
         const data = {
             nama: v('kal_nama').toUpperCase(), kategori: v('kal_kategori'), pj: v('kal_pj').toUpperCase(), mulai: v('kal_mulai'), selesai: v('kal_selesai'),
-            jamMulai: v('kal_jam_mulai'), jamSelesai: v('kal_jam_selesai'), ket: v('kal_ket'),
+            jamMulai: v('kal_jam_mulai'), jamSelesai: v('kal_jam_selesai'), ket: v('kal_ket'), kelas: cekDaftar('kal_kelas').includes('Semua') ? ['Semua'] : cekDaftar('kal_kelas'),
             ulang, hari: ulang === 'mingguan' ? [...document.querySelectorAll('.kal-hari')].filter(c => c.checked).map(c => parseInt(c.value)) : [],
             sampai: ulang === 'none' ? "" : v('kal_sampai')
         };
@@ -12190,8 +12413,8 @@
         }, "var(--warning-color)");
     }
 
-    // ==== INPUT HAFALAN (NIS + pilih hafalan dari Data Hafalan) ====
-    let databaseInputHafalan = []; // {tanggal, nis, nama, kelas, bagian, kode, hafalan}
+    // ==== INPUT MUHAFADZOH (NIS + pilih Muhafadzoh dari Data Muhafadzoh) ====
+    let databaseInputHafalan = []; // {tanggal, nis, nama, kelas, bagian, kode, Muhafadzoh}
     try { databaseInputHafalan = JSON.parse(localStorage.getItem('input_hafalan_local') || "[]"); } catch (e) { databaseInputHafalan = []; }
     function simpanInputHafalanLokal() { localStorage.setItem('input_hafalan_local', JSON.stringify(databaseInputHafalan)); }
 
@@ -12209,10 +12432,10 @@
         else tampilkanHafalan();
     }
 
-    // Rekapitulasi hafalan per kelas: baris = kelas+bagian, kolom = hafalan; isi = jumlah siswa yang sudah setor / siswa yang wajib mengikuti hafalan itu
+    // Rekapitulasi Muhafadzoh per kelas: baris = kelas+bagian, kolom = Muhafadzoh; isi = jumlah siswa yang sudah setor / siswa yang wajib mengikuti Muhafadzoh itu
     function tampilkanRekapHafalan() {
         const fj = document.getElementById('filterRekapHafalanJenis').value;
-        const fp = ''; // filter Pondok dihapus dari Rekapitulasi Hafalan
+        const fp = ''; // filter Pondok dihapus dari Rekapitulasi Muhafadzoh
         const setoran = new Set(databaseInputHafalan.map(r => r.nis + '|' + r.kode));
         const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
         const fmt = n => n === null ? '-' : (Number.isInteger(n) ? n : n.toFixed(1)) + '%';
@@ -12251,7 +12474,7 @@
             jmlKelas += baris.length;
             html += `<h4 style="margin:22px 0 8px; font-size:16px;"><i class="fa-solid fa-ranking-star"></i> Kelas ${tk}</h4>`;
             if (!baris.length || !kolom.length) {
-                html += `<div class="table-wrapper"><table><tbody><tr><td class="no-data">${!databaseHafalan.length ? "Belum ada Data Hafalan." : !siswa.length ? `Belum ada siswa kelas ${tk}.` : `Tidak ada hafalan yang berlaku untuk kelas ${tk}.`}</td></tr></tbody></table></div>`;
+                html += `<div class="table-wrapper"><table><tbody><tr><td class="no-data">${!databaseHafalan.length ? "Belum ada Data Muhafadzoh." : !siswa.length ? `Belum ada siswa kelas ${tk}.` : `Tidak ada Muhafadzoh yang berlaku untuk kelas ${tk}.`}</td></tr></tbody></table></div>`;
                 return;
             }
             const head = `<tr><th style="text-align:center;">Peringkat</th><th style="text-align:center;">Kelas</th><th style="text-align:center;">Siswa</th>${kolom.map(h => `<th style="text-align:center;">${escRp(h.nama)}<br><span class="badge-status ${h.ket === 'Wajib' ? 'badge-hadir' : 'badge-izin'}" style="min-width:auto; font-size:10px;">${escRp(h.ket)}</span></th>`).join("")}${'<th></th>'.repeat(maksKolom - kolom.length)}<th style="text-align:center;">Total Setoran</th></tr>`;
@@ -12260,23 +12483,23 @@
             const totS = baris.reduce((a, r) => a + r.setor, 0), totB = baris.reduce((a, r) => a + r.seharusnya, 0);
             const totKol = kolom.map(h => baris.reduce((a, r) => [a[0] + r.per[h.kode].sudah, a[1] + r.per[h.kode].total], [0, 0]));
             const total = `<tr style="background:#f8fafc; font-weight:700;"><td colspan="3" style="text-align:center;">TOTAL KELAS ${tk}</td>${totKol.map(t => sel(t[0], t[1])).join("")}${'<td></td>'.repeat(maksKolom - kolom.length)}<td style="text-align:center;"><b>${totS}</b> / ${totB}<br><span style="color:${warna(pct(totS, totB))};">${fmt(pct(totS, totB))}</span></td></tr>`;
-            // lebar kolom dibuat sama di ketiga tabel supaya sejajar (Peringkat/Kelas/Siswa/hafalan/Total)
+            // lebar kolom dibuat sama di ketiga tabel supaya sejajar (Peringkat/Kelas/Siswa/Muhafadzoh/Total)
             const lebar = 330 + maksKolom * 150 + 150;
             const cg = `<colgroup><col style="width:110px;"><col style="width:110px;"><col style="width:110px;">${Array.from({ length: maksKolom }, () => '<col>').join("")}<col style="width:150px;"></colgroup>`;
             html += `<div class="table-wrapper"><table style="table-layout:fixed; width:100%; min-width:${lebar}px; margin:0;">${cg}<thead>${head}</thead><tbody>${isi}${total}</tbody></table></div>`;
         });
         document.getElementById('areaRekapHafalan').innerHTML = html;
-        document.getElementById('counterRekapHafalan').innerHTML = `Persentase = siswa yang sudah setor &divide; siswa yang mengikuti hafalan tersebut. Peringkat digabung dari semua kelas (7, 8, 9) berdasarkan persentase total setoran, sehingga bisa melompat antar tabel.`;
+        document.getElementById('counterRekapHafalan').innerHTML = `Persentase = siswa yang sudah setor &divide; siswa yang mengikuti Muhafadzoh tersebut. Peringkat digabung dari semua kelas (7, 8, 9) berdasarkan persentase total setoran, sehingga bisa melompat antar tabel.`;
     }
 
     function cetakRekapHafalan() {
         const selJ = document.getElementById('filterRekapHafalanJenis');
-        document.getElementById('judulCetakRekapHafalan').innerHTML = `<h2 style="margin:0 0 4px;">Rekapitulasi Hafalan</h2><div style="font-size:12px;">${escRp(selJ.options[selJ.selectedIndex].text)} &bull; Dicetak ${escRp(formatTanggalIndo(tanggalISOLokal()))}</div>`;
+        document.getElementById('judulCetakRekapHafalan').innerHTML = `<h2 style="margin:0 0 4px;">Rekapitulasi Muhafadzoh</h2><div style="font-size:12px;">${escRp(selJ.options[selJ.selectedIndex].text)} &bull; Dicetak ${escRp(formatTanggalIndo(tanggalISOLokal()))}</div>`;
         setUkuranCetak('');
         window.print();
     }
 
-    // Monitoring hafalan: baris = siswa, kolom = hafalan yang berlaku untuk kelas/tingkat siswa
+    // Monitoring hafalan: baris = siswa, kolom = Muhafadzoh yang berlaku untuk kelas/tingkat siswa
     function hafalanBerlakuUntuk(sw) {
         const kelas = (sw["Jilid"] || "").trim(), tingkat = (sw["Sekolah Kurikulum"] || "").trim().toUpperCase();
         return databaseHafalan.filter(h => (!h.kelas || h.kelas === 'SEMUA' || h.kelas === kelas) && (!h.tingkat || h.tingkat === 'SEMUA' || h.tingkat === tingkat));
@@ -12288,9 +12511,9 @@
         const siswa = databasePendaftar.filter(x => x.NIS && (!fk || (x["Jilid"] || "").trim() === fk) && (!fb || String(x["Kelompok"]) === fb)
             && (!kw || String(x.NIS).toUpperCase().includes(kw) || (x["Nama Lengkap"] || "").toUpperCase().includes(kw)))
             .sort((a, b) => (a["Jilid"] || "").localeCompare(b["Jilid"] || "") || String(a["Kelompok"]).localeCompare(String(b["Kelompok"])) || (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
-        // kolom: hafalan yang berlaku bagi setidaknya satu siswa yang ditampilkan
+        // kolom: Muhafadzoh yang berlaku bagi setidaknya satu siswa yang ditampilkan
         const kodeAda = new Set(); siswa.forEach(sw => hafalanBerlakuUntuk(sw).forEach(h => kodeAda.add(h.kode)));
-        const kolom = databaseHafalan.filter(h => kodeAda.has(h.kode) && (!fj || h.ket === fj)).sort((a, b) => a.kode.localeCompare(b.kode)); // urutan sama dengan tabel Data Hafalan (berdasarkan kode)
+        const kolom = databaseHafalan.filter(h => kodeAda.has(h.kode) && (!fj || h.ket === fj)).sort((a, b) => a.kode.localeCompare(b.kode)); // urutan sama dengan tabel Data Muhafadzoh (berdasarkan kode)
         const setoran = {}; databaseInputHafalan.forEach(r => { const k = r.nis + '|' + r.kode; if (!setoran[k] || r.tanggal > setoran[k].tanggal) setoran[k] = r; });
         document.getElementById('headMonitorHafalan').innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th>${kolom.map(h => `<th style="text-align:center; min-width:90px;">${h.nama}<br><label style="font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;"><input type="checkbox" class="mh-kol" data-kode="${encodeURIComponent(h.kode)}" onclick="event.preventDefault(); monitorKolom('${encodeURIComponent(h.kode)}')"> Semua</label><br><span class="badge-status ${h.ket === 'Wajib' ? 'badge-hadir' : 'badge-izin'}" style="min-width:auto; font-size:10px;">${h.ket}</span></th>`).join("")}<th style="text-align:center; min-width:120px;">Wajib</th></tr>`;
         let selesaiCount = 0, belumCount = 0;
@@ -12304,7 +12527,7 @@
             return { sw, berlaku, wajib, done, status };
         }).filter(r => !fs || r.status === fs);
         const tb = document.getElementById('bodyMonitorHafalan');
-        if (!baris.length) { tb.innerHTML = `<tr><td colspan="${kolom.length + 5}" class="no-data">${databaseHafalan.length ? "Tidak ada siswa yang sesuai." : "Belum ada Data Hafalan."}</td></tr>`; document.getElementById('counterMonitorHafalan').innerText = ""; return; }
+        if (!baris.length) { tb.innerHTML = `<tr><td colspan="${kolom.length + 5}" class="no-data">${databaseHafalan.length ? "Tidak ada siswa yang sesuai." : "Belum ada Data Muhafadzoh."}</td></tr>`; document.getElementById('counterMonitorHafalan').innerText = ""; return; }
         tb.innerHTML = baris.map((r, i) => {
             if (r.status === 'selesai') selesaiCount++; else if (r.status === 'belum') belumCount++;
             const sel = kolom.map(h => {
@@ -12318,7 +12541,7 @@
             }).join("");
             const ringkas = r.status === 'none' ? '<span style="color:var(--text-muted);">-</span>'
                 : `<i class="fa-solid ${r.status === 'selesai' ? 'fa-circle-check' : 'fa-circle-xmark'}" style="color:${r.status === 'selesai' ? '#16a34a' : '#dc2626'}; font-size:20px; vertical-align:middle;"></i> <b>${r.done}/${r.wajib.length}</b>`;
-            return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td><td>${(r.sw["Jilid"] || "-")}${r.sw["Kelompok"] || ""}</td>${sel}<td style="text-align:center; white-space:nowrap; ${r.wajib.length ? 'cursor:pointer;' : ''}" ${r.wajib.length ? `onclick="monitorBaris('${encodeURIComponent(r.sw.NIS)}')" title="Klik untuk mencentang semua hafalan wajib siswa ini"` : ''}>${ringkas}</td></tr>`;
+            return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td><td>${(r.sw["Jilid"] || "-")}${r.sw["Kelompok"] || ""}</td>${sel}<td style="text-align:center; white-space:nowrap; ${r.wajib.length ? 'cursor:pointer;' : ''}" ${r.wajib.length ? `onclick="monitorBaris('${encodeURIComponent(r.sw.NIS)}')" title="Klik untuk mencentang semua Muhafadzoh wajib siswa ini"` : ''}>${ringkas}</td></tr>`;
         }).join("");
         // status kotak "Semua" per kolom: tercentang bila semua siswa yang berlaku sudah setor, setengah bila sebagian
         document.querySelectorAll('#headMonitorHafalan .mh-kol').forEach(cb => {
@@ -12328,7 +12551,7 @@
         document.getElementById('counterMonitorHafalan').innerHTML = `Total: ${baris.length} Siswa | <span style="color:#16a34a;">Wajib selesai: <b>${selesaiCount}</b></span> | <span style="color:#dc2626;">Wajib belum selesai: <b>${belumCount}</b></span>`;
     }
 
-    // ---- Centang langsung di Monitoring Hafalan -> otomatis tercatat / terhapus di Input Hafalan ----
+    // ---- Centang langsung di Monitoring Muhafadzoh -> otomatis tercatat / terhapus di Input Muhafadzoh ----
     let monitorState = { siswa: [], kolom: [] };
     function monitorSetor(sw, h) {   // catat setoran hari ini (jika belum ada)
         if (databaseInputHafalan.some(r => r.nis === sw.NIS && r.kode === h.kode)) return false;
@@ -12337,19 +12560,19 @@
     }
     function monitorPenjagaWajib() {
         if (document.getElementById('mhPenjaga').value.trim()) return true;
-        document.getElementById('mhPenjaga').focus(); tampilkanNotifikasi("⚠️ Isi kolom Penjaga dulu sebelum mencentang hafalan.", "var(--warning-color)"); return false;
+        document.getElementById('mhPenjaga').focus(); tampilkanNotifikasi("⚠️ Isi kolom Penjaga dulu sebelum mencentang Muhafadzoh.", "var(--warning-color)"); return false;
     }
     function monitorSelesai(pesan) { simpanInputHafalanLokal(); tampilkanMonitorHafalan(); if (pesan) tampilkanNotifikasi(pesan, pesan.startsWith('🗑') ? "var(--warning-color)" : undefined); }
     function monitorToggle(nisEnc, kodeEnc) {
         const sw = siswaDariNis(decodeURIComponent(nisEnc)), h = databaseHafalan.find(x => x.kode === decodeURIComponent(kodeEnc)); if (!sw || !h) return;
         if (databaseInputHafalan.some(r => r.nis === sw.NIS && r.kode === h.kode)) {
-            showConfirm(`Batalkan setoran <b>${h.nama}</b> milik ${sw["Nama Lengkap"]}? Catatannya juga dihapus dari Input Hafalan.`, () => {
+            showConfirm(`Batalkan setoran <b>${h.nama}</b> milik ${sw["Nama Lengkap"]}? Catatannya juga dihapus dari Input Muhafadzoh.`, () => {
                 databaseInputHafalan = databaseInputHafalan.filter(r => !(r.nis === sw.NIS && r.kode === h.kode));
                 monitorSelesai(`🗑 Setoran ${h.nama} dibatalkan.`);
             }, "var(--danger-color)");
         } else if (monitorPenjagaWajib()) { monitorSetor(sw, h); monitorSelesai(`✓ ${sw["Nama Lengkap"]}: ${h.nama} dicentang.`); }
     }
-    function monitorKolom(kodeEnc) {   // centang / batalkan satu hafalan untuk semua siswa yang tampil
+    function monitorKolom(kodeEnc) {   // centang / batalkan satu Muhafadzoh untuk semua siswa yang tampil
         const h = databaseHafalan.find(x => x.kode === decodeURIComponent(kodeEnc)); if (!h) return;
         const target = monitorState.siswa.filter(sw => hafalanBerlakuUntuk(sw).some(x => x.kode === h.kode));
         const belum = target.filter(sw => !databaseInputHafalan.some(r => r.nis === sw.NIS && r.kode === h.kode));
@@ -12357,18 +12580,18 @@
             if (!monitorPenjagaWajib()) return;
             showConfirm(`Centang <b>${h.nama}</b> untuk ${belum.length} siswa yang belum setor? Dicatat tanggal hari ini.`, () => { belum.forEach(sw => monitorSetor(sw, h)); monitorSelesai(`✓ ${belum.length} siswa dicentang untuk ${h.nama}.`); });
         } else if (target.length) {
-            showConfirm(`Batalkan setoran <b>${h.nama}</b> untuk ${target.length} siswa? Catatannya juga dihapus dari Input Hafalan.`, () => {
+            showConfirm(`Batalkan setoran <b>${h.nama}</b> untuk ${target.length} siswa? Catatannya juga dihapus dari Input Muhafadzoh.`, () => {
                 const nis = new Set(target.map(sw => sw.NIS)); databaseInputHafalan = databaseInputHafalan.filter(r => !(r.kode === h.kode && nis.has(r.nis)));
                 monitorSelesai(`🗑 Setoran ${h.nama} dibatalkan untuk ${target.length} siswa.`);
             }, "var(--danger-color)");
         }
     }
-    function monitorBaris(nisEnc) {   // centang semua hafalan wajib (kolom yang tampil) milik satu siswa
+    function monitorBaris(nisEnc) {   // centang semua Muhafadzoh wajib (kolom yang tampil) milik satu siswa
         const sw = siswaDariNis(decodeURIComponent(nisEnc)); if (!sw) return;
         const berlaku = new Set(hafalanBerlakuUntuk(sw).map(h => h.kode)), hs = monitorState.kolom.filter(h => h.ket === 'Wajib' && berlaku.has(h.kode));
         const belum = hs.filter(h => !databaseInputHafalan.some(r => r.nis === sw.NIS && r.kode === h.kode));
-        if (belum.length) { if (!monitorPenjagaWajib()) return; belum.forEach(h => monitorSetor(sw, h)); monitorSelesai(`✓ ${sw["Nama Lengkap"]}: ${belum.length} hafalan wajib dicentang.`); }
-        else if (hs.length) showConfirm(`Batalkan semua setoran wajib ${sw["Nama Lengkap"]}? Catatannya juga dihapus dari Input Hafalan.`, () => {
+        if (belum.length) { if (!monitorPenjagaWajib()) return; belum.forEach(h => monitorSetor(sw, h)); monitorSelesai(`✓ ${sw["Nama Lengkap"]}: ${belum.length} Muhafadzoh wajib dicentang.`); }
+        else if (hs.length) showConfirm(`Batalkan semua setoran wajib ${sw["Nama Lengkap"]}? Catatannya juga dihapus dari Input Muhafadzoh.`, () => {
             databaseInputHafalan = databaseInputHafalan.filter(r => !(r.nis === sw.NIS && hs.some(h => h.kode === r.kode))); monitorSelesai(`🗑 Setoran wajib ${sw["Nama Lengkap"]} dibatalkan.`);
         }, "var(--danger-color)");
     }
@@ -12394,7 +12617,7 @@
         tampilkanInputHafalan();
     }
 
-    // Pilihan hafalan mengikuti kelas & tingkat siswa (hafalan "Semua" selalu ikut)
+    // Pilihan Muhafadzoh mengikuti kelas & tingkat siswa (Muhafadzoh "Semua" selalu ikut)
     function isiPilihanInputHafalan() {
         const sel = document.getElementById('ihHafalan');
         const lama = sel.value;
@@ -12405,11 +12628,11 @@
             && (!tingkat || !h.tingkat || h.tingkat === 'SEMUA' || h.tingkat === tingkat))
             .sort((a, b) => a.kode.localeCompare(b.kode));
         sel.innerHTML = cocok.length
-            ? '<option value="">- Pilih Hafalan -</option>' + cocok.map(h => `<option value="${h.kode}">${h.nama} (${h.ket})</option>`).join("")
-            : `<option value="">${databaseHafalan.length ? "Tidak ada hafalan untuk kelas/tingkat siswa ini" : "Belum ada Data Hafalan"}</option>`;
+            ? '<option value="">- Pilih Muhafadzoh -</option>' + cocok.map(h => `<option value="${h.kode}">${h.nama} (${h.ket})</option>`).join("")
+            : `<option value="">${databaseHafalan.length ? "Tidak ada Muhafadzoh untuk kelas/tingkat siswa ini" : "Belum ada Data Muhafadzoh"}</option>`;
         if (lama && cocok.some(h => h.kode === lama)) sel.value = lama;
     }
-    // Keterangan efektif hafalan untuk seorang siswa: bila bukan hafalan kelas/tingkatnya maka "Sunnah"
+    // Keterangan efektif Muhafadzoh untuk seorang siswa: bila bukan Muhafadzoh kelas/tingkatnya maka "Sunnah"
     const ketHafalanSiswa = (sw, h) => hafalanBerlakuUntuk(sw).some(x => x.kode === h.kode) ? h.ket : 'Sunnah';
 
     function cekNisInputHafalan() {
@@ -12433,7 +12656,7 @@
         if (!nis) { document.getElementById('ihNis').focus(); return peringatanInputHafalan("NIS wajib diisi!"); }
         const sw = siswaDariNis(nis);
         if (!sw) { document.getElementById('ihNis').select(); return peringatanInputHafalan(`NIS <b>${nis}</b> tidak ditemukan di Data Talamidz.`); }
-        if (!kode) return peringatanInputHafalan("Pilih hafalan terlebih dahulu!");
+        if (!kode) return peringatanInputHafalan("Pilih Muhafadzoh terlebih dahulu!");
         const penjaga = document.getElementById('ihPenjaga').value.trim().toUpperCase();
         if (!penjaga) { document.getElementById('ihPenjaga').focus(); return peringatanInputHafalan("Penjaga wajib diisi!"); }
         const h = databaseHafalan.find(x => x.kode === kode);
@@ -12443,7 +12666,7 @@
         databaseInputHafalan.push({ tanggal, nis: sw.NIS, nama: sw["Nama Lengkap"], kelas: (sw["Jilid"] || "").trim(), bagian: String(sw["Kelompok"] || ""), kode, hafalan: h.nama, ket: ketHafalanSiswa(sw, h), penjaga });
         simpanInputHafalanLokal();
         tampilkanNotifikasi(`✓ ${sw["Nama Lengkap"]}: ${h.nama} tercatat.`);
-        // Hafalan & penjaga tetap terisi agar input siswa berikutnya cepat; NIS dikosongkan
+        // Muhafadzoh & penjaga tetap terisi agar input siswa berikutnya cepat; NIS dikosongkan
         document.getElementById('ihNis').value = "";
         cekNisInputHafalan();
         document.getElementById('ihNis').focus();
@@ -12474,7 +12697,7 @@
         }).filter(d => (!fDari || d.r.tanggal >= fDari) && (!fSampai || d.r.tanggal <= fSampai) && (!kw || String(d.r.nis).toUpperCase().includes(kw) || (d.nama || "").toUpperCase().includes(kw) || (d.hafalan || "").toUpperCase().includes(kw) || (d.r.penjaga || "").toUpperCase().includes(kw)))
           .sort((a, b) => b.r.tanggal.localeCompare(a.r.tanggal) || b.idx - a.idx);
         document.getElementById('inputHafalanCounter').innerText = `Total: ${daftar.length} Setoran` + (fDari || fSampai ? ` | ${fDari ? formatTanggalIndo(fDari) : 'awal'} s/d ${fSampai ? formatTanggalIndo(fSampai) : 'sekarang'}` : ' | Semua tanggal');
-        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="8" class="no-data">${databaseInputHafalan.length ? "Tidak ada data pada filter ini." : "Belum ada hafalan yang diinput."}</td></tr>`; return; }
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="8" class="no-data">${databaseInputHafalan.length ? "Tidak ada data pada filter ini." : "Belum ada Muhafadzoh yang diinput."}</td></tr>`; return; }
         tb.innerHTML = daftar.map((d, n) => `<tr>
             <td><b>${n+1}</b></td><td>${formatTanggalIndo(d.r.tanggal)}</td><td>${d.r.nis}</td><td><strong>${d.nama}</strong></td><td>${d.kelas}</td><td>${d.hafalan}${d.ket ? ` <span class="badge-status ${/wajib/i.test(d.ket) ? "badge-hadir" : "badge-izin"}" style="min-width:auto; font-size:11px;">${d.ket}</span>` : ""}</td><td>${d.r.penjaga || "-"}</td>
             <td style="text-align:center;"><button class="btn-action btn-delete" onclick="hapusInputHafalan(${d.idx})" title="Hapus"><i class="fa-solid fa-trash"></i></button></td>
@@ -12483,11 +12706,11 @@
 
     function hapusInputHafalan(idx) {
         const r = databaseInputHafalan[idx];
-        showConfirm(`Hapus catatan hafalan ${r.hafalan} milik ${r.nama}?`, () => {
+        showConfirm(`Hapus catatan Muhafadzoh ${r.hafalan} milik ${r.nama}?`, () => {
             databaseInputHafalan.splice(idx, 1);
             simpanInputHafalanLokal();
             tampilkanInputHafalan();
-            tampilkanNotifikasi("🗑 Catatan hafalan dihapus.", "var(--warning-color)");
+            tampilkanNotifikasi("🗑 Catatan Muhafadzoh dihapus.", "var(--warning-color)");
         });
     }
 
@@ -12655,6 +12878,13 @@
         tombolKopRaport(); tampilkanRaport(); tampilkanNotifikasi("✓ Kop raport dihapus.", "var(--warning-color)");
     }
     // Kepala Madrasah: guru berkode jabatan KS atau Ket Jabatan KEPALA SEKOLAH (nama & NIPY dipakai di kolom tanda tangan Raport)
+    // WKM. Kurikulum Pagi: guru berjabatan "WKM. KURIKULUM PAGI" (cadangan: jabatan KURIKULUM / WKM. KURIKULUM lainnya)
+    function wkmKurikulumPagi() {
+        const norm = v => pecahJab(v).map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+        const punya = (g, f) => [...norm(g.ketJab), ...norm(g.kodeJab)].some(f);
+        const g = guruPenuh().find(x => punya(x, j => j.includes('KURIKULUMPAGI'))) || guruPenuh().find(x => punya(x, j => j.includes('WKMKURIKULUM'))) || guruPenuh().find(x => punya(x, j => j === 'KURIKULUM'));
+        return { nama: g ? g.nama : '', nipy: g ? String(g.nipy || '').trim() : '' };
+    }
     function kepalaMadrasahRaport() {
         const g = guruPenuh().find(x => pecahJab(x.kodeJab).some(j => j.toUpperCase() === 'KS') || pecahJab(x.ketJab).some(j => j.toUpperCase() === 'KEPALA SEKOLAH'));
         return { nama: g ? g.nama : '', nipy: g ? String(g.nipy || '').trim() : '' };
@@ -12670,13 +12900,13 @@
             const e = databaseEkskul.find(x => x.kode === a.kode), r = (nilaiEkskulData[[ctx.tahun, semUjianRp(ctx.jenis), a.kode].join('|')] || {})[nis] || {};
             return { nama: e ? e.nama : a.kode, nilai: r.nilai, ket: r.ket || '' };
         });
-        // Hafalan yang sudah disetor siswa (kumulatif, semua periode), diurutkan Wajib dulu lalu nama
+        // Muhafadzoh yang sudah disetor siswa (kumulatif, semua periode), diurutkan Wajib dulu lalu nama
         const setoranSw = {}; databaseInputHafalan.filter(r => String(r.nis) === nis).forEach(r => { if (!setoranSw[r.kode] || String(r.tanggal) > String(setoranSw[r.kode].tanggal)) setoranSw[r.kode] = r; });
         const hafBerlaku = hafalanBerlakuUntuk(sw), hafSelesai = Object.values(setoranSw).map(r => { const m = databaseHafalan.find(x => x.kode === r.kode); return { nama: m ? m.nama : (r.hafalan || r.kode), ket: m ? ketHafalanSiswa(sw, m) : (r.ket || '-'), tanggal: r.tanggal }; })
             .sort((a, b) => (a.ket === 'Wajib' ? 0 : 1) - (b.ket === 'Wajib' ? 0 : 1) || String(a.nama).localeCompare(String(b.nama)));
         const wajibTotal = hafBerlaku.filter(x => x.ket === 'Wajib').length, wajibSelesai = hafBerlaku.filter(x => x.ket === 'Wajib' && setoranSw[x.kode]).length;
         const tabelHaf = hafSelesai.length ? hafSelesai.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${escRp(x.ket)}</td><td class="c">${x.tanggal ? escRp(formatTanggalIndo(x.tanggal)) : '-'}</td></tr>`).join("")
-            : `<tr><td colspan="4" class="c rp-kosong">Belum ada hafalan yang disetor.</td></tr>`;
+            : `<tr><td colspan="4" class="c rp-kosong">Belum ada Muhafadzoh yang disetor.</td></tr>`;
         // Kehadiran
         const h = { Hadir: 0, Telat: 0, Izin: 0, Sakit: 0, Alfa: 0, Bolos: 0 };
         databaseRiwayatAbsensi.forEach(a => { if (String(a.NIS) === nis && a.Tanggal >= ctx.per.mulai && a.Tanggal <= ctx.per.selesai && h[a.Status] !== undefined) h[a.Status]++; });
@@ -12713,9 +12943,9 @@
             <div class="rp-tabel-wrap"><table><thead><tr><th>Evaluasi</th>${(namaKompRp.length ? namaKompRp : ["Nilai"]).map(n => `<th class="c">${escRp(n)}</th>`).join("")}<th class="c">Rata-rata</th></tr></thead><tbody>${tabelEv}</tbody></table></div>
             <h4>C. Ekstrakurikuler</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th style="width:32px;">No</th><th>Kegiatan</th><th class="c">Nilai</th><th class="c">Predikat</th><th>Keterangan</th></tr></thead><tbody>${tabelEks}</tbody></table></div>
-            <h4>D. Hafalan</h4>
-            <div class="rp-tabel-wrap"><table><thead><tr><th style="width:32px;">No</th><th>Hafalan yang Sudah Dihafal</th><th class="c">Keterangan</th><th class="c">Tanggal Setor</th></tr></thead><tbody>${tabelHaf}</tbody></table></div>
-            ${wajibTotal ? `<div class="rp-ket">Hafalan wajib: <b>${wajibSelesai} dari ${wajibTotal}</b> sudah disetor.</div>` : ''}
+            <h4>D. Muhafadzoh</h4>
+            <div class="rp-tabel-wrap"><table><thead><tr><th style="width:32px;">No</th><th>Muhafadzoh yang Sudah Dihafal</th><th class="c">Keterangan</th><th class="c">Tanggal Setor</th></tr></thead><tbody>${tabelHaf}</tbody></table></div>
+            ${wajibTotal ? `<div class="rp-ket">Muhafadzoh wajib: <b>${wajibSelesai} dari ${wajibTotal}</b> sudah disetor.</div>` : ''}
             <h4>E. Kehadiran</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th class="c">Hadir</th><th class="c">Telat</th><th class="c">Izin</th><th class="c">Sakit</th><th class="c">Alfa</th><th class="c">Bolos</th></tr></thead>
                 <tbody><tr>${Object.keys(h).map(k => `<td class="c">${h[k]}</td>`).join("")}</tr></tbody></table></div>
@@ -13104,10 +13334,15 @@
         if (!r || !komp.length || komp.some(k => r[k.id] === undefined)) return null;
         return Math.round(komp.reduce((t, k) => t + r[k.id], 0) / komp.length * 100) / 100;
     };
+    // jumlah semua nilai komponen yang sudah terisi (tanpa pembulatan paksa)
+    function jumlahEval(r, komp) {
+        const isi = komp.map(k => (r || {})[k.id]).filter(x => x !== undefined && x !== null && x !== "");
+        return isi.length ? fmtNilai(Math.round(isi.reduce((a, b) => a + Number(b), 0) * 100) / 100) : '<span style="color:#cbd5e1;">-</span>';
+    }
     function renderHeadNilaiEval() {
         const komp = kompEvalAktif();
         document.getElementById('headNilaiEval').innerHTML = `<tr><th style="width: 50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Penguji</th>` +
-            komp.map(k => `<th style="text-align:center; min-width:140px;">${escRp(k.nama)}</th>`).join("") + `<th style="text-align:center;">Rata-rata</th></tr>`;
+            komp.map(k => `<th style="text-align:center; min-width:140px;">${escRp(k.nama)}</th>`).join("") + `<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th></tr>`;
         return komp;
     }
     let kompEdit = [];
@@ -13161,7 +13396,7 @@
     }
     function tampilkanNilaiEval() {
         const tb = document.getElementById('bodyNilaiEval'), counter = document.getElementById('counterNilaiEval'), v = id => document.getElementById(id).value;
-        const komp = renderHeadNilaiEval(), kolom = 5 + komp.length;
+        const komp = renderHeadNilaiEval(), kolom = 6 + komp.length;
         infoMaqroNilaiEval();
         const kunci = kunciNilaiEval();
         if (!kunci) { tb.innerHTML = `<tr><td colspan="${kolom}" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
@@ -13181,6 +13416,7 @@
         tb.innerHTML = daftar.length ? daftar.map((g, i) => {
             const r = kd[g.NIS] || {}, enc = encodeURIComponent(g.NIS), rt = rataEval(r, komp);
             return `<tr id="ne-${enc}"><td class="ne-no"><b>${i+1}</b></td><td class="ne-nis">${g.NIS}</td><td class="ne-nama"><strong>${g["Nama Lengkap"]}</strong></td><td class="ne-pg" data-label="Penguji">${rb[g.NIS] ? escRp(pengujiNama(rb[g.NIS])) : '<span style="color:#cbd5e1;">-</span>'}</td>${komp.map(k => inp(r, k.id, enc, k.nama)).join('')}
+                <td class="ne-jumlah" data-label="Jumlah" style="text-align:center; font-weight:700;">${jumlahEval(r, komp)}</td>
                 <td class="ne-rata" data-label="Rata-rata" style="text-align:center; font-weight:700;">${rt === null ? '<span style="color:#cbd5e1;">-</span>' : fmtNilai(rt)}</td></tr>`;
         }).join("") : `<tr><td colspan="${kolom}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
         hitungRingkasEval();
@@ -13582,6 +13818,7 @@
         simpanNilaiEvalLokal();
         if (!aktif) return;
         const tr = document.getElementById('ne-' + enc), rt = rataEval(r, kompEvalAktif());
+        if (tr) tr.querySelector('.ne-jumlah').innerHTML = jumlahEval(r, kompEvalAktif());
         if (tr) tr.querySelector('.ne-rata').innerHTML = rt === null ? '<span style="color:#cbd5e1;">-</span>' : fmtNilai(rt);
         hitungRingkasEval();
     }
@@ -13606,48 +13843,53 @@
         const head = document.getElementById('headDataNilai'), tb = document.getElementById('bodyDataNilai'), counter = document.getElementById('counterDataNilai');
         head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
         if (!kelas || !bagian) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
-        const siswa = siswaTahunKelas(tahun, kelas, bagian);
+        const semua = bagian === 'SEMUA', bagList = semua ? ['A', 'B', 'C', 'D'] : [bagian];
+        const siswa = []; bagList.forEach(bg => siswaTahunKelas(tahun, kelas, bg).forEach(sw => siswa.push({ sw, bg })));
         if (!siswa.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
-        const jenisRaw = jenis === 'Ganjil' ? 'SAS' : jenis === 'Genap' ? 'SAT' : jenis, prefix = [tahun, jenisRaw, kelas, bagian].join('|') + '|';
-        // Ganjil/Genap: nilai per mapel = Nilai Akhir (gabungan STS, SAS/SAT, Tugas, Praktek, Sikap, Keaktifan) dari menu Input Nilai Siswa
-        const akhirMode = jenis === 'Ganjil' || jenis === 'Genap', semester = jenis === 'Genap' ? 'Genap' : 'Ganjil';
-        const prefKomp = [tahun, kelas, bagian].join('|') + '|', sufKomp = semester === 'Genap' ? '|Genap' : '';
-        const mapelNilai = Object.keys(nilaiUjianData).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length));
-        if (akhirMode) Object.keys(nilaiKompData).filter(k => k.startsWith(prefKomp) && (semester === 'Genap' ? k.endsWith('|Genap') : !k.endsWith('|Genap')))
-            .forEach(k => mapelNilai.push(k.slice(prefKomp.length, k.length - sufKomp.length)));
-        const mapel = [...new Set([...namaMapelDinilai(kelas), ...mapelNilai.filter(n => !mapelDikecualikan(kelas, n))])].sort();
-        const dasarAkhir = {};
-        if (akhirMode) mapel.forEach(m => dasarAkhir[m] = {
-            sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bagian, m].join('|')] || {},
-            akhir: nilaiUjianData[prefix + m] || {}, kd: nilaiKompData[prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bagian, m) });
+        const jenisRaw = jenis === 'Ganjil' ? 'SAS' : jenis === 'Genap' ? 'SAT' : jenis;
+        const akhirMode = jenis === 'Ganjil' || jenis === 'Genap', semester = jenis === 'Genap' ? 'Genap' : 'Ganjil', sufKomp = semester === 'Genap' ? '|Genap' : '';
+        const ctx = {}, namaSet = new Set(namaMapelDinilai(kelas));
+        bagList.forEach(bg => {
+            const prefix = [tahun, jenisRaw, kelas, bg].join('|') + '|', prefKomp = [tahun, kelas, bg].join('|') + '|';
+            Object.keys(nilaiUjianData).filter(k => k.startsWith(prefix)).forEach(k => namaSet.add(k.slice(prefix.length)));
+            if (akhirMode) Object.keys(nilaiKompData).filter(k => k.startsWith(prefKomp) && (semester === 'Genap' ? k.endsWith('|Genap') : !k.endsWith('|Genap'))).forEach(k => namaSet.add(k.slice(prefKomp.length, k.length - sufKomp.length)));
+            ctx[bg] = { prefix, prefKomp };
+        });
+        const mapel = [...namaSet].filter(n => !mapelDikecualikan(kelas, n)).sort();
+        mapel.forEach(m => { if (!namaSet.has(m)) namaSet.add(m); });
+        bagList.forEach(bg => { const c = ctx[bg]; c.dasar = {};
+            if (akhirMode) mapel.forEach(m => c.dasar[m] = {
+                sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bg, m].join('|')] || {},
+                akhir: nilaiUjianData[c.prefix + m] || {}, kd: nilaiKompData[c.prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bg, m) }); });
         if (!mapel.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
         const fmt = n => akhirMode ? n.toFixed(2) : (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); // nilai akhir selalu 2 angka di belakang koma
-        const hitung = siswa.map(sw => {
+        const hitung = siswa.map(({ sw, bg }) => {
+            const c = ctx[bg];
             const nil = mapel.map(m => {
-                if (akhirMode) { const d = dasarAkhir[m], a = nilaiAkhirKomp(d.sts[sw.NIS], d.akhir[sw.NIS], d.kd[sw.NIS], nilaiKeaktifan(d.aktif, sw.NIS)); return a === null ? null : Math.round(a * 100) / 100; }
-                const x = (nilaiUjianData[prefix + m] || {})[sw.NIS]; return x === undefined ? null : x;
+                if (akhirMode) { const d = c.dasar[m], a = nilaiAkhirKomp(d.sts[sw.NIS], d.akhir[sw.NIS], d.kd[sw.NIS], nilaiKeaktifan(d.aktif, sw.NIS)); return a === null ? null : Math.round(a * 100) / 100; }
+                const x = (nilaiUjianData[c.prefix + m] || {})[sw.NIS]; return x === undefined ? null : x;
             });
             const isi = nil.filter(x => x !== null);
             const jumlah = isi.reduce((a, b) => a + b, 0);
-            return { sw, nil, jumlah, rata: isi.length ? jumlah / isi.length : null, n: isi.length };
+            return { sw, bg, nil, jumlah, rata: isi.length ? jumlah / isi.length : null, n: isi.length };
         });
         // ranking berdasar rata-rata (nilai sama = ranking sama)
         const berNilai = hitung.filter(r => r.rata !== null).sort((a, b) => b.rata - a.rata);
         berNilai.forEach((r, i) => { r.rank = (i > 0 && Math.abs(r.rata - berNilai[i - 1].rata) < 1e-9) ? berNilai[i - 1].rank : i + 1; });
         const cari = v('searchDataNilai').trim().toUpperCase();
         let daftar = hitung.filter(r => !cari || (r.sw["Nama Lengkap"] || "").toUpperCase().includes(cari) || String(r.sw.NIS).toUpperCase().includes(cari));
-        const nm = r => r.sw["Nama Lengkap"] || "";
-        daftar.sort(v('dnUrut') === 'ranking' ? (a, b) => (a.rank || 1e9) - (b.rank || 1e9) || nm(a).localeCompare(nm(b)) : (a, b) => nm(a).localeCompare(nm(b)));
-        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th>${mapel.map(m => `<th style="text-align:center; min-width:90px;">${m}</th>`).join("")}<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
+        const nm = r => r.sw["Nama Lengkap"] || "", kolBag = semua ? 1 : 0;
+        daftar.sort(v('dnUrut') === 'ranking' ? (a, b) => (a.rank || 1e9) - (b.rank || 1e9) || nm(a).localeCompare(nm(b)) : (a, b) => a.bg.localeCompare(b.bg) || nm(a).localeCompare(nm(b)));
+        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th>${semua ? '<th style="text-align:center;">Bagian</th>' : ''}${mapel.map(m => `<th style="text-align:center; min-width:90px;">${m}</th>`).join("")}<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
         tb.innerHTML = daftar.length ? daftar.map((r, i) => {
             const medali = r.rank === 1 ? '#f59e0b' : r.rank === 2 ? '#94a3b8' : r.rank === 3 ? '#b45309' : '';
-            return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td>
+            return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td>${semua ? `<td style="text-align:center;">${r.bg}</td>` : ''}
                 ${r.nil.map(x => `<td style="text-align:center;${x === null ? ' color:#cbd5e1;' : ''}">${x === null ? '-' : fmt(x)}</td>`).join("")}
                 <td style="text-align:center; font-weight:700;">${r.n ? fmt(r.jumlah) : '-'}</td>
                 <td style="text-align:center; font-weight:700;">${r.rata !== null ? r.rata.toFixed(2) : '-'}</td>
                 <td style="text-align:center;">${r.rank ? `<span style="display:inline-block; min-width:30px; padding:3px 10px; border-radius:20px; font-weight:700; ${medali ? `background:${medali}; color:#fff;` : 'background:#eef2ff; color:var(--primary-color);'}">${r.rank}</span>` : '<span style="color:#cbd5e1;">-</span>'}</td></tr>`;
-        }).join("") : `<tr><td colspan="${mapel.length + 6}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
-        counter.innerText = `Total: ${siswa.length} Siswa | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '');
+        }).join("") : `<tr><td colspan="${mapel.length + 6 + kolBag}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
+        counter.innerText = `Total: ${siswa.length} Siswa${semua ? ' (Bagian A-D, ranking gabungan)' : ''} | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '');
     }
 
     // ---- Template / Export / Import Excel untuk Data Nilai Siswa (semua mapel dalam satu file) ----
@@ -13661,6 +13903,7 @@
     }
     function pilihanDataNilai() {
         const v = id => document.getElementById(id).value, tahun = v('dnTahun'), jenis = v('dnJenis'), kelas = v('dnKelas'), bagian = v('dnBagian');
+        if (bagian === 'SEMUA') { tampilkanNotifikasi("⚠️ Template/Export/Import Excel butuh satu Bagian tertentu (bukan Semua).", "var(--warning-color)"); return null; }
         if (!kelas || !bagian) { tampilkanNotifikasi("⚠️ Pilih Tahun, Jenis Ujian, Kelas, dan Bagian terlebih dahulu.", "var(--warning-color)"); return null; }
         const siswa = siswaTahunKelas(tahun, kelas, bagian).sort((a, b) => (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
         if (!siswa.length) { tampilkanNotifikasi("⚠️ Tidak ada siswa di Kelas & Bagian ini.", "var(--warning-color)"); return null; }
@@ -13930,10 +14173,12 @@
         const baris = pil.semua.map((x, i) => {
             const r = kosong === true ? {} : (kd[x.NIS] || {}), rt = rataEval(r, komp), o = { "No": i + 1, "NIS": x.NIS, "Nama Siswa": x["Nama Lengkap"], "Kode Penguji": (pengujiRef(rb[x.NIS]) || {}).kode || "", "Penguji": pengujiNama(rb[x.NIS]) };
             komp.forEach(k => { o[k.nama] = v(r[k.id]); });
+            const isi = komp.map(k => r[k.id]).filter(x => x !== undefined && x !== "");
+            o["Jumlah (otomatis)"] = isi.length ? Math.round(isi.reduce((a, b) => a + Number(b), 0) * 100) / 100 : "";
             o["Rata-rata (otomatis)"] = rt === null ? "" : rt; return o;
         });
         const [thn, ke, kelas, bagian] = pil.kunci.split('|');
-        tulisExcelNilai(baris, [5, 14, 34, 14, 26].concat(komp.map(() => 16), [20]), bersihNamaFile(`Nilai_Evaluasi_${ke}_${kelas}${bagian}_${thn}`), "Nilai_Evaluasi");
+        tulisExcelNilai(baris, [5, 14, 34, 14, 26].concat(komp.map(() => 16), [18, 20]), bersihNamaFile(`Nilai_Evaluasi_${ke}_${kelas}${bagian}_${thn}`), "Nilai_Evaluasi");
         tampilkanNotifikasi(kosong === true ? "✓ Template nilai diunduh." : "✓ Nilai evaluasi berhasil diexport.");
     }
     function importNilaiEval(input) {
@@ -14537,9 +14782,11 @@
     const grupJadwal = j => databaseJadwal.filter(x => x.kelas === j.kelas && x.bagian === j.bagian && x.mapel === j.mapel);
     const jamMingguManual = j => { const m = grupJadwal(j).find(x => parseInt(x.jamMinggu) > 0); return m ? parseInt(m.jamMinggu) : 0; };
     const jamPerMingguJadwal = j => jamMingguManual(j) || grupJadwal(j).length;
-    // Total jam mengajar guru = jumlah slot jadwal yang diampu (Jadwal Pelajaran); jika belum ada jadwal, memakai data jam lama di Mata Pelajaran
+    // Total jam mengajar guru = jumlah Jam / Minggu dari jadwal yang diampu (Jadwal Pelajaran); jika belum ada jadwal, memakai data jam lama di Mata Pelajaran
     function totalJamGuru(nama) {
-        const n = databaseJadwal.filter(j => j.guru && j.guru === nama).length;
+        // = jumlah kolom "Jam / Minggu" di Jadwal Pelajaran, dijumlah dari setiap baris jadwal guru itu (sama dengan total kolom di tabel)
+        let n = 0;
+        databaseJadwal.filter(j => j.guru && j.guru === nama).forEach(j => { n += jamPerMingguJadwal(j); });
         if (n) return n;
         return databaseMapel
             .filter(m => m.guru && m.guru === nama)
@@ -14780,7 +15027,7 @@
     document.addEventListener('click', e => {
         if (!e.target.closest('.cek-dd')) document.querySelectorAll('.cek-dd.buka').forEach(x => x.classList.remove('buka'));
     });
-    document.addEventListener('DOMContentLoaded', () => { cekSet('kodejab_guru', ''); cekSet('ketjab_guru', ''); cekSet('us_jabatan', ''); ['filterKetHarian','filterJilidHarian','filterKelompokHarian'].forEach(i => cekSet(i, '')); });
+    document.addEventListener('DOMContentLoaded', () => { cekSet('kodejab_guru', ''); cekSet('ketjab_guru', ''); cekSet('us_jabatan', ''); ['filterKetHarian','filterJilidHarian','filterKelompokHarian','filterJadwalHari','gridHari'].forEach(i => cekSet(i, '')); });
 
     function resetFormGuru() {
         document.getElementById('editIndexGuru').value = "";
@@ -15592,6 +15839,7 @@ function toggleLayarPenuh() {
         pasang('guru_local', function (v) { databaseGuru = arr(v); });
         pasang('mapel_local', function (v) { databaseMapel = arr(v); });
         pasang('jadwal_local', function (v) { databaseJadwal = arr(v); });
+        pasang('silabus_local', function (v) { databaseSilabus = arr(v); if (document.getElementById('silabusPage').classList.contains('active')) tampilkanSilabus(); });
         pasang('jam_local', function (v) { databaseJam = arr(v); });
         pasang('hafalan_master_local', function (v) { databaseHafalan = arr(v); });
         pasang('input_hafalan_local', function (v) { databaseInputHafalan = arr(v); });
@@ -15632,6 +15880,11 @@ function toggleLayarPenuh() {
         pasang('hak_jabatan_local', function (v) { hakJabatan = obj(v); });
         pasang('menu_nonaktif_local', function (v) { menuNonaktif = arr(v); });
         pasang('role_batas_local', function (v) { rolePembatas = obj(v); });
+        var teks = function (k, set, idInput) { pasang(k, function () { var t = localStorage.getItem(k); if (t) set(t); var e = document.getElementById(idInput); if (e && document.activeElement !== e && t) e.value = t; }); };
+        teks('judul_header_blangko_local', function (t) { judulHeaderBlangko = t; }, 'inputJudulHeaderBlangko');
+        teks('lokasi_header_blangko_local', function (t) { lokasiHeaderBlangko = t; }, 'inputLokasiHeaderBlangko');
+        teks('judul_header_datasiswa_local', function (t) { judulHeaderDataSiswa = t; }, 'inputJudulHeaderDataSiswa');
+        teks('lokasi_header_datasiswa_local', function (t) { lokasiHeaderDataSiswa = t; }, 'inputLokasiHeaderDataSiswa');
 
         var tunda = null, coba = 0;
         function jadwalSegar() { clearTimeout(tunda); coba = 0; tunda = setTimeout(segar, 600); }
