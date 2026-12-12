@@ -1373,6 +1373,9 @@
         #modalOverlayKompEval .ke-baris:focus-within { border-color:var(--primary-color); box-shadow:0 0 0 3px rgba(59,130,246,.15); background:#fff; }
         #modalOverlayKompEval .ke-no { flex:0 0 28px; height:28px; border-radius:50%; background:var(--primary-color); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
         #modalOverlayKompEval .ke-input { flex:1; min-width:0; border:none !important; background:transparent !important; outline:none; box-shadow:none !important; font:inherit; font-size:14.5px; font-weight:600; color:#1e293b; padding:6px 4px !important; }
+        #modalOverlayKompEval .ke-kkm { flex:0 0 74px; width:74px; border:1px solid #cbd5e1 !important; border-radius:8px; padding:6px 6px !important; text-align:center; font:inherit; font-size:13.5px; background:#fff !important; box-sizing:border-box; }
+        #bodyNilaiEval td.ne-in.ne-rendah .ne-input { background:#ef4444 !important; color:#fff !important; border-color:#b91c1c !important; font-weight:700; }
+        #bodyNilaiEval td.ne-in.ne-rendah .ne-input::placeholder { color:#fecaca; }
         #modalOverlayKompEval .ke-hapus { flex:0 0 34px; height:34px; border:none; border-radius:8px; background:#fee2e2; color:#dc2626; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
         #modalOverlayKompEval .ke-hapus:hover { background:#fecaca; }
         #modalOverlayKompEval .ke-hapus:disabled { opacity:.35; cursor:not-allowed; }
@@ -3607,8 +3610,9 @@
                 <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Rekap kehadiran <b>talamidz (siswa)</b> berdasarkan <b>Jadwal Mengajar</b>: setiap pertemuan pada jadwal dihitung sebagai satu kali absen. Hanya absen yang sudah <b>dikumpulkan</b> yang dihitung. Pertemuan terjadwal dihitung sampai hari ini.</p>
                 <div class="table-controls hide-on-print">
                     <div class="filter-group">
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:170px;" onchange="tampilkanRekapAg()"><option value="siswa">Per Siswa</option><option value="jadwal">Per Mata Pelajaran</option><option value="guru">Per Guru</option></select></div>
-                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Periode</label><input type="hidden" id="rekapAgPeriode" value="hari"><div class="seg-ag"><button type="button" id="segAgHari" class="aktif" onclick="setPeriodeRekapAg('hari')">Per Hari</button><button type="button" id="segAgCustom" onclick="setPeriodeRekapAg('custom')">Custom</button></div></div>
+                            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tampilan</label><select id="rekapAgMode" class="filter-select" style="width:190px;" onchange="ubahModeRekapAg()"><option value="siswa">Per Siswa</option><option value="bulanan">Bulanan (Tgl 1-31)</option><option value="jadwal">Per Mata Pelajaran</option><option value="guru">Per Guru</option></select></div>
+                            <div id="wrapAgBulan" style="display:none;"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bulan</label><input type="month" id="rekapAgBulan" class="filter-select" onchange="tampilkanRekapAg()"></div>
+                            <div id="wrapAgPeriode"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Periode</label><input type="hidden" id="rekapAgPeriode" value="hari"><div class="seg-ag"><button type="button" id="segAgHari" class="aktif" onclick="setPeriodeRekapAg('hari')">Per Hari</button><button type="button" id="segAgCustom" onclick="setPeriodeRekapAg('custom')">Custom</button></div></div>
                             <div id="wrapAgHari"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Tanggal</label><input type="date" id="rekapAgHari" class="filter-select" onchange="tampilkanRekapAg()"></div>
                             <div class="wrapAgCustom" style="display:none;"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Dari Tanggal</label><input type="date" id="rekapAgMulai" class="filter-select" onchange="tampilkanRekapAg()"></div>
                             <div class="wrapAgCustom" style="display:none;"><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Sampai Tanggal</label><input type="date" id="rekapAgSelesai" class="filter-select" onchange="tampilkanRekapAg()"></div>
@@ -4683,9 +4687,9 @@
 </div>
 
 <div id="modalOverlayKompEval" class="modal-overlay">
-    <div class="modal-box" style="max-width: 420px; text-align: left;">
+    <div class="modal-box" style="max-width: 480px; text-align: left;">
         <h3 id="judulModalKompEval" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 14px; font-size: 17px; font-weight: 700;"></h3>
-        <div style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px; line-height:1.45;">Poin penilaian untuk <b>kelas dan evaluasi</b> ini. Diwariskan ke tahun berikutnya selama belum diatur ulang.</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px; line-height:1.45;">Poin penilaian dan <b>KKM</b>-nya untuk <b>kelas dan evaluasi</b> ini. Nilai siswa di bawah KKM diberi warna merah muda (KKM kosong = tidak diwarnai). Diwariskan ke tahun berikutnya selama belum diatur ulang.</div>
         <div id="listKompEval" style="display:flex; flex-direction:column; gap:10px; max-height:38vh; overflow-y:auto; padding:2px;"></div>
         <button type="button" id="btnTambahKomp" class="ke-tambah" onclick="tambahBarisKompEval()"><i class="fa-solid fa-plus"></i> Tambah Komponen</button>
         <div class="ke-jumlah" id="jumlahKompEval"></div>
@@ -5889,7 +5893,7 @@
     // ---- SAMBUNG OTOMATIS: isi sekali, perangkat lain tidak perlu mengetik URL & token.
     // Cara 1 (permanen): isi SYNC_DEFAULT di bawah ini lalu simpan file (mis. di GitHub).
     // Cara 2 (tautan): buka tautan "...#sync=XXXX" yang disalin dari panel sinkronisasi (tombol "Salin tautan sambung otomatis").
-    var SYNC_DEFAULT = { url: '', token: '' };
+    var SYNC_DEFAULT = { url: 'https://script.google.com/macros/s/AKfycbzmev0GvT662sBPk25FIkNP4D03nS4yUo1Eu1RhoflEghUYjcxrFII2sFR60YTXWEGV/exec', token: 'SPMW2019' };
     (function () {
         var usul = null;
         try {
@@ -11500,6 +11504,8 @@
     }
     // ---- Absen siswa langsung dari Jadwal Mengajar (tersimpan di data Absen Guru > Riwayat Pengumpulan) ----
     let ajm = null; // {tgl, jam, kelas, bagian, mapel, key, final, kerja}
+    // absen dibuka sampai 1 hari setelah hari ini (besok)
+    const batasAbsenJM = () => { const t = new Date(); t.setDate(t.getDate() + 1); return tanggalISOLokal(t); };
     const kunciJadwalJM = j => `${j.jam}|${j.kelas}|${j.bagian}`;
     const rekamJM = (tgl, j) => (absenGuruData[tgl] && absenGuruData[tgl][kunciJadwalJM(j)]) || null;
 
@@ -11507,7 +11513,7 @@
         const tgl = document.getElementById('tanggalJM').value;
         const idx = databaseJadwal.indexOf(j);
         const rec = rekamJM(tgl, j);
-        if (tgl > tanggalISOLokal()) return `<button class="btn-action" disabled title="Absen belum bisa dibuka untuk tanggal yang akan datang" style="opacity:.5; cursor:not-allowed;"><i class="fa-solid fa-clipboard-user"></i><span class="btn-text"> Absen</span></button>`;
+        if (tgl > batasAbsenJM()) return `<button class="btn-action" disabled title="Absen baru bisa dibuka sampai 1 hari setelah hari ini" style="opacity:.5; cursor:not-allowed;"><i class="fa-solid fa-clipboard-user"></i><span class="btn-text"> Absen</span></button>`;
         if (rec && rec.final) return `<button class="btn-action btn-restore" onclick="bukaAbsenJM(${idx})"><i class="fa-solid fa-circle-check"></i><span class="btn-text"> Terkumpul</span></button>`;
         if (rec) return `<button class="btn-action btn-edit" onclick="bukaAbsenJM(${idx})"><i class="fa-solid fa-clipboard-user"></i><span class="btn-text"> Lanjutkan</span></button><br><span style="font-size:11px; color:var(--text-muted);">Draft</span>`;
         return `<button class="btn-action btn-edit" onclick="bukaAbsenJM(${idx})"><i class="fa-solid fa-clipboard-user"></i><span class="btn-text"> Absen</span></button>`;
@@ -11517,7 +11523,7 @@
         const j = databaseJadwal[idx];
         if (!j) return;
         const tgl = document.getElementById('tanggalJM').value;
-        if (tgl > tanggalISOLokal()) return tampilkanNotifikasi("⚠️ Absen belum bisa dibuka untuk tanggal yang akan datang.", "var(--warning-color)");
+        if (tgl > batasAbsenJM()) return tampilkanNotifikasi("⚠️ Absen baru bisa dibuka sampai 1 hari setelah hari ini.", "var(--warning-color)");
         const rec = rekamJM(tgl, j);
         ajm = { tgl, jam: j.jam, kelas: j.kelas, bagian: j.bagian, mapel: j.mapel, key: kunciJadwalJM(j), final: !!(rec && rec.final), kerja: rec ? JSON.parse(JSON.stringify(rec.siswa)) : {} };
         const guru = (rec && rec.guru) || j.guru || "";
@@ -11645,6 +11651,7 @@
     const hariMingguKal = iso => new Date(utcKal(iso)).getUTCDay();
 
     const waktuKal = k => (k.jamMulai && k.jamSelesai) ? `${k.jamMulai} - ${k.jamSelesai}` : 'Seharian';
+    const hariKal = (m, sl) => m === sl ? namaHariKalender[hariMingguKal(m)] : `${namaHariKalender[hariMingguKal(m)]} - ${namaHariKalender[hariMingguKal(sl)]}`;
     const rentangKal = (m, sl) => m === sl ? formatTanggalIndo(m) : `${formatTanggalIndo(m)} - ${formatTanggalIndo(sl)}`;
     function labelUlangKal(k) {
         const u = k.ulang || 'none';
@@ -11764,7 +11771,7 @@
         const pilih = semua ? daftarKalenderTampil : [daftarKalenderTampil[i]].filter(Boolean);
         if (!pilih.length) return tampilkanNotifikasi('Peringatan: Tidak ada kegiatan untuk dibagikan!', 'var(--warning-color)');
         const cr = (o, t) => kalLewat(o) ? `~${t}~` : t;
-        const blok = o => `📌 : ${cr(o, o.k.nama)}\n📅 : ${cr(o, rentangKal(o.mulai, o.selesai))}\n⏰ : ${cr(o, waktuKal(o.k))}\n🏫 : ${cr(o, labelKelasKal(o.k))}\n👤 : ${cr(o, o.k.pj || '-')}\n📝 : ${cr(o, o.k.ket || '-')}`;
+        const blok = o => `📌 : ${cr(o, o.k.nama)}\n📅 : ${cr(o, hariKal(o.mulai, o.selesai) + ', ' + rentangKal(o.mulai, o.selesai))}\n⏰ : ${cr(o, waktuKal(o.k))}\n🏫 : ${cr(o, labelKelasKal(o.k))}\n👤 : ${cr(o, o.k.pj || '-')}\n📝 : ${cr(o, o.k.ket || '-')}`;
         const kepala = semua ? `*KALENDER PENDIDIKAN*\n*MUADALAH WUSTHA AL-AMIRIYYAH*\n${namaBulanKalender[kalBulan]} ${kalTahun}\n\n` : '';
         bukaPopupShareWaAa(kepala + pilih.map(blok).join('\n\n'));
     }
@@ -11792,7 +11799,7 @@
             const k = o.k, w = kategoriKalender[k.kategori] || kategoriKalender["Kegiatan"], ul = labelUlangKal(k);
             const lewat = kalLewat(o);
             return `<tr${lewat ? ' class="kal-lewat"' : ''}>
-                <td><b>${n+1}</b></td><td>${rentangKal(o.mulai, o.selesai)}</td><td style="white-space:nowrap;">${waktuKal(k)}</td>
+                <td><b>${n+1}</b></td><td><b>${hariKal(o.mulai, o.selesai)}</b><br>${rentangKal(o.mulai, o.selesai)}</td><td style="white-space:nowrap;">${waktuKal(k)}</td>
                 <td><strong>${k.nama}</strong>${ul ? `<br><span style="font-size:12px; color:var(--text-muted);">↻ ${ul}</span>` : ''}${(k.tglKecuali || []).some(d => d >= o.kejadian && d <= tambahHariKal(o.kejadian, selisihHariKal(k.mulai, k.selesai))) ? `<br><span style="font-size:12px; color:#b45309;">Kecuali: ${rentangKecualiKal((k.tglKecuali || []).filter(d => d >= o.kejadian && d <= tambahHariKal(o.kejadian, selisihHariKal(k.mulai, k.selesai)))).map(r => r.a === r.b ? formatTanggalIndo(r.a) : formatTanggalIndo(r.a) + ' - ' + formatTanggalIndo(r.b)).join(', ')}</span>` : ''}</td>
                 <td><span class="badge-status" style="min-width:auto; background:${w.latar}; color:${w.teks};">${k.kategori}</span></td>
                 <td>${labelKelasKal(k)}</td>
@@ -12937,8 +12944,8 @@
             </div>
             <h4>A. Nilai Mata Pelajaran${smt ? ' (Semester)' : ''}</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th style="width:32px;">No</th><th>Mata Pelajaran</th>${headMapel}</tr></thead>
-                <tbody>${tabelMapel}${baris.length ? `<tr class="rp-total"><td colspan="${smt ? 8 : 2}" class="c">Rata-rata${smt ? ' Nilai Akhir' : ''}</td><td class="c">${nRp(rata)}</td><td class="c">${predRp(rata)}</td></tr>` : ''}</tbody></table></div>
-            <div class="rp-ket">Predikat: A = 90&ndash;100, B = 80&ndash;89, C = 70&ndash;79, D = &lt; 70.${smt ? ' Nilai Akhir muncul setelah seluruh komponen terisi.' : ''}${rank ? ` &nbsp;<b>Peringkat kelas: ${rank} dari ${jml} siswa.</b>` : ''}</div>
+                <tbody>${tabelMapel}${baris.length ? `<tr class="rp-total"><td colspan="${smt ? 8 : 2}" class="c">Rata-rata${smt ? ' Nilai Akhir' : ''}</td><td class="c">${nRp(rata)}</td><td class="c">${predRp(rata)}</td></tr><tr class="rp-total"><td colspan="${smt ? 8 : 2}" class="c">Peringkat Kelas ${escRp(kls)}</td><td class="c" colspan="2">${rank ? `${rank} dari ${jml} siswa` : '-'}</td></tr>` : ''}</tbody></table></div>
+            <div class="rp-ket">Predikat: A = 90&ndash;100, B = 80&ndash;89, C = 70&ndash;79, D = &lt; 70.${smt ? ' Nilai Akhir muncul setelah seluruh komponen terisi.' : ''}${baris.length && !rank ? ' Peringkat muncul setelah nilai akhir lengkap.' : ''}</div>
             <h4>B. Nilai Evaluasi</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th>Evaluasi</th>${(namaKompRp.length ? namaKompRp : ["Nilai"]).map(n => `<th class="c">${escRp(n)}</th>`).join("")}<th class="c">Rata-rata</th></tr></thead><tbody>${tabelEv}</tbody></table></div>
             <h4>C. Ekstrakurikuler</h4>
@@ -13329,6 +13336,7 @@
         return KOMP_EVAL_BAWAAN;
     }
     const kompEvalAktif = () => komponenEval(document.getElementById('evTahun').value, document.getElementById('evKe').value, document.getElementById('evKelas').value);
+    const nilaiRendahEval = (v, kkm) => v !== undefined && v !== null && v !== '' && kkm !== undefined && kkm !== null && kkm !== '' && Number(v) < Number(kkm);
     const rataEval = (r, komp) => {
         komp = komp || KOMP_EVAL_BAWAAN;
         if (!r || !komp.length || komp.some(k => r[k.id] === undefined)) return null;
@@ -13360,13 +13368,14 @@
         document.getElementById('listKompEval').innerHTML = kompEdit.map((k, i) => `<div class="ke-baris">
             <span class="ke-no">${i + 1}</span>
             <input type="text" class="ke-input" value="${escRp(k.nama)}" maxlength="40" placeholder="Nama komponen, cth: Tajwid" oninput="kompEdit[${i}].nama = this.value" onkeydown="if(event.key==='Enter'){event.preventDefault(); tambahBarisKompEval();}">
+            <input type="number" class="ke-kkm" min="0" max="100" step="0.01" inputmode="decimal" value="${k.kkm === undefined || k.kkm === null ? '' : k.kkm}" placeholder="KKM" title="KKM komponen ini (0-100)" oninput="kompEdit[${i}].kkm = this.value">
             <button type="button" class="ke-hapus" ${kompEdit.length <= 1 ? 'disabled' : ''} onclick="hapusBarisKompEval(${i})" title="Hapus komponen">${sampah}</button></div>`).join("");
         document.getElementById('jumlahKompEval').innerText = `${kompEdit.length} dari maks. 8 komponen`;
         document.getElementById('btnTambahKomp').disabled = kompEdit.length >= 8;
     }
     function tambahBarisKompEval() {
         if (kompEdit.length >= 8) return tampilkanNotifikasi("⚠️ Maksimal 8 komponen.", "var(--warning-color)");
-        kompEdit.push({ id: 'k' + Date.now().toString(36), nama: '' }); gambarBarisKompEval();
+        kompEdit.push({ id: 'k' + Date.now().toString(36), nama: '', kkm: '' }); gambarBarisKompEval();
         const ins = document.querySelectorAll('#listKompEval input'); ins[ins.length - 1].focus();
     }
     function hapusBarisKompEval(i) {
@@ -13375,7 +13384,8 @@
     }
     function tutupModalKompEval() { document.getElementById('modalOverlayKompEval').style.display = 'none'; }
     function simpanKompEval() {
-        const bersih = kompEdit.map(k => ({ id: k.id, nama: String(k.nama || '').trim().replace(/\s+/g, ' ').replace(/(^|\s)(\p{L})/gu, (m, sp, h) => sp + h.toUpperCase()) }));
+        const bersih = kompEdit.map(k => { const kk = String(k.kkm === undefined || k.kkm === null ? '' : k.kkm).trim().replace(',', '.'), o = { id: k.id, nama: String(k.nama || '').trim().replace(/\s+/g, ' ').replace(/(^|\s)(\p{L})/gu, (m, sp, h) => sp + h.toUpperCase()) }; if (kk !== '') o.kkm = Number(kk); return o; });
+        if (bersih.some(k => k.kkm !== undefined && (isNaN(k.kkm) || k.kkm < 0 || k.kkm > 100))) return tampilkanNotifikasi("⚠️ KKM harus berupa angka 0 sampai 100.", "var(--warning-color)");
         if (bersih.some(k => !k.nama)) return tampilkanNotifikasi("⚠️ Nama komponen tidak boleh kosong.", "var(--warning-color)");
         if (new Set(bersih.map(k => k.nama.toLowerCase())).size !== bersih.length) return tampilkanNotifikasi("⚠️ Nama komponen tidak boleh sama.", "var(--warning-color)");
         const t = document.getElementById('evTahun').value, ke = document.getElementById('evKe').value, kelas = document.getElementById('evKelas').value;
@@ -13411,11 +13421,11 @@
         const cari = v('searchNilaiEval').trim().toUpperCase(), kd = nilaiEvalData[kunci] || {};
         const daftar = semua.filter(x => (!cari || (x["Nama Lengkap"] || "").toUpperCase().includes(cari) || String(x.NIS).toUpperCase().includes(cari))
             && (!fpg || (fpg === '__kosong' ? !rb[x.NIS] : pengujiNama(rb[x.NIS]) === fpg)));
-        const inp = (r, f, enc, lbl) => `<td class="ne-in" data-label="${escRp(lbl)}" style="text-align:center;"><input type="number" class="ni-input ne-input ${r[f] !== undefined ? 'terisi' : ''}" data-f="${f}" data-key="${kunci}" min="0" max="100" step="0.01" inputmode="decimal" value="${r[f] !== undefined ? r[f] : ''}" placeholder="0-100" style="text-align:center;"
+        const inp = (r, f, enc, lbl, kkm) => `<td class="ne-in${nilaiRendahEval(r[f], kkm) ? ' ne-rendah' : ''}" data-label="${escRp(lbl)}" style="text-align:center;"><input type="number" class="ni-input ne-input ${r[f] !== undefined ? 'terisi' : ''}" data-f="${f}" data-key="${kunci}" data-kkm="${kkm === undefined ? '' : kkm}" min="0" max="100" step="0.01" inputmode="decimal" value="${r[f] !== undefined ? r[f] : ''}" placeholder="0-100" style="text-align:center;"
             onchange="simpanNilaiEval('${enc}', '${f}', this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); pindahInputEval(this);}"></td>`;
         tb.innerHTML = daftar.length ? daftar.map((g, i) => {
             const r = kd[g.NIS] || {}, enc = encodeURIComponent(g.NIS), rt = rataEval(r, komp);
-            return `<tr id="ne-${enc}"><td class="ne-no"><b>${i+1}</b></td><td class="ne-nis">${g.NIS}</td><td class="ne-nama"><strong>${g["Nama Lengkap"]}</strong></td><td class="ne-pg" data-label="Penguji">${rb[g.NIS] ? escRp(pengujiNama(rb[g.NIS])) : '<span style="color:#cbd5e1;">-</span>'}</td>${komp.map(k => inp(r, k.id, enc, k.nama)).join('')}
+            return `<tr id="ne-${enc}"><td class="ne-no"><b>${i+1}</b></td><td class="ne-nis">${g.NIS}</td><td class="ne-nama"><strong>${g["Nama Lengkap"]}</strong></td><td class="ne-pg" data-label="Penguji">${rb[g.NIS] ? escRp(pengujiNama(rb[g.NIS])) : '<span style="color:#cbd5e1;">-</span>'}</td>${komp.map(k => inp(r, k.id, enc, k.nama, k.kkm)).join('')}
                 <td class="ne-jumlah" data-label="Jumlah" style="text-align:center; font-weight:700;">${jumlahEval(r, komp)}</td>
                 <td class="ne-rata" data-label="Rata-rata" style="text-align:center; font-weight:700;">${rt === null ? '<span style="color:#cbd5e1;">-</span>' : fmtNilai(rt)}</td></tr>`;
         }).join("") : `<tr><td colspan="${kolom}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
@@ -13813,6 +13823,7 @@
             if (isNaN(angka) || angka < 0 || angka > 100) { tampilkanNotifikasi("⚠️ Nilai harus berupa angka 0 sampai 100!", "var(--warning-color)"); el.value = r[f] !== undefined ? r[f] : ""; return; }
             r[f] = Math.round(angka * 100) / 100; el.value = r[f]; el.classList.add('terisi');
         }
+        { const td = el.closest('td'); if (td) td.classList.toggle('ne-rendah', nilaiRendahEval(r[f], el.dataset.kkm)); }
         if (Object.keys(r).length) rec[nis] = r; else delete rec[nis];
         if (Object.keys(rec).length) nilaiEvalData[kunci] = rec; else delete nilaiEvalData[kunci];
         simpanNilaiEvalLokal();
@@ -14448,6 +14459,14 @@
     }
     // kumpulkan jadwal yang lolos filter beserta tanggal terjadwal & absen terkumpulnya
     function setPeriodeRekapAg(v) { document.getElementById('rekapAgPeriode').value = v; ubahPeriodeRekapAg(); }
+    function ubahModeRekapAg() {
+        const bln = document.getElementById('rekapAgMode').value === 'bulanan', ib = document.getElementById('rekapAgBulan');
+        if (bln && !ib.value) ib.value = tanggalISOLokal().slice(0, 7);
+        document.getElementById('wrapAgBulan').style.display = bln ? '' : 'none';
+        document.getElementById('wrapAgPeriode').style.display = bln ? 'none' : '';
+        if (bln) { document.getElementById('wrapAgHari').style.display = 'none'; document.querySelectorAll('.wrapAgCustom').forEach(e => e.style.display = 'none'); tampilkanRekapAg(); }
+        else ubahPeriodeRekapAg();
+    }
     function ubahPeriodeRekapAg() {
         const hari = document.getElementById('rekapAgPeriode').value === 'hari';
         document.getElementById('segAgHari').classList.toggle('aktif', hari); document.getElementById('segAgCustom').classList.toggle('aktif', !hari);
@@ -14458,7 +14477,10 @@
     function hitungRekapAg() {
         const v = id => document.getElementById(id).value;
         const perHari = v('rekapAgPeriode') === 'hari', hariIni = tanggalISOLokal();
-        const mulai = perHari ? v('rekapAgHari') : v('rekapAgMulai'), selesaiInput = perHari ? v('rekapAgHari') : v('rekapAgSelesai');
+        let mulai = perHari ? v('rekapAgHari') : v('rekapAgMulai'), selesaiInput = perHari ? v('rekapAgHari') : v('rekapAgSelesai');
+        if (v('rekapAgMode') === 'bulanan' && v('rekapAgBulan')) { // mode bulanan: seluruh bulan terpilih
+            const [y, m] = v('rekapAgBulan').split('-').map(Number); mulai = `${y}-${String(m).padStart(2, '0')}-01`; selesaiInput = `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+        }
         const selesai = selesaiInput && selesaiInput < hariIni ? selesaiInput : hariIni;
         const fk = v('rekapAgKelas'), fb = v('rekapAgBagian'), fm = v('rekapAgMapel'), fj = cekDaftar('rekapAgJam');
         const tanggal = [];
@@ -14528,6 +14550,29 @@
                     <td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, jml)}</b></td></tr>`;
             }).join("") + `<tr style="background:#f1f5f9; font-weight:700;"><td colspan="4" style="text-align:right;">TOTAL</td><td ${c}>${tot.tj}</td><td ${c}>${tot.ta}</td><td ${c}>${tot.tj - tot.ta}</td><td ${c}>${tot.H}</td><td ${c}>${tot.I}</td><td ${c}>${tot.S}</td><td ${c}>${tot.B}</td><td ${c}>${tot.T}</td><td ${c}>${tot.A}</td><td ${c}>${persenRekapAg(tot.H + tot.T, tot.H + tot.I + tot.S + tot.B + tot.T + tot.A)}</td></tr>`;
             ct.innerText = `${dataExportRekapAg.length} guru | ${tot.tj} pertemuan terjadwal | ${tot.ta} sudah diabsen | ${r.mulai === r.selesai ? 'tanggal ' + formatTanggalIndo(r.mulai) : 'periode ' + formatTanggalIndo(r.mulai) + ' s/d ' + formatTanggalIndo(r.selesai)}`;
+        } else if (mode === 'bulanan') {
+            const [by, bm] = document.getElementById('rekapAgBulan').value.split('-').map(Number), jmlHari = new Date(by, bm, 0).getDate();
+            const hariAngka = Array.from({ length: jmlHari }, (_, i) => i + 1), pad = n => String(n).padStart(2, '0');
+            const warna = { H: '#16a34a', T: '#d97706', I: '#2563eb', S: '#7c3aed', B: '#db2777', A: '#dc2626' }, berat = ['A', 'B', 'S', 'I', 'T', 'H'];
+            th.innerHTML = `<tr><th style="width:40px;">No</th><th>Nama Siswa</th><th>Kelas</th>${hariAngka.map(d => `<th style="text-align:center; padding:6px 3px; min-width:26px;">${d}</th>`).join("")}<th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
+            if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="${jmlHari + 10}">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
+            const perKelas = {};
+            r.daftar.forEach(x => { const k = x.j.kelas + '|' + x.j.bagian; (perKelas[k] = perKelas[k] || []).push(...x.recs); });
+            const siswa = databasePendaftar.filter(x => x.NIS && perKelas[(x["Jilid"] || "").trim() + '|' + String(x["Kelompok"])])
+                .sort((a, b) => String(a["Jilid"]).localeCompare(String(b["Jilid"]), undefined, { numeric: true }) || String(a["Kelompok"]).localeCompare(String(b["Kelompok"])) || (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
+            if (!siswa.length) { tb.innerHTML = `<tr><td class="no-data" colspan="${jmlHari + 10}">Tidak ada siswa pada kelas/bagian yang terjadwal.</td></tr>`; ct.innerText = ''; return; }
+            tb.innerHTML = siswa.map((s, i) => {
+                const kelas = (s["Jilid"] || "").trim(), bagian = String(s["Kelompok"]), recs = perKelas[kelas + '|' + bagian];
+                const h = { H: 0, I: 0, S: 0, B: 0, T: 0, A: 0 }, perTgl = {};
+                let hitung = 0;
+                recs.forEach(x => { const st = x.rec.siswa && x.rec.siswa[s.NIS]; if (st && h[st.s] !== undefined) { h[st.s]++; hitung++; if (!perTgl[x.tgl] || berat.indexOf(st.s) < berat.indexOf(perTgl[x.tgl])) perTgl[x.tgl] = st.s; } });
+                const kolom = hariAngka.map(d => perTgl[`${by}-${pad(bm)}-${pad(d)}`] || '');
+                const ex = { "No": i + 1, "NIS": s.NIS, "Nama Siswa": s["Nama Lengkap"], "Kelas": kelas + bagian };
+                hariAngka.forEach((d, n) => ex[d] = kolom[n]);
+                Object.assign(ex, h, { "% Hadir": persenRekapAg(h.H + h.T, hitung) }); dataExportRekapAg.push(ex);
+                return `<tr><td><b>${i + 1}</b></td><td style="white-space:nowrap;"><strong>${escRp(s["Nama Lengkap"])}</strong></td><td>${escRp(kelas)}${escRp(bagian)}</td>${kolom.map(k => `<td style="text-align:center; padding:6px 3px; font-weight:700; color:${warna[k] || '#cbd5e1'};">${k || '·'}</td>`).join("")}<td ${c}>${h.H}</td><td ${c}>${h.I}</td><td ${c}>${h.S}</td><td ${c}>${h.B}</td><td ${c}>${h.T}</td><td ${c}>${h.A}</td><td ${c}><b>${persenRekapAg(h.H + h.T, hitung)}</b></td></tr>`;
+            }).join("");
+            ct.innerText = `${siswa.length} siswa | ${namaBulanKalender[bm - 1]} ${by} | huruf tiap tanggal = status terberat hari itu (A > B > S > I > T > H); · = tidak ada data`;
         } else {
             th.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th ${c}>Pertemuan</th><th ${c}>H</th><th ${c}>I</th><th ${c}>S</th><th ${c}>B</th><th ${c}>T</th><th ${c}>A</th><th ${c}>% Hadir</th></tr>`;
             if (!adaJadwal) { tb.innerHTML = `<tr><td class="no-data" colspan="12">${databaseJadwal.length ? 'Tidak ada jadwal yang sesuai filter.' : 'Belum ada Jadwal Mengajar. Isi di menu Mata Pelajaran → Jadwal.'}</td></tr>`; ct.innerText = ''; return; }
@@ -14584,7 +14629,7 @@
         if (!dataExportRekapAg.length) return tampilkanNotifikasi('Peringatan: Tidak ada data rekap untuk diexport!', 'var(--warning-color)');
         const ws = XLSX.utils.json_to_sheet(dataExportRekapAg), wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Rekap_Presensi");
-        XLSX.writeFile(wb, `Rekap_Presensi_Talamidz_${tanggalISOLokal()}.xlsx`);
+        XLSX.writeFile(wb, `Rekap_Presensi_Talamidz_${document.getElementById('rekapAgMode').value === 'bulanan' ? document.getElementById('rekapAgBulan').value : tanggalISOLokal()}.xlsx`);
         tampilkanNotifikasi('✓ Rekap presensi berhasil diexport.');
     }
 
