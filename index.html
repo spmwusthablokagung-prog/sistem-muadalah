@@ -1374,7 +1374,7 @@
         .raport-lembar .rp-ttd .rp-ttdimg .i-ttd { left:50%; top:50%; transform:translate(-50%,-50%); max-height:64px; max-width:60%; }
         .raport-lembar .rp-ttd .rp-ttdimg .i-stempel { left:50%; top:50%; transform:translate(-95%,-52%); width:74px; height:74px; opacity:.85; mix-blend-mode:multiply; }
         .raport-lembar .rp-ttd .garis.dgn-img { margin-top:8px !important; }
-        .raport-lembar .rp-ttd .garis.dgn-img.ortu { margin-top:27px !important; }
+        .raport-lembar .rp-ttd .garis.dgn-img.ortu { margin-top:30px !important; }
         .raport-lembar .rp-ttd .garis { margin-top:58px; border-top:1px solid #0f172a; padding-top:3px; font-weight:700; min-height:16px; }
         .raport-lembar .rp-tgl { text-align:right; font-size:12.5px; margin-top:16px; }
         @media (max-width: 992px) {
@@ -1521,7 +1521,7 @@
             #raportPage .raport-lembar.rp-smt .rp-ttd { margin-top:4px !important; font-size:11px !important; }
             #raportPage .raport-lembar.rp-smt .rp-ttd .rp-ttdimg { height:66px !important; zoom:.7; }   /* tinggi tampil ~60px; gambar TTD/stempel ikut mengecil proporsional */
             #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img { margin-top:5px !important; }
-            #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img.ortu { margin-top:20px !important; }
+            #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img.ortu { margin-top:26px !important; }
             #raportPage .raport-lembar.rp-smt { page-break-after:always; }
             #raportPage .raport-lembar .rp-dua table { table-layout:fixed !important; width:100% !important; }
             #raportPage .raport-lembar .rp-dua td, #raportPage .raport-lembar .rp-dua th { overflow-wrap:break-word; white-space:normal !important; word-break:normal; font-size:calc(9px + var(--rp-fs, 0px)) !important; }
@@ -1535,12 +1535,12 @@
             #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ket { margin:1px 0 !important; font-size:9px !important; }
             #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-catatan { min-height:32px !important; height:calc(var(--h, 32px) * .85) !important; }
             #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd .rp-ttdimg { height:60px !important; zoom:.58; }
-            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd .garis.dgn-img.ortu { margin-top:10px !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd .garis.dgn-img.ortu { margin-top:25px !important; }
             #raportPage .raport-lembar.rp-smt .rp-tabel-wrap, #raportPage .raport-lembar.rp-smt .rp-dua > div, #raportPage .raport-lembar.rp-smt tr { break-inside:avoid; page-break-inside:avoid; }
             #raportPage .raport-lembar .rp-ttd { break-inside:avoid; margin-top:12px !important; }
             #raportPage .raport-lembar .rp-ttd .garis { margin-top:38px !important; }
             #raportPage .raport-lembar .rp-ttd .garis.dgn-img { margin-top:6px !important; }
-            #raportPage .raport-lembar .rp-ttd .garis.dgn-img.ortu { margin-top:23px !important; }
+            #raportPage .raport-lembar .rp-ttd .garis.dgn-img.ortu { margin-top:28px !important; }
             #raportPage .raport-lembar .rp-ttd .rp-ttdimg { height:66px !important; }
             #raportPage .raport-lembar .rp-catatan { min-height:60px !important; height:calc(var(--h, 60px) * .9) !important; }
             #raportPage .raport-lembar .rp-judul { margin-bottom:8px !important; padding-bottom:6px !important; }
@@ -4577,6 +4577,7 @@
                         <select id="rpSemester" onchange="tampilkanRaport()"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
                     <div class="form-group" id="grpRpUjian"><label for="rpUjian">Ujian</label>
                         <select id="rpUjian" onchange="tampilkanRaport()"><option value="PTS Ganjil">STS Ganjil</option><option value="SAS">SAS</option><option value="PTS Genap">STS Genap</option><option value="SAT">SAT</option></select></div>
+                    <div class="form-group"><label for="rpTanggal">Tanggal Raport</label><input type="date" id="rpTanggal" onchange="ubahTanggalRaport(this.value)" title="Kosong = tanggal hari ini. Disimpan terpisah untuk tiap ujian/semester."></div>
                     <div class="form-group"><label for="rpKelas">Kelas</label>
                         <select id="rpKelas" onchange="isiSiswaRaport(); tampilkanRaport()"><option value="" disabled selected>Pilih Kelas...</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
                     <div class="form-group"><label for="rpBagian">Bagian</label>
@@ -8375,7 +8376,7 @@
             style.innerHTML = '@media print { @page { size: A4 portrait; margin: 12mm; } }';
         } else if (ukuran === 'f4-portrait') {
             // kertas F4 / Folio. Margin 14 mm dibuat lewat padding lembar (bukan @page) supaya tetap berlaku walau pilihan "Margins" di dialog cetak diubah
-            style.innerHTML = '@media print { @page { size: 215mm 330mm; margin: 0; } #raportPage .raport-lembar { padding: 9mm 12mm !important; box-sizing: border-box; -webkit-box-decoration-break: clone; box-decoration-break: clone; } }';
+            style.innerHTML = '@media print { @page { size: 215mm 330mm; margin: 0; } #raportPage .raport-lembar { padding: 9mm 12mm 0 12mm !important; box-sizing: border-box; -webkit-box-decoration-break: clone; box-decoration-break: clone; } }';
         } else if (ukuran === 'a5-portrait') {
             // Ukuran A5 Potrait: lebar HARUS lebih kecil dari tinggi supaya benar-benar tercetak potrait.
             // 14,85 cm (lebar) x 21,0 cm (tinggi).
@@ -13797,7 +13798,7 @@
         const tabelEv = ev.length ? ev.map(x => `<tr><td class="c">Evaluasi ${x.ke}</td>${namaKompRp.map(n => { const k = x.komp.find(z => z.nama === n); return `<td class="c">${k ? nRp(x.r[k.id]) : '-'}</td>`; }).join("")}<td class="c"><b>${nRp(rataEval(x.r, x.komp))}</b></td></tr>`).join("") : `<tr><td colspan="${2 + Math.max(namaKompRp.length, 1)}" class="c rp-kosong">Belum ada nilai evaluasi.</td></tr>`;
         const tabelEks = eks.length ? eks.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${escRp(x.ket)}</td></tr>`).join("") : `<tr><td colspan="3" class="c rp-kosong">Tidak mengikuti ekstrakurikuler.</td></tr>`;
         const totalHadir = h.Hadir + h.Telat + h.Izin + h.Sakit + h.Alfa + h.Bolos;
-        const tglCetak = formatTanggalIndo(tanggalISOLokal());
+        const tglCetak = 'Blokagung, ' + formatTanggalIndo(tanggalRaportPilih(ctx.tahun, ctx.jenis) || tanggalISOLokal());
         return `<div class="raport-lembar${smt ? ' rp-smt' : ''}">
             ${kopRaport ? `<img class="rp-kop" src="${kopRaport}" alt="Kop">` : ''}
             <div class="rp-judul"><b>LAPORAN HASIL BELAJAR</b><span>Tahun Ajaran ${escRp(ctx.tahun)}</span></div>
@@ -13816,16 +13817,16 @@
             ${wajibTotal ? `<div class="rp-ket">Muhafadzoh wajib: <b>${wajibSelesai} dari ${wajibTotal}</b> sudah disetor.</div>` : ''}`;
             const eh = (hA, hB, bagi) => bagi ? `<div class="rp-dua rp-de"><div><h4>${hA}. Ekstrakurikuler</h4>${tblEks}</div><div><h4>${hB}. Muhafadzoh</h4>${tblHaf}</div></div>` : `<h4>${hA}. Ekstrakurikuler</h4>${tblEks}<h4>${hB}. Muhafadzoh</h4>${tblHaf}`;
             const kh = `
-            <h4>${smt ? 'C. Ketidakhadiran' : 'E. Kehadiran'}</h4>
+            <h4>${smt ? 'E. Ketidakhadiran' : 'E. Kehadiran'}</h4>
             <div class="rp-tabel-wrap"><table><thead><tr>${(smt ? ['Izin', 'Sakit', 'Alfa'] : Object.keys(h)).map(k => `<th class="c">${k}</th>`).join("")}</tr></thead>
                 <tbody><tr>${(smt ? ['Izin', 'Sakit', 'Alfa'] : Object.keys(h)).map(k => `<td class="c">${h[k]}</td>`).join("")}</tr></tbody></table></div>
             ${smt ? '' : `<div class="rp-ket">Periode ${formatTanggalIndo(ctx.per.mulai)} s.d. ${formatTanggalIndo(ctx.per.selesai)}${totalHadir ? '' : ' &mdash; belum ada data absensi pada periode ini.'}</div>`}
 `, kp = `
-            <h4>${smt ? 'B' : 'F'}. Kepribadian Talamidz</h4>
+            <h4>${smt ? 'D' : 'F'}. Kepribadian Talamidz</h4>
             <div class="rp-tabel-wrap"><table><thead><tr>${ASPEK_KEPRIBADIAN.map(a => `<th class="c">${a[1]}</th>`).join("")}</tr></thead>
                 <tbody><tr>${ASPEK_KEPRIBADIAN.map(a => `<td class="c"><b>${escRp((kepribadianRaport[catKey] || {})[a[0]] || '-')}</b></td>`).join("")}</tr></tbody></table></div>
             ${smt ? '' : `<div class="rp-ket">Predikat: ${KRITERIA_PREDIKAT.map(k => `<b>${k[0]}</b> = ${k[1]}`).join(' &nbsp;|&nbsp; ')}</div>`}
-`; return smt ? `<div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` + eh('D', 'E') : eh('C', 'D') + kh + kp; })()}
+`; return smt ? `<h4>B. Muhafadzoh</h4>${tblHaf}<h4>C. Ekstrakurikuler</h4>${tblEks}<div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` : eh('C', 'D') + kh + kp; })()}
             <h4>${smt ? 'F' : 'G'}. Catatan Wali Kelas</h4>
             <textarea class="rp-catatan" data-key="${escRp(catKey)}" placeholder="Tulis catatan wali kelas di sini..." oninput="simpanCatatanRaport(this); autoTinggiCatatan(this)">${escRp(catatanRaport[catKey] || '')}</textarea>
             <div class="rp-tgl">${escRp(tglCetak)}</div>
@@ -13833,6 +13834,20 @@
         </div>`;
     }
     // Tampilan tabel raport: selisih ukuran huruf (fs) dan tambahan tinggi sel (pd) dalam px, berlaku di layar dan saat cetak
+    // Tanggal raport diisi sendiri, berbeda untuk tiap ujian/semester: tanggalRaportData["TAHUN|JENIS"] = "YYYY-MM-DD" (kosong = hari ini)
+    let tanggalRaportData = {};
+    try { tanggalRaportData = JSON.parse(localStorage.getItem('tanggal_raport_local') || "{}"); } catch (e) { tanggalRaportData = {}; }
+    function tanggalRaportPilih(tahun, jenis) { return tanggalRaportData[tahun + '|' + jenis] || ''; }
+    function ubahTanggalRaport(v) {
+        const k = document.getElementById('rpTahun').value + '|' + (modeRaport === 'semester' ? document.getElementById('rpSemester').value : document.getElementById('rpUjian').value);
+        if (v) tanggalRaportData[k] = v; else delete tanggalRaportData[k];
+        try { localStorage.setItem('tanggal_raport_local', JSON.stringify(tanggalRaportData)); } catch (e) {}
+        document.querySelectorAll('#areaRaport .rp-tgl').forEach(el => el.textContent = 'Blokagung, ' + formatTanggalIndo(v || tanggalISOLokal()));
+    }
+    function isiTanggalRaportInput() {
+        const el = document.getElementById('rpTanggal'); if (!el) return;
+        el.value = tanggalRaportPilih(document.getElementById('rpTahun').value, modeRaport === 'semester' ? document.getElementById('rpSemester').value : document.getElementById('rpUjian').value);
+    }
     let tampilanRaport = { fs: 0, pd: 0 };
     try { tampilanRaport = Object.assign({ fs: 0, pd: 0 }, JSON.parse(localStorage.getItem('raport_tampilan_local') || '{}')); } catch (e) {}
     function aturTampilanRaport(k, d) {
@@ -13859,6 +13874,7 @@
     }
     function tampilkanRaport() {
         const area = document.getElementById('areaRaport'), counter = document.getElementById('counterRaport');
+        isiTanggalRaportInput();
         const semua = siswaKelasRaport();
         if (!document.getElementById('rpKelas').value || !document.getElementById('rpBagian').value) { area.innerHTML = `<div class="no-data" style="padding:30px; text-align:center; color:var(--text-muted);">Pilih Kelas dan Bagian terlebih dahulu.</div>`; counter.innerText = ""; return; }
         if (!semua.length) { area.innerHTML = `<div class="no-data" style="padding:30px; text-align:center; color:var(--text-muted);">Tidak ada siswa di Kelas & Bagian ini.</div>`; counter.innerText = ""; return; }
@@ -13914,7 +13930,7 @@
         if (!document.querySelector('#areaRaport .raport-lembar')) return tampilkanNotifikasi("⚠️ Pilih Kelas dan Bagian terlebih dahulu!", "var(--warning-color)");
         setUkuranCetak('f4-portrait');
         // Dengan kop: kop menempel 1 mm dari tepi atas, kiri, dan kanan kertas; isi lainnya tetap berjarak 12 mm dari tepi
-        if (kopRaport) document.getElementById('dynamicPageSize').innerHTML = '@media print { @page { size: 215mm 330mm; margin: 1mm; } #raportPage .raport-lembar { padding: 0 13mm 13mm 13mm !important; box-sizing: border-box; } #raportPage .raport-lembar .rp-kop { margin: 0 -12mm 4px -12mm !important; width: calc(100% + 24mm) !important; max-width: none !important; } }';
+        if (kopRaport) document.getElementById('dynamicPageSize').innerHTML = '@media print { @page { size: 215mm 330mm; margin: 1mm 1mm 0 1mm; } #raportPage .raport-lembar { padding: 0 13mm 0 13mm !important; box-sizing: border-box; } #raportPage .raport-lembar .rp-kop { margin: 0 -12mm 4px -12mm !important; width: calc(100% + 24mm) !important; max-width: none !important; } }';
         window.print();
         setUkuranCetak('');
     }
@@ -14136,7 +14152,11 @@
         const vals = d.daftar.map(x => x.v), lo = Math.min(...vals), hi = Math.max(...vals);
         const hasil = d.daftar.map(x => ({ ...x, baru: salah ? x.v : Math.min(100, katrolHitung(x.v, p, lo, hi)) }));
         const ubah = hasil.filter(x => x.baru !== x.v), rata = a => a.length ? (a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) : '-';
-        document.getElementById('kkRingkas').innerHTML = hasil.length ? `Nilai akhir lengkap: <b>${hasil.length}</b> dari ${d.jumlahSiswa} siswa | Berubah: <b>${ubah.length}</b> siswa | Rata-rata: <b>${rata(hasil.map(x => x.v))}</b> &rarr; <b>${rata(hasil.map(x => x.baru))}</b>` : '<span style="color:#dc2626;">Belum ada siswa dengan nilai akhir lengkap (STS, SAS/SAT, Tugas, Praktek, Sikap, dan Keaktifan harus terisi).</span>';
+        document.getElementById('kkRingkas').innerHTML = hasil.length ? `Nilai akhir lengkap: <b>${hasil.length}</b> dari ${d.jumlahSiswa} siswa | Berubah: <b>${ubah.length}</b> siswa | Rata-rata: <b>${rata(hasil.map(x => x.v))}</b> &rarr; <b>${rata(hasil.map(x => x.baru))}</b>` + (() => {
+            const ek = (f) => { const a = hasil.reduce((m, x) => (m === null || x[f] < m[f]) ? x : m, null), b = hasil.reduce((m, x) => (m === null || x[f] > m[f]) ? x : m, null); return { a, b }; };
+            const s0 = ek('v'), s1 = ek('baru');
+            return `<br><span style="color:#b91c1c;">Nilai terendah: <b>${s0.a.v.toFixed(2)}</b> (${escAa(s0.a.nama)})${s1.a.baru !== s0.a.v ? ` &rarr; <b>${s1.a.baru.toFixed(2)}</b>` : ''}</span> &nbsp;|&nbsp; <span style="color:#15803d;">Nilai tertinggi: <b>${s0.b.v.toFixed(2)}</b> (${escAa(s0.b.nama)})${s1.b.baru !== s0.b.v ? ` &rarr; <b>${s1.b.baru.toFixed(2)}</b>` : ''}</span>`;
+        })() : '<span style="color:#dc2626;">Belum ada siswa dengan nilai akhir lengkap (STS, SAS/SAT, Tugas, Praktek, Sikap, dan Keaktifan harus terisi).</span>';
         document.getElementById('kkBody').innerHTML = hasil.map((x, i) => `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(x.nama)}</strong></td><td style="text-align:center;">${x.v.toFixed(2)}${x.kt ? ' <span style="color:#16a34a; font-size:11px;">(+' + x.kt + ')</span>' : ''}</td><td style="text-align:center; ${x.baru !== x.v ? 'font-weight:700; color:#16a34a;' : ''}">${x.baru.toFixed(2)}</td></tr>`).join("");
         document.getElementById('kkUndo').style.display = katrolUndoData && katrolUndoData.kunci === d.kunci ? 'inline-flex' : 'none';
         katrolPratinjau.hasil = { d, hasil, salah };
@@ -14879,6 +14899,7 @@
                 sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bg, m].join('|')] || {},
                 akhir: nilaiUjianData[c.prefix + m] || {}, kd: nilaiKompData[c.prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bg, m) }); });
         if (!mapel.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
+        const kkmDn = nm => { const r = databaseMapel.filter(m => m.nama === nm && (m.kelas === kelas || m.kelas === "SEMUA") && m.kkm !== undefined && m.kkm !== null && m.kkm !== ''); const k = (r.find(m => m.kelas === kelas) || r[0] || {}).kkm; return k === undefined ? undefined : Number(k); };
         const fmt = n => akhirMode ? n.toFixed(2) : (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); // nilai akhir selalu 2 angka di belakang koma
         const hitung = siswa.map(({ sw, bg }) => {
             const c = ctx[bg];
@@ -14901,12 +14922,12 @@
         tb.innerHTML = daftar.length ? daftar.map((r, i) => {
             const medali = r.rank === 1 ? '#f59e0b' : r.rank === 2 ? '#94a3b8' : r.rank === 3 ? '#b45309' : '';
             return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td>${semua ? `<td style="text-align:center;">${r.bg}</td>` : ''}
-                ${r.nil.map(x => `<td style="text-align:center;${x === null ? ' color:#cbd5e1;' : ''}">${x === null ? '-' : fmt(x)}</td>`).join("")}
+                ${r.nil.map((x, mi) => { const kk = kkmDn(mapel[mi]), rendah = x !== null && kk !== undefined && x < kk; return `<td style="text-align:center;${x === null ? ' background:#fef3c7; color:#b45309;' : rendah ? ' background:#fee2e2; color:#b91c1c; font-weight:700;' : ''}"${rendah ? ` title="Di bawah KKM (${kk})"` : ''}>${x === null ? '-' : fmt(x)}</td>`; }).join("")}
                 <td style="text-align:center; font-weight:700;">${r.n ? fmt(r.jumlah) : '-'}</td>
                 <td style="text-align:center; font-weight:700;">${r.rata !== null ? r.rata.toFixed(2) : '-'}</td>
                 <td style="text-align:center;">${r.rank ? `<span style="display:inline-block; min-width:30px; padding:3px 10px; border-radius:20px; font-weight:700; ${medali ? `background:${medali}; color:#fff;` : 'background:#eef2ff; color:var(--primary-color);'}">${r.rank}</span>` : '<span style="color:#cbd5e1;">-</span>'}</td></tr>`;
         }).join("") : `<tr><td colspan="${mapel.length + 6 + kolBag}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
-        counter.innerText = `Total: ${siswa.length} Siswa${semua ? ' (Bagian A-D, ranking gabungan)' : ''} | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '');
+        counter.innerHTML = escRp(`Total: ${siswa.length} Siswa${semua ? ' (Bagian A-D, ranking gabungan)' : ''} | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '')) + ` &nbsp;|&nbsp; <span style="background:#fef3c7; color:#b45309; padding:1px 8px; border-radius:4px;">Kuning = kosong</span> <span style="background:#fee2e2; color:#b91c1c; padding:1px 8px; border-radius:4px;">Merah = di bawah KKM</span>`;
     }
 
     // ---- Template / Export / Import Excel untuk Data Nilai Siswa (semua mapel dalam satu file) ----
@@ -16981,6 +17002,7 @@ function toggleLayarPenuh() {
         pasang('urutan_mapel_raport_local', function (v) { urutanMapelRaport = obj(v); });
         pasang('catatan_raport_local', function (v) { catatanRaport = obj(v); });
         pasang('kepribadian_raport_local', function (v) { kepribadianRaport = obj(v); });
+        pasang('tanggal_raport_local', function (v) { tanggalRaportData = obj(v); try { isiTanggalRaportInput(); } catch (e) {} });
         pasang('tahun_ajaran_list_local', function (v) { daftarTahunAjaran = arr(v); });
         pasang('tahun_ajaran_local', function () { tahunAjaran = normalisasiTahunAjaran(localStorage.getItem('tahun_ajaran_local')) || tahunAjaranDefault(); });   // nilai teks biasa, bukan JSON
         pasang('batas_absen_local', function () { var b = localStorage.getItem('batas_absen_local'); if (b) batasWaktuAbsen = b; });
@@ -17030,6 +17052,7 @@ function toggleLayarPenuh() {
             var sub = pg.querySelector('.rekap-tab-btn.active');
             try {
                 if (sub && sub.getAttribute('onclick')) sub.click();
+                else if (pg.id === 'jadwalMengajarPage') tampilkanJadwalMengajar();   // jangan reset tanggal pilihan ke hari ini
                 else { var nv = document.querySelector('.nav-btn.active'); if (nv) pindahHalaman(pg.id, nv.id); }
             } catch (e) {}
         }
