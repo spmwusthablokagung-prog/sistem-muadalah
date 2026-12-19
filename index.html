@@ -539,6 +539,10 @@
         .um-item .um-no { width:24px; text-align:center; font-weight:700; color:var(--primary-color); }
         .um-item .um-nama { flex:1; font-weight:600; font-size:14px; }
         .um-item button { padding:5px 10px; min-width:34px; }
+        .um-item[draggable="true"] { cursor:grab; user-select:none; -webkit-user-select:none; }
+        .um-item .um-pegang { color:#94a3b8; font-size:15px; letter-spacing:-2px; }
+        .um-item.um-diseret { opacity:.4; }
+        .um-item.um-target { border-color:var(--primary-color); box-shadow:0 0 0 2px rgba(37,99,235,.25); background:#eff6ff; }
         @media print { #absensiPage.mode-rekap > .data-card > h3:first-child { display:none !important; } }
         .kal-cetak-head { text-align:center; flex-direction:column; gap:2px; margin-bottom:10px; font-size:15px; }
         .kal-cetak-head b:first-child { font-size:20px; letter-spacing:1px; }
@@ -1547,7 +1551,6 @@
             #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img.ortu { margin-top:26px !important; }
             #raportPage .raport-lembar.rp-smt { page-break-after:always; }
             #raportPage .raport-lembar.rp-smt .rp-hal2 { break-before:page; page-break-before:always; }   /* B. Muhafadzoh ke bawah = lembar kedua */
-            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-hal2 { padding-top:9mm; }
             #raportPage .raport-lembar .rp-dua table { table-layout:fixed !important; width:100% !important; }
             #raportPage .raport-lembar .rp-dua td, #raportPage .raport-lembar .rp-dua th { overflow-wrap:break-word; white-space:normal !important; word-break:normal; font-size:calc(9px + var(--rp-fs, 0px)) !important; }
             /* Ada kop: dipadatkan lagi supaya tetap satu lembar */
@@ -1651,6 +1654,44 @@
     .ket-uj-Sakit { background:#fef9c3; border-color:#fde047; color:#854d0e; font-weight:600; }
     .ket-uj-Izin { background:#dbeafe; border-color:#93c5fd; color:#1e40af; font-weight:600; }
     .ket-uj-Alfa { background:#fee2e2; border-color:#fca5a5; color:#991b1b; font-weight:600; }
+        .raport-lembar .rp-ulang { display:none; }   /* kop + identitas diulang di lembar kedua: hanya saat cetak */
+        @media print { #raportPage .raport-lembar.rp-smt .rp-ulang { display:block !important; } }
+        /* Jarak identitas (NISN / Tahun Ajaran) ke bagian A ditambah satu baris; judul bagian (A., B., C., ...) seukuran teks tabel dan ikut berubah saat Huruf diubah */
+        .raport-lembar .rp-ident { margin-bottom:28px; }
+        .raport-lembar h4 { font-size:calc(12.5px + var(--rp-fs, 0px)); }
+        @media screen and (max-width: 700px) { .raport-lembar h4 { font-size:calc(10px + var(--rp-fs, 0px)); } }
+        @media print {
+            #raportPage .raport-lembar .rp-ident, #raportPage .raport-lembar.rp-smt .rp-ident { margin-bottom:20px !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ident { margin-bottom:16px !important; }
+            #raportPage .raport-lembar h4, #raportPage .raport-lembar.rp-smt h4 { font-size:calc(10.5px + var(--rp-fs, 0px)) !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) h4 { font-size:calc(9.5px + var(--rp-fs, 0px)) !important; }
+        }
+        /* Jarak judul LAPORAN HASIL BELAJAR ke identitas ditambah satu baris (~14px) */
+        .raport-lembar .rp-judul { margin-bottom:26px; }
+        @media print {
+            #raportPage .raport-lembar .rp-judul, #raportPage .raport-lembar.rp-smt .rp-judul { margin-bottom:22px !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-judul { margin-bottom:17px !important; }
+        }
+        /* Raport Siswa: Nama, Kelas/Bagian, Nomor Induk, Semester, NISN, Tahun Ajaran, Kepala Madrasah, Wali Kelas, Orang Tua/Wali (beserta isinya) mengikuti ukuran teks tabel, termasuk saat Huruf diubah */
+        .raport-lembar .rp-ident, .raport-lembar .rp-tgl, .raport-lembar .rp-ttd, .raport-lembar .rp-ttd .nipy { font-size:calc(12.5px + var(--rp-fs, 0px)); }
+        @media screen and (max-width: 700px) {
+            .raport-lembar .rp-ident, .raport-lembar .rp-tgl, .raport-lembar .rp-ttd, .raport-lembar .rp-ttd .nipy { font-size:calc(10px + var(--rp-fs, 0px)); }
+        }
+        /* Tanda tangan: jarak judul (Kepala Madrasah / Wali Kelas / Orang Tua) ke nama/garis ditambah satu baris (~14px) */
+        .raport-lembar .rp-ttd .garis:not(.dgn-img) { margin-top:72px; }
+        .raport-lembar .rp-ttd .rp-ttdimg { margin-top:18px; }
+        @media screen and (max-width: 700px) { .raport-lembar .rp-ttd .garis:not(.dgn-img) { margin-top:54px; } }
+        @media print {
+            #raportPage .raport-lembar .rp-ttd .garis:not(.dgn-img) { margin-top:52px !important; }
+            #raportPage .raport-lembar .rp-ttd .rp-ttdimg { margin-top:18px !important; }
+            #raportPage .raport-lembar.rp-smt .rp-ttd .rp-ttdimg { margin-top:24px !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd .rp-ttdimg { margin-top:28px !important; }
+        }
+        @media print {
+            #raportPage .raport-lembar .rp-ident, #raportPage .raport-lembar .rp-ttd, #raportPage .raport-lembar .rp-ttd .nipy, #raportPage .raport-lembar .rp-tgl,
+            #raportPage .raport-lembar.rp-smt .rp-ident, #raportPage .raport-lembar.rp-smt .rp-ttd, #raportPage .raport-lembar.rp-smt .rp-ttd .nipy, #raportPage .raport-lembar.rp-smt .rp-tgl { font-size:calc(10.5px + var(--rp-fs, 0px)) !important; }
+            #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ident, #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd, #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-ttd .nipy, #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-tgl { font-size:calc(9.5px + var(--rp-fs, 0px)) !important; }
+        }
 </style>
     <style id="dynamicPageSize"></style>
 </head>
@@ -3282,6 +3323,7 @@
                                     <th>Nama Siswa</th>
                                     <th>Kelas Terakhir</th>
                                     <th>Tingkat</th>
+                                    <th>Tahun Masuk</th>
                                     <th>Tahun Lulus</th>
                                     <th>Tanggal Lulus</th>
                                     <th style="width: 150px; text-align:center;">Aksi</th>
@@ -5173,6 +5215,17 @@
         </div>
         <div class="btn-group" style="margin-top: 16px;">
             <button type="button" class="btn-cancel" style="display: block;" onclick="document.getElementById('modalOverlayRekapGuruAa').style.display='none'">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalOverlayEditLulusan" class="modal-overlay">
+    <div class="modal-box" style="max-width: 720px; width:96%; text-align: left; max-height:92vh; overflow-y:auto;">
+        <h3 style="margin-top:0; color: var(--primary-color);"><i class="fa-solid fa-pen-to-square"></i> Edit Data Lulusan</h3>
+        <div id="isiEditLulusan" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 14px;"></div>
+        <div style="display:flex; gap:10px; margin-top:18px;">
+            <button type="button" class="btn-cancel" style="display:block; flex:1;" onclick="tutupEditLulusan()">Batal</button>
+            <button type="button" class="btn-submit" style="flex:1;" onclick="simpanEditLulusan()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
         </div>
     </div>
 </div>
@@ -12761,16 +12814,16 @@
         const daftar = semua.filter(x => (!ft || x["Tahun Lulus"] === ft) && (!kw || String(x.NIS).toUpperCase().includes(kw) || (x["Nama Lengkap"] || "").toUpperCase().includes(kw)))
             .sort((a, b) => (b["Tahun Lulus"] || "").localeCompare(a["Tahun Lulus"] || "") || (a["Nama Lengkap"] || "").localeCompare(b["Nama Lengkap"] || ""));
         document.getElementById('lulusanCounter').innerText = `Total Lulusan: ${daftar.length} Siswa`;
-        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="8" class="no-data">${semua.length ? "Data lulusan tidak ditemukan." : "Belum ada data lulusan."}</td></tr>`; return; }
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="9" class="no-data">${semua.length ? "Data lulusan tidak ditemukan." : "Belum ada data lulusan."}</td></tr>`; return; }
         tb.innerHTML = daftar.map((x, n) => `<tr>
             <td><b>${n+1}</b></td><td>${x.NIS}</td><td><strong>${x["Nama Lengkap"]}</strong></td><td>${x["Jilid"] || "-"}${x["Kelompok"] || ""}</td>
-            <td>${x["Sekolah Kurikulum"] || "-"}</td><td>${x["Tahun Lulus"] || "-"}</td><td>${x["Tanggal Mutasi"] ? formatTanggalIndo(x["Tanggal Mutasi"]) : "-"}</td>
-            <td style="text-align:center;"><button class="btn-action btn-restore" onclick="batalkanKelulusan('${encodeURIComponent(x.NIS)}')"><i class="fa-solid fa-rotate-left"></i><span class="btn-text"> Batalkan</span></button></td>
+            <td>${x["Sekolah Kurikulum"] || "-"}</td><td>${tahunMasukDari(x["Tahun Masuk"]) || "-"}</td><td>${x["Tahun Lulus"] || "-"}</td><td>${x["Tanggal Mutasi"] ? formatTanggalIndo(x["Tanggal Mutasi"]) : "-"}</td>
+            <td style="text-align:center; white-space:nowrap;"><button class="btn-action btn-edit" style="padding:8px 11px;" title="Edit data" aria-label="Edit data" onclick="editLulusan('${encodeURIComponent(x.NIS)}')"><i class="fa-solid fa-pen-to-square"></i></button> <button class="btn-action btn-restore" onclick="batalkanKelulusan('${encodeURIComponent(x.NIS)}')"><i class="fa-solid fa-rotate-left"></i><span class="btn-text"> Batalkan</span></button></td>
         </tr>`).join("");
     }
 
     // ---- Export / Template / Import Excel Data Lulusan ----
-    const kolomLulusan = ["No", "NIS", "Nama Lengkap", "Jenis Kelamin", "Kelas Terakhir", "Bagian", "Tingkat", "Tahun Lulus", "Tanggal Lulus", "Nomor Induk", "NISN", "Tempat Lahir", "Tanggal Lahir", "Nama Ayah", "Nama Ibu", "No. Telp", "Pondok", "Desa", "Kabupaten", "Provinsi"];
+    const kolomLulusan = ["No", "NIS", "Nama Lengkap", "Jenis Kelamin", "Kelas Terakhir", "Bagian", "Tingkat", "Tahun Masuk", "Tahun Lulus", "Tanggal Lulus", "Nomor Induk", "NISN", "Tempat Lahir", "Tanggal Lahir", "Nama Ayah", "Nama Ibu", "No. Telp", "Pondok", "Desa", "Kabupaten", "Provinsi"];
     function downloadExcelLulusan() {
         const ft = document.getElementById('filterLulusanTahun').value, kw = document.getElementById('searchLulusan').value.trim().toUpperCase();
         const daftar = databaseSampah.filter(adalahLulusan).filter(x => (!ft || x["Tahun Lulus"] === ft) && (!kw || String(x.NIS).toUpperCase().includes(kw) || (x["Nama Lengkap"] || "").toUpperCase().includes(kw)))
@@ -12778,7 +12831,7 @@
         if (!daftar.length) return tampilkanNotifikasi("Peringatan: Tidak ada data lulusan untuk diexport!", "var(--warning-color)");
         const data = daftar.map((x, i) => ({
             "No": i + 1, "NIS": x.NIS, "Nama Lengkap": x["Nama Lengkap"], "Jenis Kelamin": x["Jenis Kelamin"] || "", "Kelas Terakhir": x["Jilid"] || "", "Bagian": x["Kelompok"] || "",
-            "Tingkat": x["Sekolah Kurikulum"] || "", "Tahun Lulus": x["Tahun Lulus"] || "", "Tanggal Lulus": x["Tanggal Mutasi"] || "", "Nomor Induk": x["Nomor Induk"] || "", "NISN": x["NISN"] || "",
+            "Tingkat": x["Sekolah Kurikulum"] || "", "Tahun Masuk": tahunMasukDari(x["Tahun Masuk"]), "Tahun Lulus": x["Tahun Lulus"] || "", "Tanggal Lulus": x["Tanggal Mutasi"] || "", "Nomor Induk": x["Nomor Induk"] || "", "NISN": x["NISN"] || "",
             "Tempat Lahir": x["Tempat Lahir"] || "", "Tanggal Lahir": x["Tanggal Lahir"] || "", "Nama Ayah": x["Nama Ayah"] || "", "Nama Ibu": x["Nama Ibu"] || "", "No. Telp": x["No. Telp"] || "",
             "Pondok": x["Pondok"] || "", "Desa": x["Desa"] || "", "Kabupaten": x["Kabupaten"] || "", "Provinsi": x["Provinsi"] || ""
         }));
@@ -12789,9 +12842,9 @@
     }
     function downloadTemplateLulusan() {
         const kolom = kolomLulusan.slice(1);
-        const contoh = { "NIS": "12345", "Nama Lengkap": "CONTOH NAMA", "Jenis Kelamin": "L", "Kelas Terakhir": "9", "Bagian": "A", "Tingkat": "WUSTHA", "Tahun Lulus": "2025/2026", "Tanggal Lulus": "2026-06-20" };
+        const contoh = { "NIS": "12345", "Nama Lengkap": "CONTOH NAMA", "Jenis Kelamin": "L", "Kelas Terakhir": "9", "Bagian": "A", "Tingkat": "WUSTHA", "Tahun Masuk": "2023", "Tahun Lulus": "2025/2026", "Tanggal Lulus": "2026-06-20" };
         const ws = XLSX.utils.json_to_sheet([contoh], { header: kolom }); ws['!cols'] = kolom.map((k, i) => ({ wch: i === 1 ? 30 : 14 }));
-        const cat = XLSX.utils.aoa_to_sheet([["Petunjuk"], ["Kolom wajib: NIS, Nama Lengkap, Tahun Lulus (cth 2025/2026), Tanggal Lulus (YYYY-MM-DD atau DD/MM/YYYY)."], ["Kolom lain opsional. NIS yang sudah ada di Data Talamidz aktif akan dilewati."], ["Hapus baris contoh sebelum mengisi."]]);
+        const cat = XLSX.utils.aoa_to_sheet([["Petunjuk"], ["Kolom wajib: NIS, Nama Lengkap, Tahun Lulus (cth 2025/2026), Tanggal Lulus (YYYY-MM-DD atau DD/MM/YYYY)."], ["Kolom lain opsional (termasuk Tahun Masuk, 4 digit, cth 2023). NIS yang sudah ada di Data Talamidz aktif akan dilewati."], ["Hapus baris contoh sebelum mengisi."]]);
         cat['!cols'] = [{ wch: 100 }];
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Template"); XLSX.utils.book_append_sheet(wb, cat, "Petunjuk");
         XLSX.writeFile(wb, "Template_Import_Data_Lulusan.xlsx");
@@ -12822,7 +12875,7 @@
                     const rec = {
                         "NIS": nis, "Nama Lengkap": nama, "Jenis Kelamin": /^P/.test(jk) ? "P" : /^L/.test(jk) ? "L" : jk,
                         "Jilid": teks(r, 'kelas terakhir', 'kelas', 'jilid').toUpperCase().replace(/^KELAS\s*/, ''), "Kelompok": teks(r, 'bagian', 'kelompok').toUpperCase(),
-                        "Sekolah Kurikulum": teks(r, 'tingkat').toUpperCase(), "Nomor Induk": teks(r, 'nomor induk'), "NISN": teks(r, 'nisn'),
+                        "Sekolah Kurikulum": teks(r, 'tingkat').toUpperCase(), "Tahun Masuk": tahunMasukDari(teks(r, 'tahun masuk')), "Nomor Induk": teks(r, 'nomor induk'), "NISN": teks(r, 'nisn'),
                         "Tempat Lahir": teks(r, 'tempat lahir').toUpperCase(), "Tanggal Lahir": teks(r, 'tanggal lahir'), "Nama Ayah": teks(r, 'nama ayah').toUpperCase(), "Nama Ibu": teks(r, 'nama ibu').toUpperCase(),
                         "No. Telp": teks(r, 'no. telp', 'no telp'), "Pondok": teks(r, 'pondok').toUpperCase(), "Desa": teks(r, 'desa').toUpperCase(), "Kabupaten": teks(r, 'kabupaten').toUpperCase(), "Provinsi": teks(r, 'provinsi').toUpperCase(),
                         "Tanggal Mutasi": tgl, "Nama Sekolah Mutasi": "LULUS", "Tahun Lulus": tahun
@@ -12838,6 +12891,46 @@
             input.value = "";
         };
         reader.readAsArrayBuffer(file);
+    }
+
+    // ---- Edit data lulusan (semua kolom yang ada di import Excel; NIS dikunci karena menjadi kunci data) ----
+    // [kunci data, label, tipe, huruf besar]
+    const FIELD_EDIT_LULUSAN = [
+        ["NIS", "NIS", "kunci"], ["Nama Lengkap", "Nama Lengkap", "teks", 1], ["Jenis Kelamin", "Jenis Kelamin", "jk"], ["Jilid", "Kelas Terakhir", "teks", 1], ["Kelompok", "Bagian", "teks", 1],
+        ["Sekolah Kurikulum", "Tingkat", "teks", 1], ["Tahun Masuk", "Tahun Masuk", "tahun"], ["Tahun Lulus", "Tahun Lulus (cth 2025/2026)", "teks"], ["Tanggal Mutasi", "Tanggal Lulus", "date"],
+        ["Nomor Induk", "Nomor Induk", "teks"], ["NISN", "NISN", "teks"], ["Tempat Lahir", "Tempat Lahir", "teks", 1], ["Tanggal Lahir", "Tanggal Lahir", "teks"],
+        ["Nama Ayah", "Nama Ayah", "teks", 1], ["Nama Ibu", "Nama Ibu", "teks", 1], ["No. Telp", "No. Telp", "teks"], ["Pondok", "Pondok", "teks", 1],
+        ["Desa", "Desa", "teks", 1], ["Kabupaten", "Kabupaten", "teks", 1], ["Provinsi", "Provinsi", "teks", 1]
+    ];
+    let nisEditLulusan = '';
+    function editLulusan(nisEnc) {
+        const nis = decodeURIComponent(nisEnc), d = databaseSampah.find(x => String(x.NIS) === nis && adalahLulusan(x));
+        if (!d) return;
+        nisEditLulusan = nis;
+        document.getElementById('isiEditLulusan').innerHTML = FIELD_EDIT_LULUSAN.map(([k, label, tipe], i) => {
+            const v = tipe === 'tahun' ? tahunMasukDari(d[k]) : (d[k] === undefined || d[k] === null ? '' : String(d[k]));
+            let input;
+            if (tipe === 'jk') input = `<select id="elul_${i}">${['', 'L', 'P'].map(o => `<option value="${o}"${o === v ? ' selected' : ''}>${o || '-'}</option>`).join('')}</select>`;
+            else if (tipe === 'date') input = `<input type="date" id="elul_${i}" value="${escRp(v)}">`;
+            else if (tipe === 'tahun') input = `<input type="number" id="elul_${i}" min="1990" max="2100" step="1" placeholder="2023" value="${escRp(v)}">`;
+            else if (tipe === 'kunci') input = `<input type="text" id="elul_${i}" value="${escRp(v)}" readonly style="background:#f1f5f9; cursor:not-allowed;" title="NIS tidak bisa diubah">`;
+            else input = `<input type="text" id="elul_${i}" value="${escRp(v)}">`;
+            return `<div class="form-group" style="margin:0;"><label for="elul_${i}">${label}</label>${input}</div>`;
+        }).join('');
+        document.getElementById('modalOverlayEditLulusan').style.display = 'flex';
+    }
+    function tutupEditLulusan() { document.getElementById('modalOverlayEditLulusan').style.display = 'none'; nisEditLulusan = ''; }
+    function simpanEditLulusan() {
+        const d = databaseSampah.find(x => String(x.NIS) === nisEditLulusan && adalahLulusan(x));
+        if (!d) return tutupEditLulusan();
+        const nilai = {};
+        FIELD_EDIT_LULUSAN.forEach(([k, , tipe, besar], i) => { if (tipe === 'kunci') return; let v = document.getElementById('elul_' + i).value.trim(); if (besar) v = v.toUpperCase(); if (tipe === 'tahun') v = tahunMasukDari(v); nilai[k] = v; });
+        if (!nilai["Nama Lengkap"]) return tampilkanNotifikasi("⚠️ Nama Lengkap wajib diisi.", "var(--warning-color)");
+        if (!nilai["Tahun Lulus"]) return tampilkanNotifikasi("⚠️ Tahun Lulus wajib diisi.", "var(--warning-color)");
+        if (!nilai["Tanggal Mutasi"]) return tampilkanNotifikasi("⚠️ Tanggal Lulus wajib diisi.", "var(--warning-color)");
+        Object.assign(d, nilai);
+        simpanKeLokal(); tutupEditLulusan(); tampilkanDataLulusan();
+        tampilkanNotifikasi("✓ Data lulusan diperbarui.");
     }
 
     function batalkanKelulusan(nisEnc) {
@@ -13848,11 +13941,28 @@
         el.innerHTML = grup.map(([k, label]) => {
             const idx = umDraf.map((n, i) => i).filter(i => kriteriaUrutMapel(umDraf[i]) === k);
             if (!idx.length) return '';
-            return `<div style="font-weight:700; font-size:13px; color:var(--primary-color); margin:6px 0 2px;">${escRp(label)}</div>` + idx.map((i, no) => `<div class="um-item"><span class="um-no">${no + 1}</span><span class="um-nama">${escRp(umDraf[i])}</span>
+            return `<div style="font-weight:700; font-size:13px; color:var(--primary-color); margin:6px 0 2px;">${escRp(label)}</div>` + idx.map((i, no) => `<div class="um-item" draggable="true" data-i="${i}" ondragstart="dragUmMulai(event, ${i})" ondragover="dragUmLewat(event, ${i})" ondragleave="this.classList.remove('um-target')" ondrop="dragUmLepas(event, ${i})" ondragend="dragUmSelesai()"><span class="um-pegang" title="Tahan lalu seret untuk memindah">⋮⋮</span><span class="um-no">${no + 1}</span><span class="um-nama">${escRp(umDraf[i])}</span>
             <button type="button" class="btn-cancel" style="display:block;" onclick="geserUrutMapelRaport(${i}, -1)" ${no === 0 ? 'disabled' : ''} title="Naik">▲</button>
             <button type="button" class="btn-cancel" style="display:block;" onclick="geserUrutMapelRaport(${i}, 1)" ${no === idx.length - 1 ? 'disabled' : ''} title="Turun">▼</button></div>`).join('');
         }).join('');
     }
+    // seret-lepas (tahan dengan mouse lalu pindahkan): hanya di dalam kelompok kriteria yang sama
+    let umSeret = -1;
+    function dragUmMulai(e, i) { umSeret = i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} setTimeout(() => e.target.classList && e.target.classList.add('um-diseret'), 0); }
+    function dragUmLewat(e, i) {
+        if (umSeret < 0 || umSeret === i || kriteriaUrutMapel(umDraf[umSeret]) !== kriteriaUrutMapel(umDraf[i])) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+        document.querySelectorAll('.um-item.um-target').forEach(x => { if (x !== e.currentTarget) x.classList.remove('um-target'); });
+        e.currentTarget.classList.add('um-target');
+    }
+    function dragUmLepas(e, i) {
+        e.preventDefault();
+        const dari = umSeret; umSeret = -1;
+        if (dari < 0 || dari === i || kriteriaUrutMapel(umDraf[dari]) !== kriteriaUrutMapel(umDraf[i])) return gambarUrutMapelRaport();
+        const [x] = umDraf.splice(dari, 1); umDraf.splice(i, 0, x);
+        gambarUrutMapelRaport();
+    }
+    function dragUmSelesai() { umSeret = -1; document.querySelectorAll('.um-item').forEach(x => x.classList.remove('um-diseret', 'um-target')); }
     function geserUrutMapelRaport(i, arah) {   // hanya bergeser di dalam kelompok kriteria yang sama
         const k = kriteriaUrutMapel(umDraf[i]);
         let j = i + arah;
@@ -14022,7 +14132,7 @@
         const g = guruPenuh().find(x => pecahJab(x.kodeJab).some(j => j.toUpperCase() === 'KS') || pecahJab(x.ketJab).some(j => j.toUpperCase() === 'KEPALA SEKOLAH'));
         return { nama: g ? g.nama : '', nipy: g ? String(g.nipy || '').trim() : '' };
     }
-    function raportHtml(sw, ctx, rank, jml, sembunyiRank) {
+    function raportHtml(sw, ctx, rank, jml, sembunyiRank, rekap) {
         const nis = String(sw.NIS), baris = barisMapelRaport(ctx, nis), rata = rataRp(baris.map(b => b.nilai));
         const kls = `${ctx.kelas} ${ctx.bagian}`, catKey = [ctx.tahun, ctx.jenis, nis].join('|');
         // Evaluasi (Tes Baca Kitab & Muhafadzoh)
@@ -14050,6 +14160,10 @@
         const waliNipy = smt ? ((guruPenuh().find(g => String(g.nama || '').trim().toUpperCase() === String(wali || '').trim().toUpperCase()) || {}).nipy || '') : '';
         // Dipisah menurut Kriteria di menu Mata Pelajaran: Keagamaan Islam di atas, Pendidikan Umum di bawah (yang belum diatur kriterianya di bagian terakhir)
         const utuh = v => (smt && v !== null && v !== undefined && !isNaN(v)) ? Math.round(v) : v;
+        // Jumlah & Rata-rata = sama persis dengan menu Data Nilai Siswa (mapel + Muhafadzoh, Baca Kitab, Ekskul Wajib/Peminatan); Rata-rata 2 angka di belakang koma, Jumlah dibulatkan
+        const rekapAda = !!(rekap && rekap.n && rekap.rata !== null);
+        const rataDua = rekapAda ? rekap.rata.toFixed(2).replace('.', ',') : '-';
+        const jumlahDn = rekapAda ? String(Math.round(rekap.jumlah)) : '-';   // Jumlah tampil bilangan bulat (tanpa angka desimal)
         const kkmMp = nama => { const r = databaseMapel.filter(m => m.nama === nama && (m.kelas === ctx.kelas || m.kelas === "SEMUA") && m.kkm !== undefined && m.kkm !== null); return (r.find(m => m.kelas === ctx.kelas) || r[0] || {}).kkm; };
         const barisMp = b => `<td>${escRp(hurufAwalBesar(b.nama))}</td>${smt ? `<td class="c">${b.kkm !== undefined ? escRp(b.kkm) : (kkmMp(b.nama) === undefined ? '-' : escRp(kkmMp(b.nama)))}</td>` : ''}<td class="c"><b>${nRp(utuh(b.nilai))}</b></td>${smt ? `<td class="rp-huruf" style="font-style:italic;">${b.nilai === null || b.nilai === undefined ? '-' : escRp(terbilangNilai(utuh(b.nilai)))}</td>` : ''}<td class="c"><b>${predRp(utuh(b.nilai))}</b></td>`;
         const kriteriaMp = nama => { const r = databaseMapel.filter(m => m.nama === nama && (m.kelas === ctx.kelas || m.kelas === "SEMUA")); return (r.find(m => m.kelas === ctx.kelas && m.kriteria) || r.find(m => m.kriteria) || {}).kriteria || ''; };
@@ -14058,7 +14172,7 @@
         const tabelMapel = baris.length ? grupMp.map(g => `<tr class="rp-grup"><td colspan="${smt ? 6 : 4}">${escRp(g.label)}</td></tr>`
                 + g.isi.map((b, i) => `<tr><td class="c">${i + 1}</td>${barisMp(b)}</tr>`).join("")).join("")
             : `<tr><td colspan="${smt ? 6 : 4}" class="c rp-kosong">Belum ada mata pelajaran untuk kelas ini.</td></tr>`;
-        // Muatan Lokal (Muhafadzoh & Baca Kitab) dan Pengembangan Diri (Ekstrakurikuler): ditampilkan di bawah, tidak ikut rata-rata & peringkat
+        // Muatan Lokal (Muhafadzoh & Baca Kitab) dan Pengembangan Diri (Ekstrakurikuler): ditampilkan di bawah; ikut Jumlah, Rata-rata & Peringkat seperti di Data Nilai Siswa
         const setoranNilai = {}; databaseInputHafalan.filter(r => String(r.nis) === nis).forEach(r => { setoranNilai[nis + '|' + r.kode] = r; });
         // Raport semester: rata-rata nilai evaluasi yang di Daftar Evaluasi ditandai "Dipakai Untuk" semester ini (Ganjil / Genap)
         const kitabVals = smt
@@ -14080,17 +14194,19 @@
         const tabelEks = eks.length ? eks.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${escRp(x.ket)}</td></tr>`).join("") : `<tr><td colspan="3" class="c rp-kosong">Tidak mengikuti ekstrakurikuler.</td></tr>`;
         const totalHadir = h.Hadir + h.Telat + h.Izin + h.Sakit + h.Alfa + h.Bolos;
         const tglCetak = 'Blokagung, ' + formatTanggalIndo(tanggalRaportPilih(ctx.tahun, ctx.jenis) || tanggalISOLokal());
-        return `<div class="raport-lembar${smt ? ' rp-smt' : ''}">
+        const kepalaRp = `
             ${kopRaport ? `<img class="rp-kop" src="${kopRaport}" alt="Kop">` : ''}
-            <div class="rp-judul"><b>LAPORAN HASIL BELAJAR</b><span>Tahun Ajaran ${escRp(ctx.tahun)}</span></div>
+            <div class="rp-judul"><b>LAPORAN HASIL BELAJAR</b></div>
             <div class="rp-ident">
                 <div><span>Nama</span><span>: <b>${escRp(sw["Nama Lengkap"])}</b></span></div><div><span>Kelas / Bagian</span><span>: ${escRp(kls)}</span></div>
                 <div><span>Nomor Induk</span><span>: ${escRp(sw["Nomor Induk"] || "-")}</span></div><div><span>${smt ? 'Semester' : 'Ujian'}</span><span>: ${escRp(smt ? ctx.semester : ctx.ujian)}</span></div>
                 <div><span>NISN</span><span>: ${escRp(sw["NISN"] || "-")}</span></div><div><span>Tahun Ajaran</span><span>: ${escRp(ctx.tahun)}</span></div>
-            </div>
+            </div>`;   // kop + judul + identitas siswa (diulang di lembar kedua raport semester)
+        return `<div class="raport-lembar${smt ? ' rp-smt' : ''}">
+            ${kepalaRp}
             <h4>A. Nilai Mata Pelajaran</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th class="rp-w-no" style="width:32px;"${smt ? ' rowspan="2"' : ''}>No</th><th${smt ? ' rowspan="2"' : ''}>Mata Pelajaran</th>${headMapel}</tr>${headBaris2}</thead>
-                <tbody>${tabelMapel}${tabelExtra}${baris.length ? `<tr class="rp-total"><td colspan="2" class="c">Jumlah</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${(() => { const n = baris.map(b => b.nilai).filter(v => v !== null && v !== undefined && !isNaN(v)).map(utuh); return n.length ? nRp(Math.round(n.reduce((a, b) => a + b, 0) * 100) / 100) : '-'; })()}</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">-</td></tr><tr class="rp-total"><td colspan="2" class="c">Rata-rata</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${nRp(utuh(rata))}</td>${smt ? `<td class="rp-huruf" style="font-style:italic;">${rata === null ? '-' : escRp(terbilangNilai(utuh(rata)))}</td>` : ''}<td class="c">${predRp(utuh(rata))}</td></tr><tr class="rp-total"><td colspan="2" class="c">Peringkat Kelas ke</td>${smt ? `<td class="c" colspan="2"><b>${rank && !sembunyiRank ? rank : '-'}</b></td><td colspan="2" style="text-align:left;">${rank ? `dari ${jml} talamidz` : ''}</td>` : `<td class="c" colspan="2">${rank ? `${rank} dari ${jml} talamidz` : '-'}</td>`}</tr>` : ''}</tbody></table></div>
+                <tbody>${tabelMapel}${tabelExtra}${baris.length ? `<tr class="rp-total"><td colspan="2" class="c">Jumlah</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${jumlahDn}</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">-</td></tr><tr class="rp-total"><td colspan="2" class="c">Rata-rata</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${rataDua}</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">-</td></tr><tr class="rp-total"><td colspan="2" class="c">Peringkat Kelas ke</td>${smt ? `<td class="c" colspan="2"><b>${rank && !sembunyiRank ? rank : '-'}</b></td><td colspan="2" style="text-align:left;">${rank ? `dari ${jml} talamidz` : ''}</td>` : `<td class="c" colspan="2">${rank ? `${rank} dari ${jml} talamidz` : '-'}</td>`}</tr>` : ''}</tbody></table></div>
             ${smt ? (baris.length && !rank ? '<div class="rp-ket">Peringkat muncul setelah nilai akhir lengkap.</div>' : '') : `<div class="rp-ket">Predikat: A = 90&ndash;100, B = 80&ndash;89, C = 70&ndash;79, D = &lt; 70.${baris.length && !rank ? ' Peringkat muncul setelah nilai akhir lengkap.' : ''}</div>`}
             ${smt ? '' : `<h4>B. Nilai Evaluasi</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th>Evaluasi</th>${(namaKompRp.length ? namaKompRp : ["Nilai"]).map(n => `<th class="c">${escRp(n)}</th>`).join("")}<th class="c">Rata-rata</th></tr></thead><tbody>${tabelEv}</tbody></table></div>`}
@@ -14106,7 +14222,7 @@
             <div class="rp-tabel-wrap"><table><thead><tr>${ASPEK_KEPRIBADIAN.map(a => `<th class="c">${a[1]}</th>`).join("")}</tr></thead>
                 <tbody><tr>${ASPEK_KEPRIBADIAN.map(a => `<td class="c"><b>${escRp((kepribadianRaport[catKey] || {})[a[0]] || '-')}</b></td>`).join("")}</tr></tbody></table></div>
             ${smt ? '' : `<div class="rp-ket">Predikat: ${KRITERIA_PREDIKAT.map(k => `<b>${k[0]}</b> = ${k[1]}`).join(' &nbsp;|&nbsp; ')}</div>`}
-`; return smt ? `<div class="rp-hal2"><h4>B. Muhafadzoh</h4>${tblHaf}<div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` : eh('C', 'D') + kh + kp; })()}
+`; return smt ? `<div class="rp-hal2"><div class="rp-ulang">${kepalaRp}</div><h4>B. Muhafadzoh</h4>${tblHaf}<div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` : eh('C', 'D') + kh + kp; })()}
             <h4>${smt ? 'E' : 'G'}. Catatan Wali Kelas</h4>
             <textarea class="rp-catatan" data-key="${escRp(catKey)}" placeholder="Tulis catatan wali kelas di sini..." oninput="simpanCatatanRaport(this); autoTinggiCatatan(this)">${escRp(catatanRaport[catKey] || '')}</textarea>
             <div class="rp-tgl">${escRp(tglCetak)}</div>
@@ -14176,13 +14292,14 @@
         if (!document.getElementById('rpKelas').value || !document.getElementById('rpBagian').value) { area.innerHTML = `<div class="no-data" style="padding:30px; text-align:center; color:var(--text-muted);">Pilih Kelas dan Bagian terlebih dahulu.</div>`; counter.innerText = ""; return; }
         if (!semua.length) { area.innerHTML = `<div class="no-data" style="padding:30px; text-align:center; color:var(--text-muted);">Tidak ada siswa di Kelas & Bagian ini.</div>`; counter.innerText = ""; return; }
         const ctx = konteksRaport(), pil = document.getElementById('rpSiswa').value;
-        // peringkat berdasarkan rata-rata nilai akhir seluruh siswa di kelas & bagian
-        const rataSiswa = semua.map(sw => ({ nis: String(sw.NIS), rata: rataRp(barisMapelRaport(ctx, String(sw.NIS)).map(b => b.nilai)) }));
-        const berNilai = rataSiswa.filter(r => r.rata !== null).sort((a, b) => b.rata - a.rata), rank = {};
-        berNilai.forEach((r, i) => { rank[r.nis] = (i > 0 && Math.abs(r.rata - berNilai[i - 1].rata) < 1e-9) ? rank[berNilai[i - 1].nis] : i + 1; });
+        // Jumlah, Rata-rata, dan Peringkat mengikuti menu Data Nilai Siswa (fungsi rekapDataNilai yang sama):
+        // semua mapel + Muhafadzoh, Baca Kitab, Ekstrakurikuler Wajib/Peminatan; ranking per kelas & bagian
+        const rk = rekapDataNilai(ctx.tahun, ctx.mode === 'semester' ? ctx.semester : ctx.jenis, ctx.kelas, [ctx.bagian], semua.map(sw => ({ sw, bg: ctx.bagian })));
+        const berNilai = rk.berNilai, rank = {};
+        Object.keys(rk.peta).forEach(n => { rank[n] = rk.peta[n].rank; });
         const daftar = pil ? semua.filter(x => String(x.NIS) === pil) : semua;
         const batasRk = modeRaport === 'semester' ? batasRankPilih(ctx.tahun, ctx.semester) : 0;
-        area.innerHTML = daftar.map(sw => raportHtml(sw, ctx, rank[String(sw.NIS)], berNilai.length, batasRk > 0 && rank[String(sw.NIS)] > batasRk)).join("");
+        area.innerHTML = daftar.map(sw => raportHtml(sw, ctx, rank[String(sw.NIS)], berNilai.length, batasRk > 0 && rank[String(sw.NIS)] > batasRk, rk.peta[String(sw.NIS)])).join("");
         area.querySelectorAll('.rp-catatan').forEach(autoTinggiCatatan);
         kunciFiturSesuaiHak();
         counter.innerText = `${daftar.length} raport siap dicetak — Kelas ${ctx.kelas}${ctx.bagian}, ${ctx.ujian} ${ctx.tahun}`;
@@ -15209,20 +15326,40 @@
         salin('nilaiKelas', 'dnKelas'); salin('nilaiBagian', 'dnBagian');
         tampilkanDataNilai();
     }
-    function tampilkanDataNilai() {
-        const v = id => document.getElementById(id).value;
-        const tahun = v('dnTahun'), jenis = v('dnJenis'), kelas = v('dnKelas'), bagian = v('dnBagian');
-        const adaAkhir = jenis === 'Ganjil' || jenis === 'Genap';
-        ['btnDnTemplate', 'wrapDnImport'].forEach(id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', adaAkhir ? 'none' : '', adaAkhir ? 'important' : ''); });
-        document.getElementById('infoDnAkhir').style.display = adaAkhir ? 'block' : 'none';
-        const head = document.getElementById('headDataNilai'), tb = document.getElementById('bodyDataNilai'), counter = document.getElementById('counterDataNilai');
-        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th><th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
-        if (!kelas || !bagian) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
-        const semua = bagian === 'SEMUA', bagList = semua ? ['A', 'B', 'C', 'D'] : [bagian];
+    // Kolom tambahan Data Nilai Siswa (ikut Jumlah / Rata-rata / Ranking): Muhafadzoh, Baca Kitab, Ekstrakurikuler Wajib, Ekstrakurikuler Peminatan.
+    // Untuk kolom-kolom ini SAS = Ganjil dan SAT = Genap (STS Ganjil / STS Genap mengikuti semesternya). undefined = tidak ikut (tampil "-" abu-abu), null = belum ada nilai.
+    const KOL_TAMBAH_DN = [['muh', 'Muhafadzoh'], ['kitab', 'Baca Kitab'], ['ekW', 'Ekstrakurikuler: Wajib'], ['ekP', 'Ekstrakurikuler: Peminatan']];
+    function nilaiTambahanDn(daftar, tahun, jenis, kelas) {   // daftar: [{ sw, bg }] -> { NIS: { muh, kitab, ekW, ekP } }
+        const sem = semUjianRp(jenis) || 'Ganjil', semReg = (jenis === 'Genap' || jenis === 'SAT') ? 'Genap' : (jenis === 'Ganjil' || jenis === 'SAS') ? 'Ganjil' : '';
+        const setoran = {}; databaseInputHafalan.forEach(x => { setoran[String(x.nis) + '|' + x.kode] = x; });
+        const anggota = {}; anggotaEkskulEfektif().forEach(a => { (anggota[String(a.nis)] = anggota[String(a.nis)] || []).push(a); });
+        const rata = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+        const out = {};
+        daftar.forEach(({ sw, bg }) => {
+            const nis = String(sw.NIS), ev = [];
+            for (let ke = 1; ke <= 10; ke++) { const rr = (nilaiEvalData[[tahun, ke, kelas, bg].join('|')] || {})[nis]; if (rr && Object.keys(rr).length) ev.push({ ke, r: rr, komp: komponenEval(tahun, ke, kelas) }); }
+            const kv = semReg
+                ? ev.filter(x => untukEval(daftarEvalData[tahun + '|' + x.ke]).includes(semReg)).map(x => rataEval(x.r, x.komp)).filter(v => v !== null)
+                : ev.map(x => { const k = x.komp.find(z => /kitab/i.test(z.nama)); const v = k ? x.r[k.id] : undefined; return (v === undefined || v === null || v === '' || isNaN(v)) ? null : Number(v); }).filter(v => v !== null);
+            const ek = { ekW: [], ekP: [] }, ada = { ekW: false, ekP: false };
+            (anggota[nis] || []).forEach(a => {
+                const e = databaseEkskul.find(x => x.kode === a.kode), t = (e && /^peminatan$/i.test((e.ket || '').trim())) ? 'ekP' : 'ekW', nl = ((nilaiEkskulData[[tahun, sem, a.kode].join('|')] || {})[nis] || {}).nilai;
+                ada[t] = true; if (nl !== undefined && nl !== null && nl !== '' && !isNaN(nl)) ek[t].push(Number(nl));
+            });
+            out[nis] = { muh: nilaiMuhafadzohSiswa(sw, Object.fromEntries(Object.keys(setoran).filter(k => k.startsWith(nis + '|')).map(k => [k, setoran[k]]))), kitab: rata(kv),
+                ekW: ada.ekW ? rata(ek.ekW) : undefined, ekP: ada.ekP ? rata(ek.ekP) : undefined };
+        });
+        return out;
+    }
+    // Rekap Jumlah / Rata-rata / Ranking per siswa. Dipakai bersama oleh menu Data Nilai Siswa dan Raport Siswa agar hasilnya selalu sama.
+    // tambahanSiswa (opsional) = siswa yang ikut dihitung jumlah & rata-ratanya tetapi tidak ikut ranking (mis. siswa mutasi yang raportnya tetap dicetak).
+    function rekapDataNilai(tahun, jenis, kelas, bagList, tambahanSiswa) {
         const siswa = []; bagList.forEach(bg => siswaTahunKelas(tahun, kelas, bg).forEach(sw => siswa.push({ sw, bg })));
-        if (!siswa.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
+        const akhirMode = jenis === 'Ganjil' || jenis === 'Genap', semester = jenis === 'Genap' ? 'Genap' : 'Ganjil';
+        const hasil = { siswa, mapel: [], hitung: [], berNilai: [], akhirMode, semester, peta: {} };
+        if (!siswa.length) return hasil;
         const jenisRaw = jenis === 'Ganjil' ? 'SAS' : jenis === 'Genap' ? 'SAT' : jenis;
-        const akhirMode = jenis === 'Ganjil' || jenis === 'Genap', semester = jenis === 'Genap' ? 'Genap' : 'Ganjil', sufKomp = semester === 'Genap' ? '|Genap' : '';
+        const sufKomp = semester === 'Genap' ? '|Genap' : '';
         const ctx = {}, namaSet = new Set(namaMapelDinilai(kelas));
         bagList.forEach(bg => {
             const prefix = [tahun, jenisRaw, kelas, bg].join('|') + '|', prefKomp = [tahun, kelas, bg].join('|') + '|';
@@ -15236,36 +15373,60 @@
             if (akhirMode) mapel.forEach(m => c.dasar[m] = {
                 sts: nilaiUjianData[[tahun, semester === 'Genap' ? 'PTS Genap' : 'PTS Ganjil', kelas, bg, m].join('|')] || {},
                 akhir: nilaiUjianData[c.prefix + m] || {}, kd: nilaiKompData[c.prefKomp + m + sufKomp] || {}, aktif: hitungKeaktifan(tahun, semester, kelas, bg, m) }); });
-        if (!mapel.length) { tb.innerHTML = `<tr><td colspan="6" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
-        const kkmDn = nm => { const r = databaseMapel.filter(m => m.nama === nm && (m.kelas === kelas || m.kelas === "SEMUA") && m.kkm !== undefined && m.kkm !== null && m.kkm !== ''); const k = (r.find(m => m.kelas === kelas) || r[0] || {}).kkm; return k === undefined ? undefined : Number(k); };
-        const fmt = n => akhirMode ? n.toFixed(2) : (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); // nilai akhir selalu 2 angka di belakang koma
-        const hitung = siswa.map(({ sw, bg }) => {
-            const c = ctx[bg];
+        hasil.mapel = mapel;
+        if (!mapel.length) return hasil;
+        const ada = new Set(siswa.map(x => String(x.sw.NIS)));
+        const luar = (tambahanSiswa || []).filter(x => !ada.has(String(x.sw.NIS))).map(x => ({ sw: x.sw, bg: x.bg, luar: true }));
+        const semuaHitung = siswa.concat(luar);
+        const tambah = nilaiTambahanDn(semuaHitung, tahun, jenis, kelas);
+        const hitung = semuaHitung.map(({ sw, bg, luar }) => {
+            const c = ctx[bg], ext = KOL_TAMBAH_DN.map(([k]) => (tambah[String(sw.NIS)] || {})[k]);
             const nil = mapel.map(m => {
                 if (akhirMode) { const d = c.dasar[m], a = nilaiAkhirKomp(d.sts[sw.NIS], d.akhir[sw.NIS], d.kd[sw.NIS], nilaiKeaktifan(d.aktif, sw.NIS)); return a === null ? null : Math.round(a * 100) / 100; }
                 const x = (nilaiUjianData[c.prefix + m] || {})[sw.NIS]; return x === undefined ? null : x;
             });
-            const isi = nil.filter(x => x !== null);
+            const isi = nil.concat(ext).filter(x => x !== null && x !== undefined);   // mapel + Muhafadzoh, Baca Kitab, Ekskul Wajib/Peminatan
             const jumlah = isi.reduce((a, b) => a + b, 0);
-            return { sw, bg, nil, jumlah, rata: isi.length ? jumlah / isi.length : null, n: isi.length };
+            return { sw, bg, luar, nil, ext, jumlah, rata: isi.length ? jumlah / isi.length : null, n: isi.length };
         });
-        // ranking berdasar rata-rata (nilai sama = ranking sama)
-        const berNilai = hitung.filter(r => r.rata !== null).sort((a, b) => b.rata - a.rata);
+        // ranking berdasar rata-rata (nilai sama = ranking sama); siswa 'luar' tidak ikut diranking
+        const berNilai = hitung.filter(r => r.rata !== null && !r.luar).sort((a, b) => b.rata - a.rata);
         berNilai.forEach((r, i) => { r.rank = (i > 0 && Math.abs(r.rata - berNilai[i - 1].rata) < 1e-9) ? berNilai[i - 1].rank : i + 1; });
+        hasil.hitung = hitung; hasil.berNilai = berNilai; hitung.forEach(r => { hasil.peta[String(r.sw.NIS)] = r; });
+        return hasil;
+    }
+    function tampilkanDataNilai() {
+        const v = id => document.getElementById(id).value;
+        const tahun = v('dnTahun'), jenis = v('dnJenis'), kelas = v('dnKelas'), bagian = v('dnBagian');
+        const adaAkhir = jenis === 'Ganjil' || jenis === 'Genap';
+        ['btnDnTemplate', 'wrapDnImport'].forEach(id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', adaAkhir ? 'none' : '', adaAkhir ? 'important' : ''); });
+        document.getElementById('infoDnAkhir').style.display = adaAkhir ? 'block' : 'none';
+        const head = document.getElementById('headDataNilai'), tb = document.getElementById('bodyDataNilai'), counter = document.getElementById('counterDataNilai');
+        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th>${KOL_TAMBAH_DN.map(([k, l]) => `<th style="text-align:center;">${l}</th>`).join("")}<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
+        if (!kelas || !bagian) { tb.innerHTML = `<tr><td colspan="10" class="no-data">Pilih Kelas dan Bagian terlebih dahulu.</td></tr>`; counter.innerText = ""; return; }
+        const semua = bagian === 'SEMUA', bagList = semua ? ['A', 'B', 'C', 'D'] : [bagian];
+        const rk = rekapDataNilai(tahun, jenis, kelas, bagList);
+        const siswa = rk.siswa;
+        if (!siswa.length) { tb.innerHTML = `<tr><td colspan="10" class="no-data">Tidak ada siswa di Kelas & Bagian ini.</td></tr>`; counter.innerText = ""; return; }
+        const { akhirMode, semester, mapel, hitung, berNilai } = rk;
+        if (!mapel.length) { tb.innerHTML = `<tr><td colspan="10" class="no-data">Belum ada mata pelajaran untuk kelas ini.</td></tr>`; counter.innerText = ""; return; }
+        const kkmDn = nm => { const r = databaseMapel.filter(m => m.nama === nm && (m.kelas === kelas || m.kelas === "SEMUA") && m.kkm !== undefined && m.kkm !== null && m.kkm !== ''); const k = (r.find(m => m.kelas === kelas) || r[0] || {}).kkm; return k === undefined ? undefined : Number(k); };
+        const fmt = n => akhirMode ? n.toFixed(2) : (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); // nilai akhir selalu 2 angka di belakang koma
         const cari = v('searchDataNilai').trim().toUpperCase();
         let daftar = hitung.filter(r => !cari || (r.sw["Nama Lengkap"] || "").toUpperCase().includes(cari) || String(r.sw.NIS).toUpperCase().includes(cari));
         const nm = r => r.sw["Nama Lengkap"] || "", kolBag = semua ? 1 : 0;
         daftar.sort(v('dnUrut') === 'ranking' ? (a, b) => (a.rank || 1e9) - (b.rank || 1e9) || nm(a).localeCompare(nm(b)) : (a, b) => a.bg.localeCompare(b.bg) || nm(a).localeCompare(nm(b)));
-        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th>${semua ? '<th style="text-align:center;">Bagian</th>' : ''}${mapel.map(m => `<th style="text-align:center; min-width:90px;">${m}</th>`).join("")}<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
+        head.innerHTML = `<tr><th style="width:50px;">No</th><th>NIS</th><th>Nama Siswa</th>${semua ? '<th style="text-align:center;">Bagian</th>' : ''}${mapel.map(m => `<th style="text-align:center; min-width:90px;">${m}</th>`).join("")}${KOL_TAMBAH_DN.map(([k, l]) => `<th style="text-align:center; min-width:100px;">${l}</th>`).join("")}<th style="text-align:center;">Jumlah</th><th style="text-align:center;">Rata-rata</th><th style="text-align:center;">Ranking</th></tr>`;
         tb.innerHTML = daftar.length ? daftar.map((r, i) => {
             const medali = r.rank === 1 ? '#f59e0b' : r.rank === 2 ? '#94a3b8' : r.rank === 3 ? '#b45309' : '';
             return `<tr><td><b>${i+1}</b></td><td>${r.sw.NIS}</td><td><strong>${r.sw["Nama Lengkap"]}</strong></td>${semua ? `<td style="text-align:center;">${r.bg}</td>` : ''}
                 ${r.nil.map((x, mi) => { const kk = kkmDn(mapel[mi]), rendah = x !== null && kk !== undefined && x < kk; return `<td style="text-align:center;${x === null ? ' background:#fef3c7; color:#b45309;' : rendah ? ' background:#fee2e2; color:#b91c1c; font-weight:700;' : ''}"${rendah ? ` title="Di bawah KKM (${kk})"` : ''}>${x === null ? '-' : fmt(x)}</td>`; }).join("")}
+                ${KOL_TAMBAH_DN.map(([k]) => { const x = r.ext[KOL_TAMBAH_DN.findIndex(z => z[0] === k)]; if (x === undefined) return '<td style="text-align:center; color:#cbd5e1;" title="Tidak mengikuti">-</td>'; const rendah = x !== null && x < 75; return `<td style="text-align:center;${x === null ? ' background:#fef3c7; color:#b45309;' : rendah ? ' background:#fee2e2; color:#b91c1c; font-weight:700;' : ''}"${rendah ? ' title="Di bawah KKM (75)"' : ''}>${x === null ? '-' : fmt(x)}</td>`; }).join("")}
                 <td style="text-align:center; font-weight:700;">${r.n ? fmt(r.jumlah) : '-'}</td>
                 <td style="text-align:center; font-weight:700;">${r.rata !== null ? r.rata.toFixed(2) : '-'}</td>
                 <td style="text-align:center;">${r.rank ? `<span style="display:inline-block; min-width:30px; padding:3px 10px; border-radius:20px; font-weight:700; ${medali ? `background:${medali}; color:#fff;` : 'background:#eef2ff; color:var(--primary-color);'}">${r.rank}</span>` : '<span style="color:#cbd5e1;">-</span>'}</td></tr>`;
-        }).join("") : `<tr><td colspan="${mapel.length + 6 + kolBag}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
-        counter.innerHTML = escRp(`Total: ${siswa.length} Siswa${semua ? ' (Bagian A-D, ranking gabungan)' : ''} | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '')) + ` &nbsp;|&nbsp; <span style="background:#fef3c7; color:#b45309; padding:1px 8px; border-radius:4px;">Kuning = kosong</span> <span style="background:#fee2e2; color:#b91c1c; padding:1px 8px; border-radius:4px;">Merah = di bawah KKM</span>`;
+        }).join("") : `<tr><td colspan="${mapel.length + 10 + kolBag}" class="no-data">Siswa tidak ditemukan.</td></tr>`;
+        counter.innerHTML = escRp(`Total: ${siswa.length} Siswa${semua ? ' (Bagian A-D, ranking gabungan)' : ''} | ${mapel.length} Mata Pelajaran | Sudah ada nilai: ${berNilai.length} siswa` + (akhirMode ? ` | Nilai per mapel = Nilai Akhir (dari Input Nilai Siswa, Semester ${semester}); "-" bila komponen belum lengkap` : '')) + ` &nbsp;|&nbsp; <span style="background:#fef3c7; color:#b45309; padding:1px 8px; border-radius:4px;">Kuning = kosong</span> <span style="background:#fee2e2; color:#b91c1c; padding:1px 8px; border-radius:4px;">Merah = di bawah KKM</span> &nbsp;|&nbsp; <span style="color:var(--text-muted);">Kolom Muhafadzoh, Baca Kitab, dan Ekstrakurikuler ikut Jumlah / Rata-rata / Ranking (SAS = Ganjil, SAT = Genap).</span>`;
     }
 
     // ---- Template / Export / Import Excel untuk Data Nilai Siswa (semua mapel dalam satu file) ----
@@ -15302,16 +15463,20 @@
                 });
             });
         }
-        const rata = {}; if (kosong !== true) p.siswa.forEach(sw => { const isi = nilaiPer[sw.NIS].filter(x => x !== null); rata[sw.NIS] = isi.length ? isi.reduce((a, b) => a + b, 0) / isi.length : null; });
+        const tambahEx = kosong === true ? {} : nilaiTambahanDn(p.siswa.map(sw => ({ sw, bg: p.bagian })), p.tahun, p.jenis, p.kelas);
+        const nilaiSemua = sw => nilaiPer[sw.NIS].concat(KOL_TAMBAH_DN.map(([k]) => (tambahEx[String(sw.NIS)] || {})[k])).filter(x => x !== null && x !== undefined);
+        const rata = {}; if (kosong !== true) p.siswa.forEach(sw => { const isi = nilaiSemua(sw); rata[sw.NIS] = isi.length ? isi.reduce((a, b) => a + b, 0) / isi.length : null; });
         const urut = Object.keys(rata).filter(n => rata[n] !== null).sort((a, b) => rata[b] - rata[a]), rank = {};
         urut.forEach((n, i) => { rank[n] = (i > 0 && Math.abs(rata[n] - rata[urut[i - 1]]) < 1e-9) ? rank[urut[i - 1]] : i + 1; });
         const baris = p.siswa.map((sw, i) => {
             const o = { "No": i + 1, "NIS": sw.NIS, "Nama Siswa": sw["Nama Lengkap"] };
             p.mapel.forEach((m, j) => { const x = kosong === true ? null : nilaiPer[sw.NIS][j]; o[m] = x === null ? "" : x; });
-            if (kosong !== true) { const isi = nilaiPer[sw.NIS].filter(x => x !== null); o["Jumlah"] = isi.length ? Math.round(isi.reduce((a, b) => a + b, 0) * 100) / 100 : ""; o["Rata-rata"] = rata[sw.NIS] !== null ? Math.round(rata[sw.NIS] * 100) / 100 : ""; o["Ranking"] = rank[sw.NIS] || ""; }
+            if (kosong !== true) { const isi = nilaiSemua(sw), tb = tambahEx[String(sw.NIS)] || {};
+                KOL_TAMBAH_DN.forEach(([k, l]) => { const x = tb[k]; o[l] = (x === undefined || x === null) ? "" : Math.round(x * 100) / 100; });
+                o["Jumlah"] = isi.length ? Math.round(isi.reduce((a, b) => a + b, 0) * 100) / 100 : ""; o["Rata-rata"] = rata[sw.NIS] !== null ? Math.round(rata[sw.NIS] * 100) / 100 : ""; o["Ranking"] = rank[sw.NIS] || ""; }
             return o;
         });
-        tulisExcelNilai(baris, [5, 14, 34].concat(p.mapel.map(() => 14), kosong === true ? [] : [10, 10, 10]),
+        tulisExcelNilai(baris, [5, 14, 34].concat(p.mapel.map(() => 14), kosong === true ? [] : [14, 14, 20, 22, 10, 10, 10]),
             bersihNamaFile(`Data_Nilai_${p.jenis.replace('PTS', 'STS')}_${p.kelas}${p.bagian}_${p.tahun}`), "Data_Nilai");
         tampilkanNotifikasi(kosong === true ? "✓ Template data nilai diunduh." : "✓ Data nilai berhasil diexport.");
     }
