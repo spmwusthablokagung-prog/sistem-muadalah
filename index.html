@@ -1377,6 +1377,29 @@
         .raport-lembar .rp-ttd .garis.dgn-img.ortu { margin-top:30px !important; }
         .raport-lembar .rp-ttd .garis { margin-top:58px; border-top:1px solid #0f172a; padding-top:3px; font-weight:700; min-height:16px; }
         .raport-lembar .rp-tgl { text-align:right; font-size:12.5px; margin-top:16px; }
+        @media screen and (max-width: 700px) {
+            /* Raport Siswa di HP: toolbar atur tampilan membungkus, tabel muat layar tanpa geser */
+            .rp-atur { display:flex; flex-wrap:wrap; align-items:center; width:100%; grid-column:1 / -1; row-gap:8px; box-sizing:border-box; }
+            .rp-atur button { width:30px !important; height:30px !important; min-width:0 !important; flex:0 0 auto; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
+            .rp-atur b { min-width:30px; }
+            .rp-atur .rp-atur-sp { flex-basis:100%; margin-top:2px; }
+            .rp-atur .rp-atur-sp { margin-left:0; }
+            .rp-atur .rp-atur-reset { margin-left:auto; }
+            .raport-lembar th, .raport-lembar td { white-space:normal; overflow-wrap:break-word; padding:3px 3px; }
+            .raport-lembar table { font-size:10.5px; }
+            .raport-lembar th.rp-w-no { width:22px !important; } .raport-lembar th.rp-w-kkm { width:30px !important; } .raport-lembar th.rp-w-ang { width:34px !important; }
+            .raport-lembar th.rp-w-terb { width:60px !important; } .raport-lembar th.rp-w-pred { width:40px !important; }
+            .raport-lembar .rp-huruf { font-size:9.5px; }
+            .raport-lembar th, .raport-lembar td { padding:3px 2px; }
+            .raport-lembar thead th { font-size:9px; letter-spacing:0; padding-left:1px; padding-right:1px; }
+            .raport-lembar tbody td { font-size:10px; }
+            .raport-lembar th.rp-w-no { width:20px !important; } .raport-lembar th.rp-w-kkm { width:28px !important; } .raport-lembar th.rp-w-ang { width:30px !important; }
+            .raport-lembar th.rp-w-terb { width:50px !important; } .raport-lembar th.rp-w-pred { width:38px !important; }
+            .raport-lembar .rp-dua, .raport-lembar .rp-dua.rp-de { grid-template-columns:1fr; gap:0; }
+            .raport-lembar .rp-dua table th, .raport-lembar .rp-dua table td { font-size:10.5px; }
+            .raport-lembar .rp-ident { font-size:12px; }
+            .raport-lembar .rp-ident span:first-child { min-width:84px; }
+        }
         @media (max-width: 992px) {
             .raport-lembar { padding:14px 12px; border-radius:8px; }
             .raport-lembar .rp-ident { grid-template-columns:1fr; }
@@ -1523,7 +1546,7 @@
             #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img { margin-top:5px !important; }
             #raportPage .raport-lembar.rp-smt .rp-ttd .garis.dgn-img.ortu { margin-top:26px !important; }
             #raportPage .raport-lembar.rp-smt { page-break-after:always; }
-            #raportPage .raport-lembar.rp-smt .rp-hal2 { break-before:page; page-break-before:always; }   /* D. Kepribadian ke bawah = lembar kedua */
+            #raportPage .raport-lembar.rp-smt .rp-hal2 { break-before:page; page-break-before:always; }   /* B. Muhafadzoh ke bawah = lembar kedua */
             #raportPage .raport-lembar.rp-smt:has(.rp-kop) .rp-hal2 { padding-top:9mm; }
             #raportPage .raport-lembar .rp-dua table { table-layout:fixed !important; width:100% !important; }
             #raportPage .raport-lembar .rp-dua td, #raportPage .raport-lembar .rp-dua th { overflow-wrap:break-word; white-space:normal !important; word-break:normal; font-size:calc(9px + var(--rp-fs, 0px)) !important; }
@@ -2490,6 +2513,7 @@
                     <button type="button" id="tabAaKonsorsium" class="rekap-tab-btn" onclick="pindahTabAsatidz('konsorsium')"><i class="fa-solid fa-people-group"></i> Absen Konsorsium</button>
                     <button type="button" id="tabAaRekap" class="rekap-tab-btn" onclick="pindahTabAsatidz('rekap')"><i class="fa-solid fa-calendar-days"></i> Rekap Bulanan</button>
                     <button type="button" id="tabAaPerGuru" class="rekap-tab-btn" onclick="pindahTabAsatidz('perguru')"><i class="fa-solid fa-user-tag"></i> Rekap Per Guru</button>
+                    <button type="button" id="tabAaKegiatan" class="rekap-tab-btn" onclick="pindahTabAsatidz('kegiatan')"><i class="fa-solid fa-people-roof"></i> Absen Kegiatan</button>
                 </div>
 
                 <!-- ==== TAB: INPUT ABSEN ==== -->
@@ -2599,6 +2623,26 @@
                     </table>
                 </div>
                 <div class="counter" id="pgCounter"></div>
+                </div>
+
+                <!-- ==== TAB: ABSEN KEGIATAN ==== -->
+                <div id="sectionAaKegiatan" style="display:none;">
+                <p style="color: var(--text-muted); font-size:14px; margin: -5px 0 20px;">Buat kegiatan dulu (rapat, pelatihan, dll.), lalu klik <b>Absen</b> untuk mengabsen guru. Di popup absen, guru yang tidak mengikuti kegiatan bisa <b>dihapus</b> dari daftar, dan bisa <b>ditambahkan lagi</b> bila keliru.</p>
+                <div class="table-controls">
+                    <div class="filter-group"><div class="search-wrapper"><i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="kegAaCari" class="search-box" style="padding-left: 38px;" placeholder="Cari nama kegiatan..." oninput="tampilkanKegiatanAa()"></div></div>
+                    <div class="action-group">
+                        <button type="button" class="btn-submit" onclick="bukaModalKegiatanAa()"><i class="fa-solid fa-plus"></i><span class="btn-text"> Buat Kegiatan</span></button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table style="min-width: 860px;">
+                        <thead><tr>
+                            <th style="width:50px;">No</th><th>Tanggal</th><th>Kegiatan</th><th>Keterangan</th><th style="text-align:center;">Peserta</th><th style="text-align:center;">Kehadiran</th><th style="text-align:center; width:190px;">Aksi</th>
+                        </tr></thead>
+                        <tbody id="tableBodyKegAa"></tbody>
+                    </table>
+                </div>
                 </div>
             </div>
         </div>
@@ -2935,6 +2979,14 @@
                         <div class="search-wrapper">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
                             <input type="text" id="searchNilaiEkskul" class="search-box" style="padding-left: 38px;" placeholder="Cari NIS / Nama Siswa..." oninput="tampilkanNilaiEkskul()">
+                        </div>
+                    </div>
+                    <div class="action-group">
+                        <button type="button" class="btn-download" onclick="templateNilaiEkskul()" title="Unduh daftar peserta kosong untuk diisi"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-text"> Template</span></button>
+                        <button type="button" class="btn-download" onclick="exportNilaiEkskul()"><i class="fa-solid fa-file-export"></i><span class="btn-text"> Export Excel</span></button>
+                        <div class="file-input-wrapper">
+                            <span class="btn-label"><i class="fa-solid fa-file-import"></i><span class="btn-text"> Import Excel</span></span>
+                            <input type="file" id="excelUploadNilaiEkskul" accept=".xlsx, .xls" onchange="importNilaiEkskul(this)" />
                         </div>
                     </div>
                 </div>
@@ -4587,6 +4639,7 @@
                         <select id="rpSemester" onchange="tampilkanRaport()"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
                     <div class="form-group" id="grpRpUjian"><label for="rpUjian">Ujian</label>
                         <select id="rpUjian" onchange="tampilkanRaport()"><option value="PTS Ganjil">STS Ganjil</option><option value="SAS">SAS</option><option value="PTS Genap">STS Genap</option><option value="SAT">SAT</option></select></div>
+                    <div class="form-group" id="grpRpBatasRank" style="display:none;"><label for="rpBatasRank">Tampilkan Peringkat s.d.</label><input type="number" id="rpBatasRank" min="1" step="1" placeholder="Semua" style="width:110px;" onchange="ubahBatasRank(this.value)" title="Kosong = tampilkan semua peringkat. Isi 10 = hanya peringkat 1&ndash;10 yang tertulis, sisanya &quot;-&quot;. Disimpan terpisah untuk tiap semester."></div>
                     <div class="form-group"><label for="rpTanggal">Tanggal Raport</label><input type="date" id="rpTanggal" onchange="ubahTanggalRaport(this.value)" title="Kosong = tanggal hari ini. Disimpan terpisah untuk tiap ujian/semester."></div>
                     <div class="form-group"><label for="rpKelas">Kelas</label>
                         <select id="rpKelas" onchange="isiSiswaRaport(); tampilkanRaport()"><option value="" disabled selected>Pilih Kelas...</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
@@ -6135,6 +6188,37 @@
         <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
             <button type="button" class="btn-cancel" style="display:block; flex:1; min-width:140px;" onclick="hapusTanggalKhususAa()"><i class="fa-solid fa-rotate-left"></i> Kembalikan ke Jadwal Normal</button>
             <button type="button" class="btn-submit" style="flex:1; min-width:120px;" onclick="tutupKhususAa()">Selesai</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL BUAT KEGIATAN GURU -->
+<div id="modalOverlayBuatKegAa" class="modal-overlay" onclick="if(event.target===this)tutupModalKegiatanAa()">
+    <div class="modal-box" style="max-width: 480px; text-align: left;">
+        <h3 style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; margin-top: 0; margin-bottom: 16px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-people-roof"></i> Buat Kegiatan</h3>
+        <div class="form-group"><label for="kegAaNama">Nama Kegiatan</label><input type="text" id="kegAaNama" placeholder="Contoh: Rapat Guru" onkeydown="if(event.key==='Enter')tambahKegiatanAa()"></div>
+        <div class="form-group"><label for="kegAaTanggal">Tanggal</label><input type="date" id="kegAaTanggal"></div>
+        <div class="form-group"><label for="kegAaKet">Keterangan <span style="font-weight:400; color:var(--text-muted);">(opsional)</span></label><input type="text" id="kegAaKet" placeholder="Tempat / catatan..."></div>
+        <div style="display:flex; gap:10px; margin-top:18px;">
+            <button type="button" class="btn-cancel" style="display:block; flex:1;" onclick="tutupModalKegiatanAa()">Batal</button>
+            <button type="button" class="btn-submit" style="flex:1;" onclick="tambahKegiatanAa()"><i class="fa-solid fa-plus"></i> Buat</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ABSEN KEGIATAN GURU -->
+<div id="modalOverlayKegAa" class="modal-overlay" onclick="if(event.target===this)tutupAbsenKegiatanAa()">
+    <div class="modal-box" style="max-width: 860px; width:96%; text-align: left; max-height:92vh; overflow:auto;">
+        <h3 id="kegAaJudul" style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 700;"></h3>
+        <p id="kegAaSub" style="margin:0 0 12px; font-size:13px; color:var(--text-muted);"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <input type="text" id="kegAaModalCari" class="search-box" style="padding-left:14px; flex:1; min-width:160px;" placeholder="Cari nama guru..." oninput="renderAbsenKegiatanAa()">
+            <button type="button" class="btn-submit" onclick="hadirkanSemuaKegiatanAa()"><i class="fa-solid fa-check-double"></i> Hadirkan yang Belum Diabsen</button>
+        </div>
+        <div id="kegAaRingkas" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+        <div id="kegAaModalBody"></div>
+        <div style="display:flex; gap:10px; margin-top:18px; justify-content:flex-end;">
+            <button type="button" class="btn-submit" style="min-width:120px;" onclick="tutupAbsenKegiatanAa()">Selesai</button>
         </div>
     </div>
 </div>
@@ -10123,14 +10207,111 @@
     }
     const jamSekarangAa = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
+    // ==== ABSEN KEGIATAN GURU ====
+    // Struktur: { id: { id, nama, tanggal:"YYYY-MM-DD", ket, peserta:[nama guru], absen:{ nama:{ s:"H|T|I|S|A", k:"keterangan" } } } }
+    let kegiatanGuruData = {};
+    try { kegiatanGuruData = JSON.parse(localStorage.getItem('kegiatan_guru_local') || "{}") || {}; } catch (e) { kegiatanGuruData = {}; }
+    if (Array.isArray(kegiatanGuruData)) kegiatanGuruData = {};
+    function simpanKegiatanGuru() { localStorage.setItem('kegiatan_guru_local', JSON.stringify(kegiatanGuruData)); }
+    let kegiatanAktifAa = '';
+    const statusKegAa = () => statusAsatidz.filter(x => x[0] !== 'B');
+    function tampilkanKegiatanAa() {
+        const tb = document.getElementById('tableBodyKegAa'); if (!tb) return;
+        const cari = (document.getElementById('kegAaCari').value || '').trim().toUpperCase();
+        const daftar = Object.values(kegiatanGuruData).filter(k => k && k.id && (!cari || String(k.nama || '').toUpperCase().includes(cari)))
+            .sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.id).localeCompare(String(a.id)));
+        tb.innerHTML = daftar.length ? daftar.map((k, i) => {
+            const p = k.peserta || [], ab = k.absen || {};
+            const hadir = p.filter(n => ab[n] && (ab[n].s === 'H' || ab[n].s === 'T')).length, sudah = p.filter(n => ab[n] && ab[n].s).length;
+            return `<tr><td><b>${i + 1}</b></td><td style="white-space:nowrap;">${escAa(formatTanggalIndo(k.tanggal))}</td><td><strong>${escAa(k.nama)}</strong></td><td>${escAa(k.ket || '-')}</td>
+                <td style="text-align:center;">${p.length}</td><td style="text-align:center;">${hadir} hadir &bull; ${sudah}/${p.length} diabsen</td>
+                <td style="text-align:center; white-space:nowrap;"><button type="button" class="btn-submit" style="padding:7px 14px;" onclick="bukaAbsenKegiatanAa('${escAa(k.id)}')"><i class="fa-solid fa-user-check"></i> Absen</button>
+                <button type="button" class="btn-action btn-delete" style="padding:7px 12px;" onclick="hapusKegiatanAa('${escAa(k.id)}')" title="Hapus kegiatan"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+        }).join("") : `<tr><td colspan="7" class="no-data">${cari ? 'Kegiatan tidak ditemukan.' : 'Belum ada kegiatan. Isi nama kegiatan di atas lalu klik Buat Kegiatan.'}</td></tr>`;
+    }
+    function bukaModalKegiatanAa() {
+        document.getElementById('kegAaNama').value = ''; document.getElementById('kegAaKet').value = ''; document.getElementById('kegAaTanggal').value = tanggalISOLokal();
+        document.getElementById('modalOverlayBuatKegAa').style.display = 'flex'; setTimeout(() => document.getElementById('kegAaNama').focus(), 50);
+    }
+    function tutupModalKegiatanAa() { document.getElementById('modalOverlayBuatKegAa').style.display = 'none'; }
+    function tambahKegiatanAa() {
+        const nama = document.getElementById('kegAaNama').value.trim(), tgl = document.getElementById('kegAaTanggal').value, ket = document.getElementById('kegAaKet').value.trim();
+        if (!nama) return tampilkanNotifikasi("⚠️ Nama kegiatan wajib diisi.", "var(--warning-color)");
+        if (!tgl) return tampilkanNotifikasi("⚠️ Tanggal kegiatan wajib diisi.", "var(--warning-color)");
+        const id = 'kg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        kegiatanGuruData[id] = { id, nama, tanggal: tgl, ket, peserta: daftarGuruAa('pagi').map(g => g.nama), absen: {} };
+        simpanKegiatanGuru();
+        tutupModalKegiatanAa();
+        tampilkanKegiatanAa(); tampilkanNotifikasi(`✓ Kegiatan "${nama}" dibuat. Klik Absen untuk mengabsen guru.`);
+    }
+    function hapusKegiatanAa(id) {
+        const k = kegiatanGuruData[id]; if (!k) return;
+        showConfirm(`Hapus kegiatan "${k.nama}" beserta data absennya?`, () => { delete kegiatanGuruData[id]; simpanKegiatanGuru(); tampilkanKegiatanAa(); });
+    }
+    function bukaAbsenKegiatanAa(id) {
+        if (!kegiatanGuruData[id]) return;
+        kegiatanAktifAa = id; document.getElementById('kegAaModalCari').value = '';
+        renderAbsenKegiatanAa(); document.getElementById('modalOverlayKegAa').style.display = 'flex';
+    }
+    function tutupAbsenKegiatanAa() { document.getElementById('modalOverlayKegAa').style.display = 'none'; kegiatanAktifAa = ''; tampilkanKegiatanAa(); }
+    function renderAbsenKegiatanAa() {
+        const k = kegiatanGuruData[kegiatanAktifAa]; if (!k) { document.getElementById('modalOverlayKegAa').style.display = 'none'; return; }
+        const p = [...(k.peserta || [])].sort((a, b) => a.localeCompare(b)), ab = k.absen || {}, cari = (document.getElementById('kegAaModalCari').value || '').trim().toUpperCase();
+        document.getElementById('kegAaJudul').innerHTML = `<i class="fa-solid fa-people-roof"></i> ${escAa(k.nama)}`;
+        document.getElementById('kegAaSub').innerHTML = `${escAa(formatTanggalIndo(k.tanggal))}${k.ket ? ' &bull; ' + escAa(k.ket) : ''} &bull; ${p.length} peserta`;
+        const st = statusKegAa(), hit = c => p.filter(n => ab[n] && ab[n].s === c).length;
+        document.getElementById('kegAaRingkas').innerHTML = st.map(([c, n, cl]) => `<span class="badge-status ${cl}" style="min-width:auto; padding:6px 12px;">${n}: <b>${hit(c)}</b></span>`).join("")
+            + `<span class="badge-status" style="min-width:auto; padding:6px 12px; background:#e2e8f0; color:#334155;">Belum diabsen: <b>${p.filter(n => !(ab[n] && ab[n].s)).length}</b></span>`;
+        const tampil = p.filter(n => !cari || n.toUpperCase().includes(cari));
+        const baris = tampil.length ? tampil.map((n, i) => {
+            const r = ab[n] || {}, enc = encodeURIComponent(n).replace(/'/g, '%27');
+            const tombol = st.map(([c, nm, cl]) => `<button type="button" class="status-choice-btn ${cl} ${r.s === c ? 'active' : ''}" title="${nm}" style="padding:7px 12px; min-width:38px; font-weight:700;" onclick="setStatusKegiatanAa('${enc}','${c}')">${c}</button>`).join(" ");
+            return `<tr><td><b>${i + 1}</b></td><td><strong>${escAa(n)}</strong></td><td style="white-space:nowrap;">${tombol}</td>
+                <td><input type="text" class="aa-input" value="${escAa(r.k || '')}" placeholder="${r.s ? 'Keterangan (opsional)...' : 'Pilih status dulu'}" ${r.s ? '' : 'disabled'} onchange="setKetKegiatanAa('${enc}', this.value)"></td>
+                <td style="text-align:center;"><button type="button" class="btn-action btn-delete" style="padding:6px 10px;" title="Hapus dari kegiatan ini (tidak ikut)" onclick="hapusPesertaKegiatanAa('${enc}')"><i class="fa-solid fa-xmark"></i></button></td></tr>`;
+        }).join("") : `<tr><td colspan="5" class="no-data">${p.length ? 'Guru tidak ditemukan.' : 'Tidak ada peserta. Tambahkan guru dari daftar di bawah.'}</td></tr>`;
+        const keluar = [...new Set(databaseGuru.map(g => g.nama).filter(Boolean))].filter(n => !p.includes(n)).sort((a, b) => a.localeCompare(b));
+        const chip = keluar.length ? keluar.map(n => `<span style="display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:20px; padding:4px 6px 4px 12px; font-size:13px; font-weight:600;">${escAa(n)} <button type="button" title="Tambahkan lagi" onclick="tambahPesertaKegiatanAa('${encodeURIComponent(n).replace(/'/g, '%27')}')" style="border:none; background:var(--primary-color); color:#fff; border-radius:50%; width:22px; height:22px; cursor:pointer; font-weight:700;">+</button></span>`).join(" ") : '<span style="font-size:13px; color:var(--text-muted);">Tidak ada. Semua guru ikut kegiatan ini.</span>';
+        document.getElementById('kegAaModalBody').innerHTML = `<div class="table-wrapper"><table style="min-width:640px;"><thead><tr><th style="width:44px;">No</th><th>Nama Guru</th><th>Status</th><th style="min-width:200px;">Keterangan</th><th style="width:70px; text-align:center;">Hapus</th></tr></thead><tbody>${baris}</tbody></table></div>
+            <div style="margin-top:16px; font-weight:700; font-size:13px; color:var(--text-muted);">Guru yang tidak ikut kegiatan ini (klik + untuk menambahkan lagi)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${chip}</div>`;
+    }
+    function setStatusKegiatanAa(enc, st) {
+        const k = kegiatanGuruData[kegiatanAktifAa]; if (!k) return; const nama = decodeURIComponent(enc);
+        k.absen = k.absen || {}; const r = k.absen[nama] || {};
+        if (r.s === st) delete k.absen[nama]; else k.absen[nama] = { s: st, k: r.k || '' };
+        simpanKegiatanGuru(); renderAbsenKegiatanAa();
+    }
+    function setKetKegiatanAa(enc, v) {
+        const k = kegiatanGuruData[kegiatanAktifAa], nama = decodeURIComponent(enc); if (!k || !k.absen || !k.absen[nama]) return;
+        k.absen[nama].k = String(v).trim(); simpanKegiatanGuru();
+    }
+    function hadirkanSemuaKegiatanAa() {
+        const k = kegiatanGuruData[kegiatanAktifAa]; if (!k) return; k.absen = k.absen || {};
+        const belum = (k.peserta || []).filter(n => !(k.absen[n] && k.absen[n].s));
+        if (!belum.length) return tampilkanNotifikasi("⚠️ Semua guru sudah diabsen.", "var(--warning-color)");
+        belum.forEach(n => { k.absen[n] = { s: 'H', k: '' }; }); simpanKegiatanGuru(); renderAbsenKegiatanAa();
+        tampilkanNotifikasi(`✓ ${belum.length} guru ditandai Hadir.`);
+    }
+    function hapusPesertaKegiatanAa(enc) {
+        const k = kegiatanGuruData[kegiatanAktifAa], nama = decodeURIComponent(enc); if (!k) return;
+        k.peserta = (k.peserta || []).filter(n => n !== nama); simpanKegiatanGuru(); renderAbsenKegiatanAa();   // data absennya tetap tersimpan bila guru ditambahkan lagi
+    }
+    function tambahPesertaKegiatanAa(enc) {
+        const k = kegiatanGuruData[kegiatanAktifAa], nama = decodeURIComponent(enc); if (!k) return;
+        k.peserta = k.peserta || []; if (!k.peserta.includes(nama)) k.peserta.push(nama); simpanKegiatanGuru(); renderAbsenKegiatanAa();
+    }
+
     let tabAktifAa = 'input';
     function pindahTabAsatidz(tab) {
-        const rekap = tab === 'rekap', perguru = tab === 'perguru', input = !rekap && !perguru;
+        const rekap = tab === 'rekap', perguru = tab === 'perguru', kegiatan = tab === 'kegiatan', input = !rekap && !perguru && !kegiatan;
         if (input && sesiAa !== tab) { sesiAa = tab; waktuAktifAa = waktuAa[tab][0]; }
-        tabAktifAa = rekap ? 'rekap' : perguru ? 'perguru' : 'input';
+        tabAktifAa = rekap ? 'rekap' : perguru ? 'perguru' : kegiatan ? 'kegiatan' : 'input';
         document.getElementById('sectionAaInput').style.display = input ? '' : 'none';
         document.getElementById('sectionAaRekap').style.display = rekap ? '' : 'none';
         document.getElementById('sectionAaPerGuru').style.display = perguru ? '' : 'none';
+        document.getElementById('sectionAaKegiatan').style.display = kegiatan ? '' : 'none';
+        document.getElementById('tabAaKegiatan').classList.toggle('active', kegiatan);
         document.getElementById('tabAaPagi').classList.toggle('active', tab === 'pagi');
         document.getElementById('tabAaMalam').classList.toggle('active', tab === 'malam');
         document.getElementById('tabAaKonsorsium').classList.toggle('active', tab === 'konsorsium');
@@ -10138,6 +10319,7 @@
         document.getElementById('tabAaPerGuru').classList.toggle('active', perguru);
         if (rekap) { document.getElementById('aaRekapSesi').value = sesiAa; isiWaktuRekapAa(); tampilkanRekapAsatidz(); }
         else if (perguru) { isiFilterPerGuruAa(); tampilkanPerGuruAsatidz(); }
+        else if (kegiatan) tampilkanKegiatanAa();
         else { gambarWaktuAa(); tampilkanAbsenAsatidz(); }
     }
     function bukaAbsenAsatidz() {
@@ -10148,7 +10330,7 @@
             const th = document.getElementById('aaTahun'), y = new Date().getFullYear(); th.innerHTML = [y - 2, y - 1, y, y + 1].map(t => `<option value="${t}">${t}</option>`).join(""); th.value = String(y);
         }
         gambarWaktuAa();
-        if (tabAktifAa === 'rekap') tampilkanRekapAsatidz(); else if (tabAktifAa === 'perguru') { isiFilterPerGuruAa(); tampilkanPerGuruAsatidz(); } else tampilkanAbsenAsatidz();
+        if (tabAktifAa === 'kegiatan') tampilkanKegiatanAa(); else if (tabAktifAa === 'rekap') tampilkanRekapAsatidz(); else if (tabAktifAa === 'perguru') { isiFilterPerGuruAa(); tampilkanPerGuruAsatidz(); } else tampilkanAbsenAsatidz();
     }
     function tampilkanAbsenAsatidz() {
         const tgl = document.getElementById('aaTanggal').value || tanggalISOLokal(), tb = document.getElementById('tableBodyAa');
@@ -10673,7 +10855,7 @@
     const NAMA_KELAS_FITUR = { t: 'tambah', e: 'edit', h: 'hapus', c: 'cetak' };
     const SELEKTOR_FITUR = {
         t: ['[onclick*="bukaModal"]', '[onclick^="tambah"]', '.file-input-wrapper'],
-        e: ['.btn-edit', '[onclick^="simpan"]', '[onclick^="kirim"]', '[onclick*="SemuaHadir"]', '[onclick^="hadirkan"]', '[onclick^="prosesAbsen"]', '[onclick^="prosesKenaikan"]', '[onclick^="prosesKelulusan"]', '[onclick^="terapkan"]', '[onclick^="salin"]', '.status-choice-btn'],
+        e: ['[onclick*="rpKopFile"]', '[onclick^="bukaUrutMapelRaport"]', '[onclick^="bukaModalTtdRaport"]', '.btn-edit', '[onclick^="simpan"]', '[onclick^="kirim"]', '[onclick*="SemuaHadir"]', '[onclick^="hadirkan"]', '[onclick^="prosesAbsen"]', '[onclick^="prosesKenaikan"]', '[onclick^="prosesKelulusan"]', '[onclick^="terapkan"]', '[onclick^="salin"]', '.status-choice-btn'],
         h: ['.btn-delete', '.btn-delete-mass', '[onclick^="hapus"]', '[onclick*="Hapus"]', '[onclick^="kosongkan"]', '[onclick^="resetData"]'],
         c: ['[onclick^="cetak"]', '[onclick*="print"]', '[onclick^="download"]', '[onclick^="export"]', '[onclick^="template"]', '[onclick^="shareWa"]']
     };
@@ -10935,12 +11117,41 @@
     function terapkanFiturHalaman() {
         const aktif = document.querySelector('.sidebar-menu .nav-btn.active'), sa = subAktif(), hak = aktif && roleAktif ? ((sa && hakCache[sa.tabId]) || hakCache[aktif.id]) : null;
         Object.keys(NAMA_KELAS_FITUR).forEach(f => document.body.classList.toggle('hak-no-' + NAMA_KELAS_FITUR[f], !!hak && !hak[f]));
+        try { kunciFiturSesuaiHak(); } catch (e) {}
     }
+    // Semua menu: kolom isian & tombol yang fungsinya mengubah/menambah/menghapus terkunci bila hak terkait tidak dicentang (nama fungsi dibaca dari POLA_FUNGSI)
+    function kunciFiturSesuaiHak() {
+        const B = document.body, k = { t: B.classList.contains('hak-no-tambah'), e: B.classList.contains('hak-no-edit'), h: B.classList.contains('hak-no-hapus') };
+        const terkunci = f => f === 't' ? k.t : f === 'e' ? k.e : f === 'h' ? k.h : f === 'te' ? (k.t && k.e) : false;
+        if (!k.t && !k.e && !k.h && !document.querySelector('[data-hak-kunci]')) return;
+        document.querySelectorAll('.page.active, .modal-overlay').forEach(ruang => ruang.querySelectorAll('[onchange],[oninput],[onblur],[onclick],[data-hak-kunci]').forEach(el => {
+            let kunci = false;
+            ['onchange', 'oninput', 'onblur', 'onclick'].forEach(a => {
+                const v = el.getAttribute(a); if (!v || kunci) return;
+                (v.match(/[A-Za-z_]\w*(?=\s*\()/g) || []).forEach(n => { const p = POLA_FUNGSI.find(x => x[1].test(n)); if (p && terkunci(p[0])) kunci = true; });
+            });
+            const tag = el.tagName, isian = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+            if (isian) {
+                const baca = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|search|)$/.test(el.type));
+                if (kunci) { if (!el.dataset.hakKunci) { el.dataset.hakKunci = baca ? 'r' : 'd'; } if (baca) el.readOnly = true; else el.disabled = true; }
+                else if (el.dataset.hakKunci) { if (el.dataset.hakKunci === 'r') el.readOnly = false; else el.disabled = false; delete el.dataset.hakKunci; }
+            } else if (tag === 'BUTTON' || el.hasAttribute('onclick')) {
+                if (kunci) { el.classList.add('hak-sembunyi'); el.dataset.hakKunci = 'b'; }
+                else if (el.dataset.hakKunci === 'b') { el.classList.remove('hak-sembunyi'); delete el.dataset.hakKunci; }
+            }
+        }));
+    }
+    (function () {
+        const st = document.createElement('style');
+        st.textContent = '.hak-sembunyi { display:none !important; } body.hak-no-edit.hak-no-tambah .kp-btn { pointer-events:none; opacity:.6; }';
+        document.head.appendChild(st);
+        let w = 0; new MutationObserver(() => { if (w) return; w = requestAnimationFrame(() => { w = 0; try { kunciFiturSesuaiHak(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true });
+    })();
     // ---- penjaga fungsi: aksi tambah/ubah/hapus/cetak ditolak walau dipanggil langsung (mis. lewat konsol), sesuai hak menu yang sedang aktif
     const POLA_FUNGSI = [
-        ['t', /^(bukaModal(?!Profil)|tambah|prosesUpload|import(DataNilai|NilaiUjian|NilaiKomp|NilaiEval))/],
-        ['te', /^(simpanNilai(Siswa|Eval|Komp|Ekskul)|simpanKetUjian|hadirSemuaUjian|simpanKompEval|simpanSelRekapAa|simpanDaftarEval|setStatusAsatidz|setIsianAsatidz|setKhususKetAa|setKhususLiburAa|kumpulkanAJM|kumpulkanAbsenGuru|duplikatJadwal|ubahKepribadianWali)$/],
-        ['e', /^(aktifkanEdit|edit[A-Z]|simpanEdit|simpanInput|simpanAJM|simpanAbsenGuru|simpanCatatan|simpanPenguji|setPenguji|kirimAbsen|prosesAbsenManual|terapkanMassal|prosesKenaikan|prosesKelulusan|hadirkan|semuaHadir|absenGuruSemuaHadir|monitor(Toggle|Kolom|Baris)|batal(kan|Satu|KembaliPinjam)|pulihkan|katrol(Terapkan|Urungkan|HapusSemua)|aktifkanTahunAjaran|aktifkanModeEdit|simpan(BatasWaktuAbsen|HeaderBlangko|HeaderDataSiswa|PosisiManual|UrutMapelRaport)|unggah(KopLembarEval|KopRaport|TtdRaport)|aturGayaTtd|resetGayaTtd|resetUrutMapelRaport|ubahRapotMapel|salinRombelEval|kembalikanPinjam)/],
+        ['t', /^(bukaModal(?!Profil)|tambah|prosesUpload|import(DataNilai|NilaiUjian|NilaiKomp|NilaiEval|NilaiEkskul))/],
+        ['te', /^(simpanNilai(Siswa|Eval|Komp|Ekskul)|simpanKetUjian|hadirSemuaUjian|simpanKompEval|simpanSelRekapAa|simpanDaftarEval|setStatusAsatidz|setIsianAsatidz|isiKetAJM|isiKetAbsenGuru|setStatusKegiatanAa|setKetKegiatanAa|setKhususKetAa|setKhususLiburAa|kumpulkanAJM|kumpulkanAbsenGuru|duplikatJadwal|ubahKepribadianWali)$/],
+        ['e', /^(aktifkanEdit|edit[A-Z]|simpanEdit|simpanInput|simpanAJM|simpanAbsenGuru|simpanCatatan|simpanPenguji|setPenguji|kirimAbsen|prosesAbsenManual|terapkanMassal|prosesKenaikan|prosesKelulusan|hadirkan|semuaHadir|absenGuruSemuaHadir|monitor(Toggle|Kolom|Baris)|batal(kan|Satu|KembaliPinjam)|pulihkan|katrol(Terapkan|Urungkan|HapusSemua)|aktifkanTahunAjaran|aktifkanModeEdit|simpan(BatasWaktuAbsen|HeaderBlangko|HeaderDataSiswa|PosisiManual|UrutMapelRaport)|ubahTanggalRaport|ubahBatasRank|geserUrutMapelRaport|unggah(KopLembarEval|KopRaport|TtdRaport)|aturGayaTtd|resetGayaTtd|resetUrutMapelRaport|ubahRapotMapel|salinRombelEval|kembalikanPinjam)/],
         ['h', /^(hapus|kosongkan|resetData|konfirmasiHapus)/],
         ['c', /^(cetak|download|export|template)/]
     ];
@@ -11531,7 +11742,7 @@
         tb.innerHTML = daftar.map((d, n) => { const e = d.e;
             return `<tr><td><b>${n+1}</b></td><td>${escEkskul(e.kode)}</td><td><strong>${escEkskul(e.nama)}</strong></td><td>${escEkskul(e.pembina || "-")}</td><td>${escEkskul(e.peserta || "Semua")}</td>
             <td style="white-space:nowrap;">${e.mulai ? `${e.mulai}${e.selesai ? ' - ' + e.selesai : ''}` : "-"}</td><td>${escEkskul(e.tempat || "-")}</td>
-            <td style="text-align:center;"><a href="#" onclick="event.preventDefault(); lihatPesertaEkskul('${escEkskul(e.kode)}')" title="Lihat siswa peserta" style="font-weight:700; color:var(--primary-color); text-decoration:none;"><i class="fa-solid fa-users"></i> ${databaseAnggotaEkskul.filter(a => a.kode === e.kode).length}</a></td>
+            <td style="text-align:center;"><a href="#" onclick="event.preventDefault(); lihatPesertaEkskul('${escEkskul(e.kode)}')" title="Lihat siswa peserta" style="font-weight:700; color:var(--primary-color); text-decoration:none;"><i class="fa-solid fa-users"></i> ${anggotaEkskulEfektif().filter(a => a.kode === e.kode).length}</a></td>
             <td><div style="max-width:220px; white-space:normal; line-height:1.4;">${escEkskul(e.ket || "-")}</div></td>
             <td><span class="badge-status ${(e.status || 'Aktif') === 'Aktif' ? 'badge-hadir' : 'badge-alfa'}" style="min-width:auto;">${escEkskul(e.status || 'Aktif')}</span></td>
             <td style="text-align:center; white-space:nowrap;">
@@ -11548,6 +11759,21 @@
     let databaseAnggotaEkskul = []; // {kode, nis, tanggal}
     try { databaseAnggotaEkskul = JSON.parse(localStorage.getItem('ekskul_anggota_local') || "[]"); } catch (e) { databaseAnggotaEkskul = []; }
     function simpanAnggotaEkskul() { localStorage.setItem('ekskul_anggota_local', JSON.stringify(databaseAnggotaEkskul)); }
+    // Ekstrakurikuler berketerangan Wajib (dan Aktif): semua siswa yang sesuai pilihan Peserta (Semua / Laki-laki / Perempuan) otomatis ikut, tanpa didaftarkan satu per satu.
+    // Peserta otomatis tidak disimpan (dihitung setiap kali), jadi siswa baru ikut otomatis dan ekskul yang diubah jadi Peminatan langsung berhenti otomatis.
+    function ekskulWajib(e) { return (e.status || 'Aktif') === 'Aktif' && /^wajib$/i.test(String(e.ket || '').trim()); }
+    function pesertaEkskulCocok(e, sw) {
+        const p = String(e.peserta || 'Semua').toUpperCase(), jk = String(sw["Jenis Kelamin"] || '').trim().toUpperCase();
+        return p === 'SEMUA' || jk === p;
+    }
+    function anggotaEkskulEfektif() {
+        const hasil = databaseAnggotaEkskul.map((a, idx) => ({ ...a, idx })), ada = new Set(hasil.map(a => a.kode + '|' + String(a.nis)));
+        databaseEkskul.filter(ekskulWajib).forEach(e => databasePendaftar.forEach(sw => {
+            if (!pesertaEkskulCocok(e, sw) || ada.has(e.kode + '|' + String(sw.NIS))) return;
+            hasil.push({ kode: e.kode, nis: String(sw.NIS), tanggal: '', otomatis: true, idx: -1 });
+        }));
+        return hasil;
+    }
     function pindahTabEkskul(tab) {
         const peserta = tab === 'peserta', nilai = tab === 'nilai';
         document.getElementById('sectionEkskulData').style.display = (peserta || nilai) ? 'none' : '';
@@ -11580,7 +11806,7 @@
         tampilkanNilaiEkskul();
     }
     function pesertaNilaiEkskul(kode) {
-        return databaseAnggotaEkskul.filter(a => a.kode === kode).map(a => {
+        return anggotaEkskulEfektif().filter(a => a.kode === kode).map(a => {
             const sw = siswaDariNis(a.nis);
             return { nis: String(a.nis), nama: sw ? sw["Nama Lengkap"] : "(siswa tidak ditemukan)", kelas: sw ? (sw["Jilid"] || "").trim() : "", bagian: sw ? String(sw["Kelompok"] || "") : "" };
         }).sort((x, y) => x.kelas.localeCompare(y.kelas) || x.bagian.localeCompare(y.bagian) || x.nama.localeCompare(y.nama));
@@ -11602,6 +11828,47 @@
                     onchange="simpanNilaiEkskul('${enc}', 'ket', this)"></td></tr>`;
         }).join("") : `<tr><td colspan="7" class="no-data">Siswa tidak ditemukan.</td></tr>`;
         ringkasNilaiEkskul();
+    }
+    // ---- Template / Export / Import Excel nilai ekstrakurikuler (peserta = termasuk peserta otomatis dari ekskul Wajib) ----
+    function pilihanEkskulLengkap() {
+        const kunci = kunciNilaiEkskul();
+        if (!kunci) { tampilkanNotifikasi("⚠️ Pilih Tahun Ajaran, Semester, dan Ekstrakurikuler terlebih dahulu.", "var(--warning-color)"); return null; }
+        if (!pesertaNilaiEkskul(document.getElementById('nekEkskul').value).length) { tampilkanNotifikasi("⚠️ Belum ada siswa peserta pada ekstrakurikuler ini.", "var(--warning-color)"); return null; }
+        return kunci;
+    }
+    function templateNilaiEkskul() { exportNilaiEkskul(true); }
+    function exportNilaiEkskul(kosong) {
+        const kunci = pilihanEkskulLengkap(); if (!kunci) return;
+        const kd = kosong === true ? {} : (nilaiEkskulData[kunci] || {}), [tahun, semester, kode] = kunci.split('|');
+        const ek = databaseEkskul.find(e => e.kode === kode), nama = ek ? ek.nama : kode;
+        const baris = pesertaNilaiEkskul(kode).map((x, i) => {
+            const r = kd[x.nis] || {};
+            return { "No": i + 1, "NIS": x.nis, "Nama Siswa": x.nama, "Kelas": (x.kelas || "") + x.bagian, "Nilai": r.nilai !== undefined ? r.nilai : "", "Predikat (otomatis)": r.nilai !== undefined ? predikatEkskul(r.nilai) : "", "Keterangan": r.ket || "" };
+        });
+        tulisExcelNilai(baris, [5, 14, 34, 10, 10, 18, 30], bersihNamaFile(`Nilai_Ekskul_${nama}_${semester}_${tahun}`), "Nilai_Ekskul");
+        tampilkanNotifikasi(kosong === true ? "✓ Template nilai diunduh." : "✓ Nilai ekstrakurikuler berhasil diexport.");
+    }
+    function importNilaiEkskul(input) {
+        const kunci = pilihanEkskulLengkap(); if (!kunci) { input.value = ""; return; }
+        const kode = kunci.split('|')[2], peserta = new Set(pesertaNilaiEkskul(kode).map(x => x.nis));
+        bacaExcelNilai(input, (baris, ambil) => {
+            const rec = nilaiEkskulData[kunci] || {}; let terisi = 0, tdkKenal = 0, salah = 0; const siswa = new Set();
+            baris.forEach(r => {
+                const nis = ambil(r, 'nis'); if (!nis) return;
+                if (!peserta.has(nis)) { tdkKenal++; return; }
+                const h = angkaNilaiImport(ambil(r, 'nilai')), ket = ambil(r, 'keterangan');
+                if (h.salah) { salah++; }
+                if (h.kosong && !ket) return;
+                if (h.salah && !ket) return;
+                const x = rec[nis] || {};
+                if (!h.kosong && !h.salah) { x.nilai = h.nilai; terisi++; }
+                if (ket) { x.ket = ket; }
+                rec[nis] = x; siswa.add(nis);
+            });
+            if (!siswa.size) return tampilkanNotifikasi(`⚠️ Tidak ada nilai yang diimport.${tdkKenal ? ` ${tdkKenal} NIS bukan peserta ekstrakurikuler ini.` : ""}${salah ? ` ${salah} nilai tidak valid.` : ""} Pastikan kolom NIS sesuai.`, "var(--warning-color)");
+            nilaiEkskulData[kunci] = rec; simpanNilaiEkskulLokal(); tampilkanNilaiEkskul();
+            tampilkanNotifikasi(`✓ Import selesai: ${terisi} nilai untuk ${siswa.size} siswa.` + (tdkKenal ? ` ${tdkKenal} baris dilewati (bukan peserta ekskul ini).` : "") + (salah ? ` ${salah} nilai di luar 0–100 dilewati.` : ""), (tdkKenal || salah) ? "var(--warning-color)" : undefined);
+        });
     }
     function ringkasNilaiEkskul() {
         const kunci = kunciNilaiEkskul(); if (!kunci) return;
@@ -11665,7 +11932,7 @@
         const sw = siswaDariNis(nis);
         if (!sw) return peringatanPesertaEkskul(`NIS <b>${escEkskul(nis)}</b> tidak ditemukan di Data Talamidz.`);
         const ek = databaseEkskul.find(e => e.kode === kode);
-        if (databaseAnggotaEkskul.some(a => a.kode === kode && String(a.nis) === String(sw.NIS))) return peringatanPesertaEkskul(`<b>${escEkskul(sw["Nama Lengkap"])}</b> sudah terdaftar di ${escEkskul(ek.nama)}.`);
+        if (anggotaEkskulEfektif().some(a => a.kode === kode && String(a.nis) === String(sw.NIS))) return peringatanPesertaEkskul(`<b>${escEkskul(sw["Nama Lengkap"])}</b> sudah terdaftar di ${escEkskul(ek.nama)}${ekskulWajib(ek) ? ' (ekstrakurikuler wajib: otomatis diikuti)' : ''}.`);
         databaseAnggotaEkskul.push({ kode, nis: String(sw.NIS), tanggal: tanggalISOLokal() });
         simpanAnggotaEkskul();
         tampilkanNotifikasi(`✓ ${sw["Nama Lengkap"]} bergabung ke ${ek.nama}.`);
@@ -11674,17 +11941,17 @@
     }
     function tampilkanPesertaEkskul() {
         const tb = document.getElementById('tableBodyPesertaEkskul'), v = id => document.getElementById(id).value, kw = v('searchPesertaEkskul').trim().toUpperCase();
-        const daftar = databaseAnggotaEkskul.map((a, idx) => {
-            const sw = siswaDariNis(a.nis), ek = databaseEkskul.find(e => e.kode === a.kode);
+        const daftar = anggotaEkskulEfektif().map(a => {
+            const idx = a.idx, sw = siswaDariNis(a.nis), ek = databaseEkskul.find(e => e.kode === a.kode);
             return { a, idx, nama: sw ? sw["Nama Lengkap"] : "(siswa tidak ditemukan)", kelas: sw ? (sw["Jilid"] || "").trim() : "", bagian: sw ? String(sw["Kelompok"] || "") : "", ek: ek ? ek.nama : a.kode };
         }).filter(d => (!v('filterPesertaEkskul') || d.a.kode === v('filterPesertaEkskul')) && (!v('filterPesertaKelas') || d.kelas === v('filterPesertaKelas')) && (!v('filterPesertaBagian') || d.bagian === v('filterPesertaBagian'))
             && (!kw || String(d.a.nis).toUpperCase().includes(kw) || d.nama.toUpperCase().includes(kw)))
           .sort((x, y) => x.ek.localeCompare(y.ek) || x.kelas.localeCompare(y.kelas) || x.bagian.localeCompare(y.bagian) || x.nama.localeCompare(y.nama));
         document.getElementById('counterPesertaEkskul').innerText = `Total: ${daftar.length} Peserta`;
-        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="7" class="no-data">${databaseAnggotaEkskul.length ? "Tidak ada peserta pada filter ini." : "Belum ada siswa yang terdaftar di ekstrakurikuler."}</td></tr>`; return; }
+        if (!daftar.length) { tb.innerHTML = `<tr><td colspan="7" class="no-data">${anggotaEkskulEfektif().length ? "Tidak ada peserta pada filter ini." : "Belum ada siswa yang terdaftar di ekstrakurikuler."}</td></tr>`; return; }
         tb.innerHTML = daftar.map((d, n) => `<tr><td><b>${n+1}</b></td><td>${escEkskul(d.a.nis)}</td><td><strong>${escEkskul(d.nama)}</strong></td><td>${escEkskul(d.kelas || "-")}${escEkskul(d.bagian)}</td>
-            <td>${escEkskul(d.ek)}</td><td>${formatTanggalIndo(d.a.tanggal)}</td>
-            <td style="text-align:center;"><button class="btn-action btn-delete" onclick="hapusPesertaEkskul(${d.idx})" title="Keluarkan dari ekstrakurikuler"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("");
+            <td>${escEkskul(d.ek)}</td><td>${d.a.otomatis ? '<i>Otomatis (wajib)</i>' : formatTanggalIndo(d.a.tanggal)}</td>
+            <td style="text-align:center;">${d.a.otomatis ? '<span title="Ekstrakurikuler wajib: semua siswa otomatis ikut. Ubah keterangan ekskul ke Peminatan untuk mengatur peserta sendiri." style="color:#94a3b8;">&mdash;</span>' : `<button class="btn-action btn-delete" onclick="hapusPesertaEkskul(${d.idx})" title="Keluarkan dari ekstrakurikuler"><i class="fa-solid fa-trash"></i></button>`}</td></tr>`).join("");
     }
     function hapusPesertaEkskul(idx) {
         const a = databaseAnggotaEkskul[idx], sw = siswaDariNis(a.nis), ek = databaseEkskul.find(e => e.kode === a.kode);
@@ -13544,6 +13811,7 @@
         document.getElementById('rpTabSemester').classList.toggle('active', m === 'semester');
         document.getElementById('grpRpUjian').style.display = m === 'ujian' ? '' : 'none';
         document.getElementById('grpRpSemester').style.display = m === 'semester' ? '' : 'none';
+        document.getElementById('grpRpBatasRank').style.display = m === 'semester' ? '' : 'none';
         tampilkanRaport();
     }
     // ==== URUTAN MAPEL DI RAPORT (per kelas, diatur sendiri) ====
@@ -13754,23 +14022,24 @@
         const g = guruPenuh().find(x => pecahJab(x.kodeJab).some(j => j.toUpperCase() === 'KS') || pecahJab(x.ketJab).some(j => j.toUpperCase() === 'KEPALA SEKOLAH'));
         return { nama: g ? g.nama : '', nipy: g ? String(g.nipy || '').trim() : '' };
     }
-    function raportHtml(sw, ctx, rank, jml) {
+    function raportHtml(sw, ctx, rank, jml, sembunyiRank) {
         const nis = String(sw.NIS), baris = barisMapelRaport(ctx, nis), rata = rataRp(baris.map(b => b.nilai));
-        const kls = `${ctx.kelas}${ctx.bagian}`, catKey = [ctx.tahun, ctx.jenis, nis].join('|');
+        const kls = `${ctx.kelas} ${ctx.bagian}`, catKey = [ctx.tahun, ctx.jenis, nis].join('|');
         // Evaluasi (Tes Baca Kitab & Muhafadzoh)
         const ev = [];
         for (let ke = 1; ke <= 10; ke++) { const r = (nilaiEvalData[[ctx.tahun, ke, ctx.kelas, ctx.bagian].join('|')] || {})[nis]; if (r && Object.keys(r).length) ev.push({ ke, r, komp: komponenEval(ctx.tahun, ke, ctx.kelas) }); }
         // Ekstrakurikuler
-        const eks = databaseAnggotaEkskul.filter(a => String(a.nis) === nis).map(a => {
+        const eks = anggotaEkskulEfektif().filter(a => String(a.nis) === nis).map(a => {
             const e = databaseEkskul.find(x => x.kode === a.kode), r = (nilaiEkskulData[[ctx.tahun, semUjianRp(ctx.jenis), a.kode].join('|')] || {})[nis] || {};
             return { nama: e ? e.nama : a.kode, nilai: r.nilai, ket: e ? (/^peminatan$/i.test((e.ket || '').trim()) ? 'Peminatan' : 'Wajib') : '' };   // keterangan = Wajib/Peminatan dari Data Ekstrakurikuler
-        });
+        }).sort((x, y) => (x.ket === 'Wajib' ? 0 : x.ket === 'Peminatan' ? 1 : 2) - (y.ket === 'Wajib' ? 0 : y.ket === 'Peminatan' ? 1 : 2) || String(x.nama).localeCompare(String(y.nama)));   // Wajib dulu, baru Peminatan
         // Muhafadzoh yang sudah disetor siswa (kumulatif, semua periode), diurutkan Wajib dulu lalu nama
         const setoranSw = {}; databaseInputHafalan.filter(r => String(r.nis) === nis).forEach(r => { if (!setoranSw[r.kode] || String(r.tanggal) > String(setoranSw[r.kode].tanggal)) setoranSw[r.kode] = r; });
         const hafBerlaku = hafalanBerlakuUntuk(sw), hafSelesai = Object.values(setoranSw).map(r => { const m = databaseHafalan.find(x => x.kode === r.kode); return { nama: m ? m.nama : (r.hafalan || r.kode), ket: m ? ketHafalanSiswa(sw, m) : (r.ket || '-'), tanggal: r.tanggal }; })
             .sort((a, b) => (a.ket === 'Wajib' ? 0 : 1) - (b.ket === 'Wajib' ? 0 : 1) || String(a.nama).localeCompare(String(b.nama)));
         const wajibTotal = hafBerlaku.filter(x => x.ket === 'Wajib').length, wajibSelesai = hafBerlaku.filter(x => x.ket === 'Wajib' && setoranSw[x.kode]).length;
-        const tabelHaf = hafSelesai.length ? hafSelesai.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${escRp(x.ket)}</td></tr>`).join("")
+        const hurufAwalBesar = t => String(t || '').toLowerCase().replace(/(^|[^a-z0-9'’])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Dan|Di|Ke|Dari|Yang|Atau)\b(?!$)/g, x => x.toLowerCase()).replace(/^./, c => c.toUpperCase());
+        const tabelHaf = hafSelesai.length ? hafSelesai.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(hurufAwalBesar(x.nama))}</td><td class="c">${escRp(hurufAwalBesar(x.ket))}</td></tr>`).join("")
             : `<tr><td colspan="3" class="c rp-kosong">Belum ada Muhafadzoh yang disetor.</td></tr>`;
         // Kehadiran
         const h = { Hadir: 0, Telat: 0, Izin: 0, Sakit: 0, Alfa: 0, Bolos: 0 };
@@ -13782,7 +14051,6 @@
         // Dipisah menurut Kriteria di menu Mata Pelajaran: Keagamaan Islam di atas, Pendidikan Umum di bawah (yang belum diatur kriterianya di bagian terakhir)
         const utuh = v => (smt && v !== null && v !== undefined && !isNaN(v)) ? Math.round(v) : v;
         const kkmMp = nama => { const r = databaseMapel.filter(m => m.nama === nama && (m.kelas === ctx.kelas || m.kelas === "SEMUA") && m.kkm !== undefined && m.kkm !== null); return (r.find(m => m.kelas === ctx.kelas) || r[0] || {}).kkm; };
-        const hurufAwalBesar = t => String(t || '').toLowerCase().replace(/(^|[^a-z0-9'’])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Dan|Di|Ke|Dari|Yang|Atau)\b(?!$)/g, x => x.toLowerCase()).replace(/^./, c => c.toUpperCase());
         const barisMp = b => `<td>${escRp(hurufAwalBesar(b.nama))}</td>${smt ? `<td class="c">${b.kkm !== undefined ? escRp(b.kkm) : (kkmMp(b.nama) === undefined ? '-' : escRp(kkmMp(b.nama)))}</td>` : ''}<td class="c"><b>${nRp(utuh(b.nilai))}</b></td>${smt ? `<td class="rp-huruf" style="font-style:italic;">${b.nilai === null || b.nilai === undefined ? '-' : escRp(terbilangNilai(utuh(b.nilai)))}</td>` : ''}<td class="c"><b>${predRp(utuh(b.nilai))}</b></td>`;
         const kriteriaMp = nama => { const r = databaseMapel.filter(m => m.nama === nama && (m.kelas === ctx.kelas || m.kelas === "SEMUA")); return (r.find(m => m.kelas === ctx.kelas && m.kriteria) || r.find(m => m.kriteria) || {}).kriteria || ''; };
         const grupMp = [['Keagamaan Islam', 'Keagamaan Islam'], ['Pendidikan Umum', 'Pendidikan Umum'], ['', 'Lainnya (kriteria belum diatur)']]
@@ -13802,11 +14070,11 @@
             ['Pengembangan Diri', eks.map(x => ({ nama: 'Ekstrakurikuler: ' + x.nama, nilai: x.nilai === undefined ? null : x.nilai, kkm: 75 }))]
         ];
         let noEx = 0;
-        const tabelExtra = grupExtra.map(([label, isi]) => `<tr class="rp-grup"><td colspan="${smt ? 6 : 4}">${escRp(label)}</td></tr>`
+        const tabelExtra = grupExtra.map(([label, isi]) => (noEx = 0, '') + `<tr class="rp-grup"><td colspan="${smt ? 6 : 4}">${escRp(label)}</td></tr>`
             + (isi.length ? isi.map(b => `<tr><td class="c">${++noEx}</td>${barisMp(b)}</tr>`).join("") : `<tr><td colspan="${smt ? 6 : 4}" class="c rp-kosong">Tidak ada.</td></tr>`)).join("");
-        const headMapel = smt ? '<th class="c" rowspan="2" style="width:60px;">KKM</th><th class="c" colspan="2">Nilai</th><th class="c" rowspan="2" style="width:90px;">Predikat</th>'
+        const headMapel = smt ? '<th class="c rp-w-kkm" rowspan="2" style="width:60px;">KKM</th><th class="c" colspan="2">Nilai</th><th class="c rp-w-pred" rowspan="2" style="width:90px;">Predikat</th>'
             : `<th class="c" style="width:90px;">Nilai</th><th class="c" style="width:90px;">Predikat</th>`;
-        const headBaris2 = smt ? '<tr><th class="c" style="width:70px;">Angka</th><th class="c" style="width:170px;">Terbilang</th></tr>' : '';
+        const headBaris2 = smt ? '<tr><th class="c rp-w-ang" style="width:70px;">Angka</th><th class="c rp-w-terb" style="width:170px;">Terbilang</th></tr>' : '';
         const namaKompRp = [...new Set(ev.flatMap(x => x.komp.map(k => k.nama)))];
         const tabelEv = ev.length ? ev.map(x => `<tr><td class="c">Evaluasi ${x.ke}</td>${namaKompRp.map(n => { const k = x.komp.find(z => z.nama === n); return `<td class="c">${k ? nRp(x.r[k.id]) : '-'}</td>`; }).join("")}<td class="c"><b>${nRp(rataEval(x.r, x.komp))}</b></td></tr>`).join("") : `<tr><td colspan="${2 + Math.max(namaKompRp.length, 1)}" class="c rp-kosong">Belum ada nilai evaluasi.</td></tr>`;
         const tabelEks = eks.length ? eks.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${escRp(x.nama)}</td><td class="c">${escRp(x.ket)}</td></tr>`).join("") : `<tr><td colspan="3" class="c rp-kosong">Tidak mengikuti ekstrakurikuler.</td></tr>`;
@@ -13820,26 +14088,26 @@
                 <div><span>Nomor Induk</span><span>: ${escRp(sw["Nomor Induk"] || "-")}</span></div><div><span>${smt ? 'Semester' : 'Ujian'}</span><span>: ${escRp(smt ? ctx.semester : ctx.ujian)}</span></div>
                 <div><span>NISN</span><span>: ${escRp(sw["NISN"] || "-")}</span></div><div><span>Tahun Ajaran</span><span>: ${escRp(ctx.tahun)}</span></div>
             </div>
-            <h4>A. Nilai Mata Pelajaran${smt ? ' (Semester)' : ''}</h4>
-            <div class="rp-tabel-wrap"><table><thead><tr><th style="width:32px;"${smt ? ' rowspan="2"' : ''}>No</th><th${smt ? ' rowspan="2"' : ''}>Mata Pelajaran</th>${headMapel}</tr>${headBaris2}</thead>
-                <tbody>${tabelMapel}${tabelExtra}${baris.length ? `<tr class="rp-total"><td colspan="2" class="c">Jumlah</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${(() => { const n = baris.map(b => b.nilai).filter(v => v !== null && v !== undefined && !isNaN(v)).map(utuh); return n.length ? nRp(Math.round(n.reduce((a, b) => a + b, 0) * 100) / 100) : '-'; })()}</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">-</td></tr><tr class="rp-total"><td colspan="2" class="c">Rata-rata</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${nRp(utuh(rata))}</td>${smt ? `<td class="rp-huruf" style="font-style:italic;">${rata === null ? '-' : escRp(terbilangNilai(utuh(rata)))}</td>` : ''}<td class="c">${predRp(utuh(rata))}</td></tr><tr class="rp-total"><td colspan="2" class="c">Peringkat Kelas ke</td><td class="c" colspan="${smt ? 4 : 2}">${rank ? `${rank} dari ${jml} talamidz` : '-'}</td></tr>` : ''}</tbody></table></div>
+            <h4>A. Nilai Mata Pelajaran</h4>
+            <div class="rp-tabel-wrap"><table><thead><tr><th class="rp-w-no" style="width:32px;"${smt ? ' rowspan="2"' : ''}>No</th><th${smt ? ' rowspan="2"' : ''}>Mata Pelajaran</th>${headMapel}</tr>${headBaris2}</thead>
+                <tbody>${tabelMapel}${tabelExtra}${baris.length ? `<tr class="rp-total"><td colspan="2" class="c">Jumlah</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${(() => { const n = baris.map(b => b.nilai).filter(v => v !== null && v !== undefined && !isNaN(v)).map(utuh); return n.length ? nRp(Math.round(n.reduce((a, b) => a + b, 0) * 100) / 100) : '-'; })()}</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">-</td></tr><tr class="rp-total"><td colspan="2" class="c">Rata-rata</td>${smt ? '<td class="c">-</td>' : ''}<td class="c">${nRp(utuh(rata))}</td>${smt ? `<td class="rp-huruf" style="font-style:italic;">${rata === null ? '-' : escRp(terbilangNilai(utuh(rata)))}</td>` : ''}<td class="c">${predRp(utuh(rata))}</td></tr><tr class="rp-total"><td colspan="2" class="c">Peringkat Kelas ke</td>${smt ? `<td class="c" colspan="2"><b>${rank && !sembunyiRank ? rank : '-'}</b></td><td colspan="2" style="text-align:left;">${rank ? `dari ${jml} talamidz` : ''}</td>` : `<td class="c" colspan="2">${rank ? `${rank} dari ${jml} talamidz` : '-'}</td>`}</tr>` : ''}</tbody></table></div>
             ${smt ? (baris.length && !rank ? '<div class="rp-ket">Peringkat muncul setelah nilai akhir lengkap.</div>' : '') : `<div class="rp-ket">Predikat: A = 90&ndash;100, B = 80&ndash;89, C = 70&ndash;79, D = &lt; 70.${baris.length && !rank ? ' Peringkat muncul setelah nilai akhir lengkap.' : ''}</div>`}
             ${smt ? '' : `<h4>B. Nilai Evaluasi</h4>
             <div class="rp-tabel-wrap"><table><thead><tr><th>Evaluasi</th>${(namaKompRp.length ? namaKompRp : ["Nilai"]).map(n => `<th class="c">${escRp(n)}</th>`).join("")}<th class="c">Rata-rata</th></tr></thead><tbody>${tabelEv}</tbody></table></div>`}
             ${(() => { const tblEks = `<div class="rp-tabel-wrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:32px"><col><col style="width:35%"></colgroup><thead><tr><th style="width:32px;">No</th><th>Kegiatan</th><th class="c">Keterangan</th></tr></thead><tbody>${tabelEks}</tbody></table></div>`, tblHaf = `<div class="rp-tabel-wrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:32px"><col><col style="width:35%"></colgroup><thead><tr><th style="width:32px;">No</th><th>Muhafadzoh yang Sudah Dihafal</th><th class="c">Keterangan</th></tr></thead><tbody>${tabelHaf}</tbody></table></div>`;
             const eh = (hA, hB, bagi) => bagi ? `<div class="rp-dua rp-de"><div><h4>${hA}. Ekstrakurikuler</h4>${tblEks}</div><div><h4>${hB}. Muhafadzoh</h4>${tblHaf}</div></div>` : `<h4>${hA}. Ekstrakurikuler</h4>${tblEks}<h4>${hB}. Muhafadzoh</h4>${tblHaf}`;
             const kh = `
-            <h4>${smt ? 'E. Ketidakhadiran' : 'E. Kehadiran'}</h4>
+            <h4>${smt ? 'D. Ketidakhadiran' : 'E. Kehadiran'}</h4>
             <div class="rp-tabel-wrap"><table><thead><tr>${(smt ? ['Izin', 'Sakit', 'Alfa'] : Object.keys(h)).map(k => `<th class="c">${k}</th>`).join("")}</tr></thead>
                 <tbody><tr>${(smt ? ['Izin', 'Sakit', 'Alfa'] : Object.keys(h)).map(k => `<td class="c">${h[k]}</td>`).join("")}</tr></tbody></table></div>
             ${smt ? '' : `<div class="rp-ket">Periode ${formatTanggalIndo(ctx.per.mulai)} s.d. ${formatTanggalIndo(ctx.per.selesai)}${totalHadir ? '' : ' &mdash; belum ada data absensi pada periode ini.'}</div>`}
 `, kp = `
-            <h4>${smt ? 'D' : 'F'}. Kepribadian</h4>
+            <h4>${smt ? 'C' : 'F'}. Kepribadian</h4>
             <div class="rp-tabel-wrap"><table><thead><tr>${ASPEK_KEPRIBADIAN.map(a => `<th class="c">${a[1]}</th>`).join("")}</tr></thead>
                 <tbody><tr>${ASPEK_KEPRIBADIAN.map(a => `<td class="c"><b>${escRp((kepribadianRaport[catKey] || {})[a[0]] || '-')}</b></td>`).join("")}</tr></tbody></table></div>
             ${smt ? '' : `<div class="rp-ket">Predikat: ${KRITERIA_PREDIKAT.map(k => `<b>${k[0]}</b> = ${k[1]}`).join(' &nbsp;|&nbsp; ')}</div>`}
-`; return smt ? `<h4>B. Muhafadzoh</h4>${tblHaf}<h4>C. Ekstrakurikuler</h4>${tblEks}<div class="rp-hal2"><div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` : eh('C', 'D') + kh + kp; })()}
-            <h4>${smt ? 'F' : 'G'}. Catatan Wali Kelas</h4>
+`; return smt ? `<div class="rp-hal2"><h4>B. Muhafadzoh</h4>${tblHaf}<div class="rp-dua"><div>${kp}</div><div>${kh}</div></div>` : eh('C', 'D') + kh + kp; })()}
+            <h4>${smt ? 'E' : 'G'}. Catatan Wali Kelas</h4>
             <textarea class="rp-catatan" data-key="${escRp(catKey)}" placeholder="Tulis catatan wali kelas di sini..." oninput="simpanCatatanRaport(this); autoTinggiCatatan(this)">${escRp(catatanRaport[catKey] || '')}</textarea>
             <div class="rp-tgl">${escRp(tglCetak)}</div>
             <div class="rp-ttd"><div>Kepala Madrasah${ttdGambarRp(kepala.nama)}<div class="garis tanpa-garis dgn-img">${escRp(kepala.nama) || '&nbsp;'}</div>${kepala.nipy ? `<div class="nipy">NIPY. ${escRp(kepala.nipy)}</div>` : ''}</div><div>Wali Kelas${ttdGambarRp(wali)}<div class="garis tanpa-garis dgn-img">${escRp(wali) || '&nbsp;'}</div>${waliNipy ? `<div class="nipy">NIPY. ${escRp(waliNipy)}</div>` : ''}</div><div>Orang Tua / Wali<div class="rp-ttdimg"></div><div class="garis dgn-img ortu">&nbsp;</div></div></div>
@@ -13857,7 +14125,22 @@
         try { localStorage.setItem('tanggal_raport_local', JSON.stringify(tanggalRaportData)); } catch (e) {}
         document.querySelectorAll('#areaRaport .rp-tgl').forEach(el => el.textContent = 'Blokagung, ' + formatTanggalIndo(v || tanggalISOLokal()));
     }
+    // Batas peringkat yang ditampilkan di raport semester: batasRankRaport["TAHUN|SEMESTER"] = angka (kosong = tampilkan semua); peringkat di bawah batas tertulis "-"
+    let batasRankRaport = {};
+    try { batasRankRaport = JSON.parse(localStorage.getItem('batas_rank_raport_local') || "{}") || {}; } catch (e) { batasRankRaport = {}; }
+    function batasRankPilih(tahun, sem) { return parseInt(batasRankRaport[tahun + '|' + sem]) || 0; }
+    function ubahBatasRank(v) {
+        const k = document.getElementById('rpTahun').value + '|' + document.getElementById('rpSemester').value, n = parseInt(v);
+        if (n > 0) batasRankRaport[k] = n; else delete batasRankRaport[k];
+        try { localStorage.setItem('batas_rank_raport_local', JSON.stringify(batasRankRaport)); } catch (e) {}
+        tampilkanRaport();
+    }
+    function isiBatasRankInput() {
+        const el = document.getElementById('rpBatasRank'); if (!el) return;
+        el.value = batasRankPilih(document.getElementById('rpTahun').value, document.getElementById('rpSemester').value) || '';
+    }
     function isiTanggalRaportInput() {
+        isiBatasRankInput();
         const el = document.getElementById('rpTanggal'); if (!el) return;
         el.value = tanggalRaportPilih(document.getElementById('rpTahun').value, modeRaport === 'semester' ? document.getElementById('rpSemester').value : document.getElementById('rpUjian').value);
     }
@@ -13898,8 +14181,10 @@
         const berNilai = rataSiswa.filter(r => r.rata !== null).sort((a, b) => b.rata - a.rata), rank = {};
         berNilai.forEach((r, i) => { rank[r.nis] = (i > 0 && Math.abs(r.rata - berNilai[i - 1].rata) < 1e-9) ? rank[berNilai[i - 1].nis] : i + 1; });
         const daftar = pil ? semua.filter(x => String(x.NIS) === pil) : semua;
-        area.innerHTML = daftar.map(sw => raportHtml(sw, ctx, rank[String(sw.NIS)], berNilai.length)).join("");
+        const batasRk = modeRaport === 'semester' ? batasRankPilih(ctx.tahun, ctx.semester) : 0;
+        area.innerHTML = daftar.map(sw => raportHtml(sw, ctx, rank[String(sw.NIS)], berNilai.length, batasRk > 0 && rank[String(sw.NIS)] > batasRk)).join("");
         area.querySelectorAll('.rp-catatan').forEach(autoTinggiCatatan);
+        kunciFiturSesuaiHak();
         counter.innerText = `${daftar.length} raport siap dicetak — Kelas ${ctx.kelas}${ctx.bagian}, ${ctx.ujian} ${ctx.tahun}`;
     }
 
@@ -17078,6 +17363,7 @@ function toggleLayarPenuh() {
         pasang('urutan_mapel_raport_local', function (v) { urutanMapelRaport = obj(v); });
         pasang('catatan_raport_local', function (v) { catatanRaport = obj(v); });
         pasang('kepribadian_raport_local', function (v) { kepribadianRaport = obj(v); });
+        pasang('batas_rank_raport_local', function (v) { batasRankRaport = obj(v); try { isiBatasRankInput(); } catch (e) {} });
         pasang('tanggal_raport_local', function (v) { tanggalRaportData = obj(v); try { isiTanggalRaportInput(); } catch (e) {} });
         pasang('tahun_ajaran_list_local', function (v) { daftarTahunAjaran = arr(v); });
         pasang('tahun_ajaran_local', function () { tahunAjaran = normalisasiTahunAjaran(localStorage.getItem('tahun_ajaran_local')) || tahunAjaranDefault(); });   // nilai teks biasa, bukan JSON
@@ -17101,6 +17387,7 @@ function toggleLayarPenuh() {
         pasang('jabatan_local', function (v) { if (Array.isArray(v)) { daftarJabatan = unikJabatan(v); if (daftarJabatan.length !== v.length) { simpanJabatan(); } } try { tampilkanJabatan(); } catch (e) {} });
         pasang('jabatan_jam_local', function (v) { jamJabatan = obj(v); });
         pasang('aa_khusus_local', function (v) { khususAa = obj(v); });
+        pasang('kegiatan_guru_local', function (v) { kegiatanGuruData = obj(v); try { tampilkanKegiatanAa(); if (kegiatanAktifAa) renderAbsenKegiatanAa(); } catch (e) {} });
         pasang('riwayat_login_local', function (v) { riwayatLogin = obj(v); });
         pasang('user_local', function (v) { databaseUser = arr(v); });
         pasang('daftar_pondok_local', function (v) { if (Array.isArray(v)) { daftarPondok = v; try { populatePondokOptions(); } catch (e) {} } });
