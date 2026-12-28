@@ -1718,6 +1718,7 @@
         <div id="loginUlangWrap" style="display:none;"><label for="lg_password2">Ulangi Password</label><input type="password" id="lg_password2" maxlength="60" placeholder="Ulangi password"></div>
         <label class="login-ingat"><input type="checkbox" id="lg_ingat"> Tetap masuk di perangkat ini</label>
         <div id="loginErr" class="login-err" role="alert"></div>
+        <div id="loginSync" style="display:none; margin-top:12px; padding:10px 12px; border-radius:8px; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; font-size:12.5px; line-height:1.5;"></div>
         <button type="submit" class="login-btn" id="btnLogin">Masuk</button>
     </form>
 </div>
@@ -6383,7 +6384,7 @@
     // ---- SAMBUNG OTOMATIS: isi sekali, perangkat lain tidak perlu mengetik URL & token.
     // Cara 1 (permanen): isi SYNC_DEFAULT di bawah ini lalu simpan file (mis. di GitHub).
     // Cara 2 (tautan): buka tautan "...#sync=XXXX" yang disalin dari panel sinkronisasi (tombol "Salin tautan sambung otomatis").
-    var SYNC_DEFAULT = { url: 'https://script.google.com/macros/s/AKfycbzmev0GvT662sBPk25FIkNP4D03nS4yUo1Eu1RhoflEghUYjcxrFII2sFR60YTXWEGV/exec', token: 'SPMW2026' };
+    var SYNC_DEFAULT = { url: 'https://script.google.com/macros/s/AKfycbw4gQEZ94UOqFeslq9Jg0_vmgygEx-R2wv1Q74h9b8vDRsdPk6pVnbwgu32sTccOzp5/exec', token: '20262026202620262026202620262026' };
     (function () {
         var usul = null;
         try {
@@ -17427,7 +17428,22 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
     }
     const pesanLogin = m => { const e = document.getElementById('loginErr'); e.innerText = m || ""; e.style.display = m ? 'block' : 'none'; };
     function modeSetupLogin() { return !databaseUser.length; }
+    // Info sinkronisasi di layar login: bila ☁ Offline/Gagal, tampilkan penyebabnya (tanpa alamat/token)
+    function tampilInfoSyncLogin() {
+        const el = document.getElementById('loginSync'), S = window.SYNC; if (!el) return;
+        if (!S || !S.cfg || S.status === 'ok' || S.status === 'mati' || !(S.galat || S.status === 'offline' || S.status === 'gagal')) { el.style.display = 'none'; return; }
+        const g = String(S.galat || '').replace(/https?:\/\/\S+/g, '[alamat]'), gl = g.toLowerCase();
+        let saran = 'Periksa koneksi internet, lalu coba lagi.';
+        if (!navigator.onLine) saran = 'Perangkat sedang tidak terhubung ke internet.';
+        else if (/token/.test(gl)) saran = 'Token sinkron tidak cocok dengan yang ada di Apps Script.';
+        else if (/http (401|403|404)|unexpected token|<|json/.test(gl)) saran = 'Alamat Apps Script salah/sudah berganti, atau akses deploy bukan "Siapa saja" (Anyone).';
+        else if (/http 5/.test(gl)) saran = 'Server Apps Script sedang bermasalah atau skripnya error; coba beberapa saat lagi.';
+        else if (/network|failed|xhr|networkerror|0/.test(gl)) saran = 'Koneksi ke Google gagal (internet mati atau diblokir jaringan/browser).';
+        el.innerHTML = `<b>☁ Sinkronisasi ${S.status === 'gagal' ? 'gagal' : 'offline'}</b> &mdash; akun mungkin belum terbarui dari Google Sheets.<br>Penyebab: ${escAa(g || 'tidak diketahui')}<br>${escAa(saran)}<br><button type="button" style="margin-top:8px; padding:6px 12px; border:0; border-radius:6px; background:#ea580c; color:#fff; font-weight:600; cursor:pointer;" onclick="location.reload()">Coba sambungkan lagi</button>`;
+        el.style.display = 'block';
+    }
     function siapkanLayarLogin() {
+        tampilInfoSyncLogin();
         const setup = modeSetupLogin();
         document.getElementById('loginNamaWrap').style.display = setup ? '' : 'none';
         document.getElementById('loginUlangWrap').style.display = setup ? '' : 'none';
@@ -17461,6 +17477,8 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         const v = id => document.getElementById(id).value, ingat = document.getElementById('lg_ingat').checked;
         const username = v('lg_username').trim().toLowerCase(), pass = v('lg_password');
         if (modeSetupLogin()) {
+            // sinkronisasi aktif tetapi belum tersambung: daftar akun asli ada di Google Sheets; membuat Admin baru di sini bisa menimpanya
+            if (window.SYNC && SYNC.cfg && SYNC.status !== 'ok') return pesanLogin("Sinkronisasi Google Sheets aktif tetapi belum tersambung, jadi akun yang sudah ada belum terambil. Sambungkan dulu (lihat keterangan oranye di bawah, lalu klik 'Coba sambungkan lagi') agar akun lama tidak tertimpa."), false;
             const nama = v('lg_nama').trim().toUpperCase();
             if (!nama) return pesanLogin("Nama lengkap wajib diisi."), false;
             if (!/^[a-z0-9._-]{3,}$/.test(username)) return pesanLogin("Username minimal 3 karakter (huruf kecil, angka, titik, strip)."), false;
@@ -17493,6 +17511,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         pindahHalaman('dashboardPage', 'tabDashboard'); tampilkanProfil(); tampilkanLogin();
     }
     migrasiAkses(); pasangPenjaga(); pasangPenjagaSubmenu(); terapkanSubmenu();
+    setInterval(() => { if (document.body.classList.contains('belum-login')) tampilInfoSyncLogin(); }, 2000);
     (function initLogin() {
         const sesi = bacaSesiLogin(), u = sesi && databaseUser.find(x => x.username === sesi.username && x.status === 'Aktif');
         if (u) masukSebagai(u, !!localStorage.getItem(KUNCI_SESI)); else tampilkanLogin();
