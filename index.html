@@ -748,7 +748,9 @@
         #tableBodyJadwalMengajar .jm-judul-jml { float: right; color: #64748b; font-size: 12px; font-weight: 600; }
         /* Mode HP: susunan ke bawah (kartu), tanpa geser ke samping */
         @media (max-width: 700px) {
-            #jadwalMengajarPage .table-wrapper { overflow-x: visible; }
+            #jadwalMengajarPage .table-wrapper { overflow: visible; max-height: none; border: 0; border-radius: 0; background: transparent; }
+            #tableBodyJadwalMengajar tr.jm-row { background: transparent !important; padding-left: 4px !important; padding-right: 4px !important; }
+            #tableBodyJadwalMengajar tr.jm-judul td { border-radius: 8px; }
             #jadwalMengajarPage table { min-width: 0 !important; width: 100%; display: block; }
             #jadwalMengajarPage table thead { display: none; }
             #jadwalMengajarPage table tbody { display: block; }
@@ -763,6 +765,28 @@
             #tableBodyJadwalMengajar tr.jm-row td:nth-child(4) { grid-area: aksi; text-align: center !important; }
             #tableBodyJadwalMengajar .jm-judul-jml { float: none; display: block; margin-top: 2px; }
             #tableBodyJadwalMengajar .btn-action .btn-text { display: inline !important; }
+        }
+        /* Tombol X tetap terlihat di pojok kanan atas popup Absen Siswa (ikut melayang saat daftar digulir) */
+        .ajm-x { position: sticky; top: 0; float: right; z-index: 6; width: 38px; height: 38px; padding: 0; margin: -4px -4px 0 8px; border-radius: 50%; background: #f1f5f9; color: #475569; font-size: 26px; line-height: 1; box-shadow: 0 2px 6px rgba(15,23,42,.15); }
+        .ajm-x:hover { background: #fee2e2; color: #b91c1c; }
+        /* Popup Absen Siswa (dari Jadwal Mengajar) di HP: tiap siswa jadi kartu, tombol status membungkus rapi */
+        @media (max-width: 700px) {
+            #modalOverlayAbsenJM .table-wrapper { overflow: visible; max-height: none; border: 0; border-radius: 0; background: transparent; }
+            #tableBodyAbsenJM tr { background: transparent !important; }
+            #modalOverlayAbsenJM table { min-width: 0 !important; width: 100%; display: block; }
+            #modalOverlayAbsenJM table thead { display: none; }
+            #modalOverlayAbsenJM table tbody { display: block; }
+            #tableBodyAbsenJM tr { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; row-gap: 6px; padding: 12px 10px; border-bottom: 1px solid #e2e8f0; }
+            #tableBodyAbsenJM tr:has(.no-data) { display: block; }
+            #tableBodyAbsenJM td { display: block; padding: 0; border: 0; background: transparent !important; text-align: left !important; min-width: 0; }
+            #tableBodyAbsenJM tr:not(:has(.no-data)) td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 13px; padding-top: 2px; }
+            #tableBodyAbsenJM tr:not(:has(.no-data)) td:nth-child(2) { display: none; }
+            #tableBodyAbsenJM tr:not(:has(.no-data)) td:nth-child(3) { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
+            #tableBodyAbsenJM tr:not(:has(.no-data)) td:nth-child(4) { grid-column: 1 / -1; grid-row: 2; }
+            #tableBodyAbsenJM .status-choice-group { display: flex; flex-wrap: nowrap; gap: 6px !important; }
+            #tableBodyAbsenJM .status-choice-btn { flex: 1 1 0; min-width: 0; width: auto; height: 40px; padding: 0; border-radius: 10px; }
+            #tableBodyAbsenJM .ag-ket-wrap { width: 100%; }
+            #tableBodyAbsenJM .ag-ket { width: 100%; min-width: 0; }
         }
         #tableBodyJadwalMengajar td { vertical-align: middle; }
         #tableBodyJadwalMengajar tr.jm-now td { background: #eff6ff; }
@@ -1028,6 +1052,35 @@
         .dd-item input { width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--primary-color); }
         /* ABSEN GURU: kolom jam & keterangan */
         .aa-input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 14px; font-family: inherit; color: #1e293b; transition: border-color .2s, box-shadow .2s, background .2s; }
+        /* Absen Diniyyah (desktop): tabel muat di kartu, tombol status ringkas, toolbar rapi */
+        @media (min-width: 769px) {
+            #sectionAaInput .table-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+            #sectionAaInput .table-controls .filter-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; margin: 0; }
+            #sectionAaInput .table-controls .filter-group .search-wrapper { min-width: 220px; }
+            #sectionAaInput .table-controls .action-group { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+            #sectionAaInput .table-wrapper:has(#tableBodyAa) table { min-width: 0 !important; width: 100%; table-layout: fixed; }
+            #sectionAaInput .table-wrapper:has(#tableBodyAa) table:not(.aa-gab) thead th:nth-child(1) { width: 46px !important; }
+            #sectionAaInput .table-wrapper:has(#tableBodyAa) table:not(.aa-gab) thead th:nth-child(3) { width: 240px !important; }
+            #sectionAaInput .table-wrapper:has(#tableBodyAa) table:not(.aa-gab) thead th:nth-child(4) { width: 118px !important; }
+            #sectionAaInput .table-wrapper:has(#tableBodyAa) table:not(.aa-gab) thead th:nth-child(5) { min-width: 0 !important; }
+            #tableBodyAa td { vertical-align: middle; padding-left: 8px; padding-right: 8px; }
+            #tableBodyAa td.aa-nm { overflow-wrap: anywhere; }
+            #tableBodyAa .status-choice-btn { padding: 6px 0 !important; min-width: 0 !important; width: 36px; height: 36px; margin-right: 1px; }
+            #tableBodyAa .aa-lbl { margin-bottom: 4px !important; }
+            #tableBodyAa td.aa-st { white-space: nowrap; }
+            #tableBodyAa td.aa-jm .aa-jam { width: 100%; padding-left: 8px; padding-right: 6px; }
+            #sectionAaInput table.aa-gab thead th:nth-child(1) { width: 46px !important; }
+            #sectionAaInput table.aa-gab thead th:nth-child(2) { width: 240px !important; }
+            #tableBodyAa tr.aa-g td { vertical-align: top; padding: 12px 10px; }
+            #tableBodyAa tr.aa-g td.aa-no, #tableBodyAa tr.aa-g td.aa-nm { vertical-align: middle; }
+            #tableBodyAa tr.aa-g td.aa-wk + td.aa-wk { border-left: 1px dashed #e2e8f0; }
+            #tableBodyAa tr.aa-g .aa-lbl { display: none; }
+            #tableBodyAa .aa-btns { display: flex; gap: 5px; }
+            #tableBodyAa .aa-isi { display: flex; gap: 6px; margin-top: 8px; }
+            #tableBodyAa .aa-isi .aa-jam { flex: 0 0 104px; width: 104px; padding-right: 4px; }
+            #tableBodyAa .aa-isi .aa-ket { flex: 1; min-width: 0; }
+            #tableBodyAa tr.aa-w1:not(.aa-wl) td.aa-st, #tableBodyAa tr.aa-w1:not(.aa-wl) td.aa-jm, #tableBodyAa tr.aa-w1:not(.aa-wl) td.aa-kt { border-bottom: 1px dashed #e2e8f0; }
+        }
         .aa-input:hover:not(:disabled) { border-color: #cbd5e1; }
         .aa-input:focus { outline: none; background: #fff; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
         .aa-input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; border-style: dashed; }
@@ -1251,7 +1304,13 @@
             #tableBodyAa tr td { display: block; padding: 0 !important; border: 0 !important; white-space: normal; text-align: left !important; }
             #tableBodyAa tr td.aa-no { grid-row: 1; grid-column: 1; align-self: center; }
             #tableBodyAa tr td.aa-nm { grid-row: 1; grid-column: 2; align-self: center; font-size: 15px; }
-            #tableBodyAa tr td.aa-st, #tableBodyAa tr td.aa-jm, #tableBodyAa tr td.aa-kt { grid-column: 1 / -1; }
+            #tableBodyAa tr td.aa-st, #tableBodyAa tr td.aa-jm, #tableBodyAa tr td.aa-kt, #tableBodyAa tr td.aa-wk { grid-column: 1 / -1; }
+            #tableBodyAa tr.aa-g td.aa-wk + td.aa-wk { border-top: 1px dashed #cbd5e1 !important; padding-top: 10px !important; }
+            #tableBodyAa td.aa-wk .aa-btns { display: flex; gap: 6px; }
+            #tableBodyAa td.aa-wk .status-choice-btn { flex: 1; min-width: 0; padding-left: 0 !important; padding-right: 0 !important; }
+            #tableBodyAa td.aa-wk .aa-isi { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+            #tableBodyAa td.aa-wk .aa-lbl { margin-bottom: 6px !important; }
+            #tableBodyAa td.aa-wk .aa-isi .aa-jam { width: 100%; flex: none; }
             #tableBodyAa tr td.aa-st { display: flex; flex-wrap: wrap; gap: 6px; }
             #tableBodyAa tr td.aa-st .aa-lbl { flex: 0 0 100%; margin: 0 !important; font-size: 12px !important; }
             #tableBodyAa tr td.aa-st .status-choice-btn { flex: 1; min-width: 0; padding-left: 0 !important; padding-right: 0 !important; }
@@ -2071,6 +2130,7 @@
                         <div class="filter-group">
                             <select id="aksesRoleSel" class="filter-select" style="min-width:220px;" onchange="tampilRoleAkses()"></select>
                             <label class="cek-baris"><input type="checkbox" id="chkBatasRole" onchange="setBatasRole(this.checked)"> Batasi data: hanya data sendiri &amp; kelas yang diampu</label>
+                            <label class="cek-baris"><input type="checkbox" id="chkJmSemuaRole" onchange="setJmSemua('role', this.checked)"> Jadwal Mengajar: boleh melihat jadwal semua guru</label>
                         </div>
                         <div class="action-group">
                             <button type="button" class="btn-submit" onclick="bukaModalRole(false)" style="font-weight:bold;"><i class="fa-solid fa-plus"></i><span class="btn-text"> Tambah Role</span></button>
@@ -2085,7 +2145,8 @@
 
                 <div id="aksesTab_jabatan" style="display:none;">
                     <div class="table-controls">
-                        <div class="filter-group"><select id="aksesJabSel" class="filter-select" style="min-width:240px;" onchange="tampilJabatanAkses()"></select></div>
+                        <div class="filter-group"><select id="aksesJabSel" class="filter-select" style="min-width:240px;" onchange="tampilJabatanAkses()"></select>
+                            <label class="cek-baris"><input type="checkbox" id="chkJmSemuaJab" onchange="setJmSemua('jabatan', this.checked)"> Jadwal Mengajar: boleh melihat jadwal semua guru</label></div>
                         <div class="action-group">
                             <button type="button" class="btn-download" onclick="pindahHalaman('jabatanPage','tabJabatan')"><i class="fa-solid fa-user-tie"></i><span class="btn-text"> Kelola Daftar Jabatan</span></button>
                             <button type="button" class="btn-download" onclick="aksesResetRoleJabatan('jabatan')"><i class="fa-solid fa-rotate-left"></i><span class="btn-text"> Bawaan</span></button>
@@ -2582,8 +2643,8 @@
                 <div id="aaKhususInfo"></div>
                 <div id="aaRingkas" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;"></div>
                 <div class="table-wrapper">
-                    <table style="min-width: 820px;">
-                        <thead><tr>
+                    <table id="tabelAa" style="min-width: 820px;">
+                        <thead id="theadAa"><tr>
                             <th style="width:50px;">No</th><th>Nama Guru</th><th>Status</th><th style="width:150px; text-align:center;">Jam</th><th style="min-width:260px;">Keterangan</th>
                         </tr></thead>
                         <tbody id="tableBodyAa"></tbody>
@@ -5282,6 +5343,7 @@
 <!-- MODAL ABSEN SISWA DARI JADWAL MENGAJAR (POP-UP) -->
 <div id="modalOverlayAbsenJM" class="modal-overlay">
     <div class="modal-box" style="max-width: 900px; width: 96%; text-align: left; max-height: calc(92vh / var(--zoom, 1)); overflow-y: auto;">
+        <button type="button" class="ajm-x" onclick="tutupAbsenJM()" aria-label="Tutup" title="Tutup">&times;</button>
         <h3 style="color: var(--primary-color); border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-top: 0; margin-bottom: 15px; font-size: 20px; font-weight: 700;"><i class="fa-solid fa-clipboard-user"></i> Absen Siswa</h3>
         <div id="infoAbsenJM" style="display:flex; flex-wrap:wrap; gap:8px 24px; margin-bottom: 15px; font-size:14px;"></div>
         <div class="form-group" style="max-width: 360px;">
@@ -10177,18 +10239,21 @@
         return sg[w] || (buat ? (sg[w] = {}) : {});
     };
     // Briefing & Asmaul Husna digabung di tampilan (data tetap tersimpan terpisah per waktu)
-    const WAKTU_GAB_AA = ['Briefing', 'Asmaul Husna'], LABEL_GAB_AA = 'Briefing & Asmaul Husna';
-    const gabAa = () => sesiAa === 'pagi' && WAKTU_GAB_AA.includes(waktuAktifAa);
-    const waktuAbsenAa = () => gabAa() ? WAKTU_GAB_AA : [waktuAktifAa];
+    // Sesi malam: Jam ke-1 DM & Jam ke-2 DM juga digabung dengan cara yang sama
+    const GAB_AA = { pagi: { w: ['Briefing', 'Asmaul Husna'], label: 'Briefing & Asmaul Husna' }, malam: { w: ['JAM KE-1 DM', 'JAM KE-2 DM'], label: 'Jam ke-1 & Jam ke-2 DM' } };
+    const gabAa = () => !!GAB_AA[sesiAa] && GAB_AA[sesiAa].w.includes(waktuAktifAa);
+    const WAKTU_GAB_AA_SKRG = () => GAB_AA[sesiAa].w, LABEL_GAB_AA_SKRG = () => GAB_AA[sesiAa].label;
+    const waktuAbsenAa = () => gabAa() ? GAB_AA[sesiAa].w : [waktuAktifAa];
     const bersihkanAa = tgl => {
         const t = absenAsatidzData[tgl]; if (!t) return;
         Object.keys(t).forEach(se => { Object.keys(t[se]).forEach(w => { if (!Object.keys(t[se][w]).length) delete t[se][w]; }); if (!Object.keys(t[se]).length) delete t[se]; });
         if (!Object.keys(t).length) delete absenAsatidzData[tgl];
     };
     function gambarWaktuAa() {
-        const daftarBar = waktuAa[sesiAa].filter(w => !(sesiAa === 'pagi' && w === 'Asmaul Husna')).map(w => (sesiAa === 'pagi' && w === 'Briefing') ? { v: 'Briefing', t: LABEL_GAB_AA, a: gabAa() } : { v: w, t: w, a: w === waktuAktifAa });
+        const gb = GAB_AA[sesiAa];
+        const daftarBar = waktuAa[sesiAa].filter(w => !(gb && w === gb.w[1])).map(w => (gb && w === gb.w[0]) ? { v: w, t: gb.label, a: gabAa() } : { v: w, t: w, a: w === waktuAktifAa });
         document.getElementById('aaWaktuBar').innerHTML = daftarBar.map(o => `<button type="button" class="${o.a ? 'active' : ''}" onclick="pilihWaktuAsatidz(decodeURIComponent('${encodeURIComponent(o.v)}'))">${escAa(o.t)}</button>`).join("");
-        document.getElementById('aaNamaSesi').innerText = namaSesiAa[sesiAa]; document.getElementById('aaNamaWaktu').innerText = gabAa() ? LABEL_GAB_AA : waktuAktifAa;
+        document.getElementById('aaNamaSesi').innerText = namaSesiAa[sesiAa]; document.getElementById('aaNamaWaktu').innerText = gabAa() ? LABEL_GAB_AA_SKRG() : waktuAktifAa;
     }
     function pilihWaktuAsatidz(w) { waktuAktifAa = w; gambarWaktuAa(); tampilkanAbsenAsatidz(); }
     // ---- popup Tanggal Khusus (uji semester, dll.)
@@ -10425,11 +10490,30 @@
         const hit = st => semua.reduce((a, g) => a + wl.filter(w => hariW[w][g.nama] && hariW[w][g.nama].s === st).length, 0), belum = semua.reduce((a, g) => a + wl.filter(w => !hariW[w][g.nama]).length, 0);
         document.getElementById('aaRingkas').innerHTML = statusAsatidz.map(([k, n, c]) => `<span class="badge-status ${c}" style="min-width:auto; padding:6px 14px;">${n}: <b>${hit(k)}</b></span>`).join("")
             + `<span class="badge-status" style="min-width:auto; padding:6px 14px; background:#e2e8f0; color:#334155;">Belum diabsen: <b>${belum}</b></span>`;
-        document.getElementById('aaBtnShareWa').style.display = gabAa() ? '' : 'none';
+        document.getElementById('aaBtnShareWa').style.display = (gabAa() && sesiAa === 'pagi') ? '' : 'none';
         const kk = khususTglAa(tgl, sesiAa), ekstraW = new Set(); wl.forEach(w => (((kk || {}).extra || {})[w] || []).forEach(n => ekstraW.add(n)));
         document.getElementById('aaKhususInfo').innerHTML = kk ? `<div style="background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px;"><b><i class="fa-solid fa-calendar-day"></i> Tanggal khusus${kk.ket ? ': ' + escAa(kk.ket) : ''}</b>${kk.libur ? ' &mdash; jadwal mengajar normal tidak dipakai (tidak ada KBM).' : ''}${ekstraW.size ? ` Guru pengawas/tambahan di waktu ini: <b>${ekstraW.size}</b>.` : ''}</div>` : '';
         if (!semua.length) { tb.innerHTML = `<tr><td colspan="5" class="no-data">${kk && kk.libur ? 'Tanggal khusus: tidak ada KBM. Tambahkan guru pengawas lewat tombol Tanggal Khusus.' : (sesiAa === 'pagi' || sesiAa === 'malam') ? 'Tidak ada guru yang terjadwal mengajar pada hari dan jam ini (cek menu Jadwal Pelajaran).' : sesiAa === 'konsorsium' ? 'Belum ada guru berkode jabatan MUSTAHIQ/QOH. Tetapkan di menu Rombongan Belajar (kolom Mustahiq/Qoh).' : 'Belum ada data guru. Tambahkan di menu Data Asatidz.'}</td></tr>`; return; }
         const daftar = semua.filter(g => !cari || g.nama.toUpperCase().includes(cari));
+        const gab = wl.length > 1, tbl = document.getElementById('tabelAa');
+        tbl.classList.toggle('aa-gab', gab);
+        document.getElementById('theadAa').innerHTML = gab
+            ? `<tr><th>No</th><th>Nama Guru</th>${wl.map((w, wi) => `<th>${wi + 1}. ${escAa(w)}</th>`).join('')}</tr>`
+            : `<tr><th style="width:50px;">No</th><th>Nama Guru</th><th>Status</th><th style="width:150px; text-align:center;">Jam</th><th style="min-width:260px;">Keterangan</th></tr>`;
+        if (gab && daftar.length) {
+            tb.innerHTML = daftar.map((g, i) => {
+                const enc = encodeURIComponent(g.nama).replace(/'/g, '%27');
+                const sel = wl.map((w, wi) => {
+                    const r = hariW[w][g.nama] || {}, ew = encodeURIComponent(w);
+                    const tombol = statusAsatidz.map(([k, n, c]) => `<button type="button" class="status-choice-btn ${c} ${r.s === k ? 'active' : ''}" title="${n}" style="padding:7px 13px; min-width:40px; font-weight:700;" onclick="setStatusAsatidz('${enc}', '${k}', '${ew}')">${k}</button>`).join("");
+                    return `<td class="aa-wk"><div class="aa-lbl" style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">${wi + 1}. ${escAa(w)}</div><div class="aa-btns">${tombol}</div>
+                        <div class="aa-isi"><input type="time" class="aa-input aa-jam" value="${escAa(r.jam || "")}" title="Jam kedatangan" ${r.s === 'H' || r.s === 'T' ? '' : 'disabled'} onchange="setIsianAsatidz('${enc}', 'jam', this.value, '${ew}')">
+                        <input type="text" class="aa-input aa-ket" value="${escAa(r.k || "")}" placeholder="${r.s ? 'Keterangan (opsional)...' : 'Pilih status dulu'}" ${r.s ? '' : 'disabled'} onchange="setIsianAsatidz('${enc}', 'k', this.value, '${ew}')"></div></td>`;
+                }).join("");
+                return `<tr class="aa-g"><td class="aa-no"><b>${i + 1}</b></td><td class="aa-nm"><strong>${escAa(g.nama)}</strong>${ekstraW.has(g.nama) ? ' <span style="font-size:11px; background:#ffedd5; color:#9a3412; padding:2px 8px; border-radius:20px; font-weight:600;">Pengawas / Tambahan</span>' : ''}</td>${sel}</tr>`;
+            }).join("");
+            return;
+        }
         tb.innerHTML = daftar.length ? daftar.map((g, i) => {
             const enc = encodeURIComponent(g.nama).replace(/'/g, '%27');
             return wl.map((w, wi) => {
@@ -10467,7 +10551,7 @@
     }
     function kosongkanAbsenAsatidz() {
         const tgl = document.getElementById('aaTanggal').value || tanggalISOLokal();
-        const namaW = gabAa() ? LABEL_GAB_AA : waktuAktifAa, wl = waktuAbsenAa();
+        const namaW = gabAa() ? LABEL_GAB_AA_SKRG() : waktuAktifAa, wl = waktuAbsenAa();
         if (!wl.some(w => Object.keys(hariAa(tgl, false, w)).length)) return tampilkanNotifikasi(`⚠️ Belum ada absen ${namaSesiAa[sesiAa]} - ${namaW} pada tanggal ini.`, "var(--warning-color)");
         showConfirm(`Kosongkan semua absen ${namaSesiAa[sesiAa]} - ${namaW} tanggal ${formatTanggalIndo(tgl)}?`, () => { wl.forEach(w => { if (absenAsatidzData[tgl] && absenAsatidzData[tgl][sesiAa]) delete absenAsatidzData[tgl][sesiAa][w]; }); bersihkanAa(tgl); simpanAbsenAsatidz(); tampilkanAbsenAsatidz(); tampilkanNotifikasi("🗑 Absen dikosongkan.", "var(--warning-color)"); });
     }
@@ -10680,7 +10764,7 @@
 
     // Share WA: Briefing & Asmaul Husna (ikon pertama = Briefing, ikon kedua = Asmaul Husna)
     function shareWaBriefingAa() {
-        if (!gabAa()) return;
+        if (!gabAa() || sesiAa !== 'pagi') return;
         const tgl = document.getElementById('aaTanggal').value || tanggalISOLokal(), ros = rosterAa(tgl);
         if (!ros.length) return tampilkanNotifikasi("⚠️ Tidak ada guru untuk dibagikan.", "var(--warning-color)");
         const ikon = { H: '✅', T: '⏰', I: 'ℹ️', S: '🤒', A: '❌', B: '🔁' }, ik = (w, n) => { const r = hariAa(tgl, false, w)[n]; return r && r.s ? (ikon[r.s] || r.s) : '⬜'; };
@@ -11096,16 +11180,26 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
     })();
 
     // ---- data: role, hak per role, hak per jabatan, menu nonaktif
-    const ROLE_BAWAAN = ['Admin', 'Guru', 'Operator'];
+    const ROLE_BAWAAN = ['Admin', 'Guru', 'Operator', 'Tenaga Administrasi'];
     const bacaJson = (k, awal) => { try { const t = JSON.parse(localStorage.getItem(k) || 'null'); return t === null ? awal : t; } catch (e) { return awal; } };
     let daftarRole = bacaJson('role_local', ROLE_BAWAAN.slice());
     if (!daftarRole.includes('Admin')) daftarRole.unshift('Admin');
     let hakRole = bacaJson('hak_role_local', {}), hakJabatan = bacaJson('hak_jabatan_local', {}), menuNonaktif = bacaJson('menu_nonaktif_local', []);
+    // Hak "Jadwal Mengajar: lihat jadwal semua guru" per role & per jabatan. Yang tidak diatur mengikuti bawaan; tanpa hak ini pengguna hanya melihat jadwal dirinya sendiri.
+    const JM_SEMUA_BAWAAN = { role: ['Operator', 'Tenaga Administrasi'], jabatan: ['KEPALA SEKOLAH', 'KURIKULUM', 'KESISWAAN'] };
+    let jmSemua = bacaJson('jm_semua_local', { role: {}, jabatan: {} });
+    const jmSemuaRole = r => r === 'Admin' || ((jmSemua.role || {})[r] !== undefined ? !!jmSemua.role[r] : JM_SEMUA_BAWAAN.role.includes(r));
+    const jmSemuaJab = j => (jmSemua.jabatan || {})[j] !== undefined ? !!jmSemua.jabatan[j] : JM_SEMUA_BAWAAN.jabatan.includes(j);
+    function bolehLihatSemuaJadwalJM(u) {
+        u = u || userLogin;
+        if (!u || !roleAktif || u.role === 'Admin' || u.aksesSemua) return true;
+        return jmSemuaRole(u.role) || jabatanEfektif(u).some(jmSemuaJab);
+    }
     let rolePembatas = bacaJson('role_batas_local', { 'Guru': true }); // role yang datanya dibatasi (hanya data sendiri & kelas yang diampu)
     const simpanAkses = () => {
         localStorage.setItem('role_local', JSON.stringify(daftarRole)); localStorage.setItem('hak_role_local', JSON.stringify(hakRole));
         localStorage.setItem('hak_jabatan_local', JSON.stringify(hakJabatan)); localStorage.setItem('menu_nonaktif_local', JSON.stringify(menuNonaktif));
-        localStorage.setItem('role_batas_local', JSON.stringify(rolePembatas));
+        localStorage.setItem('role_batas_local', JSON.stringify(rolePembatas)); localStorage.setItem('jm_semua_local', JSON.stringify(jmSemua));
     };
     const kosongFlag = () => ({ l: 0, t: 0, e: 0, h: 0, c: 0 });
     const flagDari = s => { const o = kosongFlag(); String(s || '').split('').forEach(k => { if (k in o) o[k] = 1; }); return o; };
@@ -11118,7 +11212,9 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
     const petakan = (tabs, s, hasil) => { tabs.forEach(t => hasil[t] = s); return hasil; };
     const DEF_ROLE = {
         'Guru': { tabData: 'l', tabJadwalMengajar: 'l', tabSilabus: 'ltec', tabKalender: 'l', tabMapel: 'l', tabAbsenGuru: 'ltec', tabAbsensi: 'ltec', tabNilaiUjian: 'ltec', tabNilaiEvalMenu: 'ltec', tabRaport: 'lc', tabHafalan: 'ltec', tabEkskul: 'l', tabMasalah: 'lte' },
-        'Operator': petakan(['tabBlangko', 'tabSarpras', 'tabMonitoring', ...GRUP_TAB.induk, ...GRUP_TAB.akademik, ...GRUP_TAB.absensi], 'ltec', petakan(GRUP_TAB.nilai, 'lc', {}))
+        'Operator': petakan(['tabBlangko', 'tabSarpras', 'tabMonitoring', ...GRUP_TAB.induk, ...GRUP_TAB.akademik, ...GRUP_TAB.absensi], 'ltec', petakan(GRUP_TAB.nilai, 'lc', {})),
+        // Tenaga Administrasi: kelola data induk (siswa, guru, rombel, dll.), blangko, kalender & sarpras; menu lain hanya lihat/cetak. Dapat diubah di Pengaturan > Hak Akses.
+        'Tenaga Administrasi': petakan([...GRUP_TAB.induk, 'tabBlangko', 'tabKalender'], 'ltec', petakan([...GRUP_TAB.akademik, ...GRUP_TAB.absensi, ...GRUP_TAB.nilai, 'tabSarpras'], 'lc', { tabMonitoring: 'l' }))
     };
     const DEF_JABATAN = {
         'KEPALA SEKOLAH': petakan([...GRUP_TAB.induk, ...GRUP_TAB.akademik, ...GRUP_TAB.absensi, ...GRUP_TAB.nilai, 'tabBlangko', 'tabSarpras', 'tabMonitoring'], 'lc', {}),
@@ -11283,7 +11379,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
                 databaseJadwal.forEach(j => { if (j.guru === nama) sufiks.add(j.kelas + '|||' + j.bagian); });
             }
         }
-        return { guruNama: nama, jadwal: batasi, wali, batasi,
+        return { guruNama: nama, jadwal: batasi && !bolehLihatSemuaJadwalJM(u), wali, batasi,
             siswa: sw => !!nama && (semua || kelas.has(String(sw.Jilid)) || sufiks.has(String(sw.Jilid) + '|||' + String(sw.Kelompok))) };
     }
     function pasangLingkup(u) {
@@ -11311,7 +11407,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
     // ---- penerapan ke antarmuka
     function hitungSigHak() {
         if (!userLogin) return "";
-        return JSON.stringify([userLogin.role, jabatanEfektif(userLogin), userLogin.hakKhusus || {}, !!userLogin.aksesSemua, userLogin.guruNama || "", hakRole, hakJabatan, menuNonaktif, rolePembatas, rombelPengampu]);
+        return JSON.stringify([userLogin.role, jabatanEfektif(userLogin), userLogin.hakKhusus || {}, !!userLogin.aksesSemua, userLogin.guruNama || "", hakRole, hakJabatan, menuNonaktif, rolePembatas, jmSemua, rombelPengampu]);
     }
     function segarkanHak() {
         if (!roleAktif || !userLogin) return;
@@ -11482,6 +11578,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         const pakai = databaseUser.filter(u => u.role === r).length;
         document.getElementById('infoRole').innerHTML = r ? `${pakai} pengguna memakai role ini.` : 'Belum ada role selain Admin. Klik Tambah Role.';
         document.getElementById('chkBatasRole').checked = !!rolePembatas[r]; document.getElementById('chkBatasRole').disabled = !r;
+        document.getElementById('chkJmSemuaRole').checked = !!r && jmSemuaRole(r); document.getElementById('chkJmSemuaRole').disabled = !r || r === 'Admin';
         el.innerHTML = r ? matriksHtml('role', r) : '';
         document.getElementById('daftarRoleChip').innerHTML = daftarRole.map(x => `<span class="chip-role ${x === r ? 'on' : ''}">${escUs(x)}${x === 'Admin' ? ' <i class="fa-solid fa-lock" title="Akses penuh, tidak bisa diubah"></i>' : ''}</span>`).join('');
     }
@@ -11489,7 +11586,13 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         const j = idAkses('jabatan'), el = document.getElementById('matJabatan');
         const pakai = databaseUser.filter(u => jabatanEfektif(u).includes(j)).length;
         document.getElementById('infoJabatan').innerHTML = j ? `${pakai} pengguna memiliki jabatan ini.` + (JABATAN_DATA_PENUH.includes(j) ? ' Data tidak dibatasi per kelas/guru.' : (j === 'WALI KELAS' ? ' Data siswa dibatasi ke kelas yang diwalikan.' : '')) : '';
+        document.getElementById('chkJmSemuaJab').checked = !!j && jmSemuaJab(j); document.getElementById('chkJmSemuaJab').disabled = !j;
         el.innerHTML = j ? matriksHtml('jabatan', j) : '';
+    }
+    function setJmSemua(mode, val) {
+        const id = idAkses(mode); if (!id) return;
+        (jmSemua[mode] = jmSemua[mode] || {})[id] = !!val; simpanAkses(); segarkanHak();
+        tampilkanNotifikasi(val ? `✓ "${id}" dapat melihat jadwal semua guru di Jadwal Mengajar.` : `✓ "${id}" hanya melihat jadwal dirinya sendiri di Jadwal Mengajar.`, "var(--warning-color)");
     }
     function tampilUserAkses() {
         const i = idAkses('user'), el = document.getElementById('matUser'), info = document.getElementById('infoUserAkses');
@@ -11547,6 +11650,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
                 databaseUser.forEach(u => { if (u.role === lama) u.role = nm; });
                 if (hakRole[lama]) { hakRole[nm] = hakRole[lama]; delete hakRole[lama]; }
                 if (lama in rolePembatas) { rolePembatas[nm] = rolePembatas[lama]; delete rolePembatas[lama]; }
+                if (jmSemua.role && lama in jmSemua.role) { jmSemua.role[nm] = jmSemua.role[lama]; delete jmSemua.role[lama]; }
                 simpanUser();
             }
         } else daftarRole.push(nm);
@@ -11557,13 +11661,14 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         const r = idAkses('role'); if (!r) return;
         if (databaseUser.some(u => u.role === r)) return tampilkanNotifikasi("⚠️ Role masih dipakai pengguna. Pindahkan penggunanya dahulu.", "var(--warning-color)");
         showConfirm(`Hapus role "${r}"?`, () => {
-            daftarRole = daftarRole.filter(x => x !== r); delete hakRole[r]; delete rolePembatas[r];
+            daftarRole = daftarRole.filter(x => x !== r); delete hakRole[r]; delete rolePembatas[r]; if (jmSemua.role) delete jmSemua.role[r];
             simpanAkses(); syncRoleUser(); bukaAkses(); tampilkanNotifikasi("🗑 Role dihapus.", "var(--danger-color)");
         });
     }
     // jabatan diganti nama / dihapus di Data Jabatan -> hak & pengguna ikut menyesuaikan
     function jabatanBerubah(lama, baru) {
         if (hakJabatan[lama]) { if (baru) hakJabatan[baru] = hakJabatan[lama]; delete hakJabatan[lama]; }
+        if (jmSemua.jabatan && lama in jmSemua.jabatan) { if (baru) jmSemua.jabatan[baru] = jmSemua.jabatan[lama]; delete jmSemua.jabatan[lama]; }
         databaseUser.forEach(u => { if ((u.jabatan || []).includes(lama)) u.jabatan = u.jabatan.filter(x => x !== lama).concat(baru ? [baru] : []); });
         simpanAkses(); simpanUser();
     }
@@ -12343,7 +12448,10 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         // Pilihan guru dari jadwal
         const fg = document.getElementById('filterJMGuru');
         const lama = fg.value;
-        const guru = [...new Set(databaseJadwal.map(j => j.guru).filter(Boolean))].sort();
+        // tanpa hak "lihat jadwal semua guru", hanya jadwal guru yang terhubung dengan akun ini yang ditampilkan
+        const semuaGuruBoleh = bolehLihatSemuaJadwalJM(), guruSaya = semuaGuruBoleh ? null : ((guruDari(userLogin) || {}).nama || '');
+        const jadwalJM = semuaGuruBoleh ? databaseJadwal : databaseJadwal.filter(j => guruSaya && j.guru === guruSaya);
+        const guru = [...new Set(jadwalJM.map(j => j.guru).filter(Boolean))].sort();
         fg.innerHTML = '<option value="">Semua Guru</option>' + guru.map(g => `<option value="${g}">${g}</option>`).join("");
         if (lama && guru.includes(lama)) fg.value = lama;
 
@@ -12355,7 +12463,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
 
         const fk = document.getElementById('filterJMKelas').value, fb = document.getElementById('filterJMBagian').value, fgu = fg.value;
         const posisiJam = nama => databaseJam.find(j => j.nama === nama);
-        const daftar = databaseJadwal.filter(j => j.jam && j.hari === hariDipilihJM && (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fgu || j.guru === fgu))
+        const daftar = jadwalJM.filter(j => j.jam && j.hari === hariDipilihJM && (!fk || j.kelas === fk) && (!fb || j.bagian === fb) && (!fgu || j.guru === fgu))
             // urut: waktu mulai -> nama jam (agar baris satu jam selalu berkumpul, walau waktunya sama/belum diatur) -> kelas -> bagian -> mapel
             .sort((a, b) => menitJM((posisiJam(a.jam) || {}).mulai) - menitJM((posisiJam(b.jam) || {}).mulai)
                 || String(a.jam).localeCompare(String(b.jam), undefined, { numeric: true }) || String(a.kelas).localeCompare(String(b.kelas), undefined, { numeric: true })
@@ -12363,7 +12471,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         const tb = document.getElementById('tableBodyJadwalMengajar');
         const counter = document.getElementById('jadwalMengajarCounter');
         if (!daftar.length) {
-            tb.innerHTML = `<tr><td colspan="4" class="no-data">${databaseJadwal.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran."}</td></tr>`;
+            tb.innerHTML = `<tr><td colspan="4" class="no-data">${jadwalJM.length ? `Tidak ada jadwal mengajar pada hari ${hariDipilihJM}, ${formatTanggalIndo(elTgl.value)}.` : (databaseJadwal.length ? "Tidak ada jadwal mengajar atas nama Anda. Pastikan akun terhubung dengan data guru." : "Belum ada jadwal. Isi dulu di menu Mata Pelajaran &rarr; Jadwal Pelajaran.")}</td></tr>`;
             counter.innerText = ""; return;
         }
         // Kelompokkan per jam (sel Jam & Waktu digabung)
@@ -12637,7 +12745,7 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
                 const w = kategoriKalender[o.k.kategori] || kategoriKalender["Kegiatan"];
                 const ulang = (o.k.ulang && o.k.ulang !== 'none') ? '↻ ' : '';
                 const lewat = '';   // di grid kalender tidak dicoret (hanya daftar kegiatan di bawahnya)
-                return `<span class="kal-chip" style="background:${w.latar}; color:${w.teks}; border-left:3px solid ${w.warna};${lewat}" title="${o.k.nama} (${o.k.kategori}) ${waktuKal(o.k)}${o.k.pj ? ' - PJ: ' + o.k.pj : ''}${ulang ? ' - ' + labelUlangKal(o.k) : ''}" onclick="event.stopPropagation(); editKalender(${o.k.id}, '${o.mulai}')">${ulang}${o.k.jamMulai ? o.k.jamMulai + ' ' : ''}${o.k.nama}</span>`;
+                return `<span class="kal-chip" style="background:${w.latar}; color:${w.teks}; border-left:3px solid ${w.warna};${lewat}" title="${o.k.nama} (${o.k.kategori}) ${waktuKal(o.k)}${o.k.pj ? ' - PJ: ' + o.k.pj : ''}${ulang ? ' - ' + labelUlangKal(o.k) : ''}" onclick="event.stopPropagation(); lihatKegiatanKal(${o.k.id}, '${o.mulai}')">${ulang}${o.k.jamMulai ? o.k.jamMulai + ' ' : ''}${o.k.nama}</span>`;
             }).join("");
             const lagi = acara.length > 3 ? `<div class="kal-more">+${acara.length - 3} lagi</div>` : "";
             html += `<div class="kal-cell ${luar ? 'luar' : ''} ${tgl.getDay() === 5 ? 'jumat' : ''} ${iso === hariIni ? 'hariini' : ''}" onclick="klikTanggalKalender('${iso}')"><span class="kal-tgl">${tgl.getDate()}</span>${luar ? '' : chips + lagi}</div>`;
@@ -12804,6 +12912,13 @@ _NB : Jika ada kesalahan mohon segera lapor sebelum jam 08.00 WIB_`;
         peringatanKalender("Ini salinan kegiatan. Ubah tanggal (atau data lain) lalu klik Simpan agar tersimpan sebagai kegiatan baru.");
     }
 
+    // Klik kegiatan di grid: pemilik hak Ubah membuka form edit, yang lain melihat rinciannya saja
+    function lihatKegiatanKal(id, tgl) {
+        if (izinFungsi('e')) return editKalender(id, tgl);
+        const k = databaseKalender.find(x => x.id === id); if (!k) return;
+        const o = kejadianKal(k, tgl, tgl)[0] || { mulai: k.mulai, selesai: k.selesai };
+        tampilkanNotifikasi(`${k.nama} (${k.kategori}) — ${hariKal(o.mulai, o.selesai)}, ${rentangKal(o.mulai, o.selesai)} • ${waktuKal(k)} • ${labelKelasKal(k)}${k.pj ? ' • PJ: ' + k.pj : ''}${k.ket ? ' • ' + k.ket : ''}`, 'var(--primary-color)');
+    }
     function editKalender(id, mulaiKejadian) {
         const k = databaseKalender.find(x => x.id === id);
         if (!k) return;
@@ -17699,7 +17814,21 @@ function toggleLayarPenuh() {
 <script>
     // Muat data hasil sinkron dari pengguna lain langsung ke layar (tanpa muat ulang) - khusus data absensi
     (function () {
-        var ambil = function (k, awal) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); return t === null ? awal : t; } catch (e) { return awal; } };
+        var ambil = function (k, awal) {
+            try {
+                var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t === null) return awal;
+                // pengguna yang datanya dibatasi (mis. Guru): data hasil sinkronisasi tetap disaring sesuai lingkupnya
+                if (lingkupAsli && Array.isArray(t)) {
+                    var e = lingkupAsli.find(function (x) { return x.def.k === k; });
+                    if (e) {
+                        e.asli = t;
+                        if (e === lingkupAsli[0]) { t = t.filter(e.ctx.siswa); e.ctx.nis = new Set(t.map(nisDari)); }
+                        else t = t.filter(function (x) { return e.def.dlm(x, e.ctx); });
+                    }
+                }
+                return t;
+            } catch (e) { return awal; }
+        };
         var tampak = function (id) { var e = document.getElementById(id); return !!(e && e.offsetParent !== null); };
         window.sinkronPanas = {
             absensi_local: function () {
@@ -17741,7 +17870,7 @@ function toggleLayarPenuh() {
         pasang('ekskul_anggota_local', function (v) { databaseAnggotaEkskul = arr(v); });
         pasang('nilai_ekskul_local', function (v) { nilaiEkskulData = obj(v); });
         pasang('siswa_bermasalah_local', function (v) { databaseMasalah = arr(v); });
-        pasang('kalender_pendidikan_local', function (v) { databaseKalender = arr(v); });
+        pasang('kalender_pendidikan_local', function (v) { databaseKalender = arr(v); const pg = document.getElementById('kalenderPage'); if (pg && pg.offsetParent) { try { tampilkanKalender(); } catch (e) {} } });
         pasang('posisi_kelas_local', function (v) { posisiKelas = obj(v); });
         pasang('kenaikan_kelas_local', function (v) { riwayatKenaikan = arr(v); });
         pasang('urutan_mapel_raport_local', function (v) { urutanMapelRaport = obj(v); });
@@ -17780,6 +17909,7 @@ function toggleLayarPenuh() {
         pasang('hak_jabatan_local', function (v) { hakJabatan = obj(v); });
         pasang('menu_nonaktif_local', function (v) { menuNonaktif = arr(v); });
         pasang('role_batas_local', function (v) { rolePembatas = obj(v); });
+        pasang('jm_semua_local', function (v) { jmSemua = { role: obj((v || {}).role), jabatan: obj((v || {}).jabatan) }; if (document.getElementById('jadwalMengajarPage') && document.getElementById('jadwalMengajarPage').offsetParent) { try { tampilkanJadwalMengajar(); } catch (e) {} } });
         var teks = function (k, set, idInput) { pasang(k, function () { var t = localStorage.getItem(k); if (t) set(t); var e = document.getElementById(idInput); if (e && document.activeElement !== e && t) e.value = t; }); };
         teks('judul_header_blangko_local', function (t) { judulHeaderBlangko = t; }, 'inputJudulHeaderBlangko');
         teks('lokasi_header_blangko_local', function (t) { lokasiHeaderBlangko = t; }, 'inputLokasiHeaderBlangko');
